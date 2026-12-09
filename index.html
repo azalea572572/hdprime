@@ -44,6 +44,8 @@ p{font-size:17px;color:#cfd3e0;line-height:1.6;margin:6px 0}
   var ua=navigator.userAgent; function has(x){ return ua.indexOf(x)>=0; }
   var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&('ontouchend' in document)), andr=has('Android'), crios=has('CriOS');
   var sa=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+  /* 12-09 · 원장 앱(홈 화면 앱) 「이 기기로 바로 열기」로 열린 창은 standalone 으로 보이지만 앱 안 작은 창 → 홈 화면 추가 안내를 보임 */
+  var fromApp=false; try{ fromApp=!!window.opener; }catch(e){}
   var IA=['GSA/','FxiOS','EdgiOS','KAKAOTALK','NAVER','Instagram','FBAN','FBAV','Line/','DaumApps','Whale','everytime'], inapp=false;
   for(var i=0;i<IA.length;i++) if(has(IA[i])) inapp=true; if(andr&&has('; wv)')) inapp=true;
   if(!a){ say('학원에서 QR을 받아 찍어 주세요',''); return; }
@@ -56,10 +58,10 @@ p{font-size:17px;color:#cfd3e0;line-height:1.6;margin:6px 0}
   function go(){ api('go',function(r){ if(r&&r.dk){ DK=r.dk; ls('hp_dk_'+a,r.dk); if(tk) ls('hp_used_'+tk,'1'); open(r.dk); return; }
     if(DK&&!r.dk){ ls('hp_dk_'+a,null); DK=''; }
     say((r&&r.t1)||'열 수 없습니다',(r&&r.t2)||'학원에서 새 QR을 받아 주세요'); }); }
-  var share=crios?'주소창 오른쪽 <b>공유 단추</b>(네모에 위 화살표)':'아래 <b>공유 단추</b>(네모에 위 화살표)';
+  var share=fromApp?'위쪽 <b>사파리 단추</b>(나침반)로 사파리에서 연 뒤, <b>공유 단추</b>':crios?'주소창 오른쪽 <b>공유 단추</b>(네모에 위 화살표)':'아래 <b>공유 단추</b>(네모에 위 화살표)';
   if(tk&&!ls('hp_used_'+tk)){
     if(inapp&&!sa){ say('브라우저에서 열어 주세요','지금은 다른 앱 안에서 열렸습니다','<div class=st>화면 위나 아래 <b>⋯</b> 단추 → <b>'+(andr?'크롬':'사파리')+'로 열기</b><br>그다음 나오는 안내대로 홈 화면에 추가합니다<br><span style="color:#9AA3C0;font-size:14px">QR은 처음 찍고 30분 안에 열어 주세요</span></div>'); return; }
-    if(ios&&!sa){
+    if(ios&&(!sa||fromApp)){
       api('see',function(r){
         if(!r||r.ok===false){ say((r&&r.t1)||'이미 쓴 QR이거나 시간이 지났습니다','학원에서 새 QR을 받아 주세요'); return; }
         say((r.name?r.name+' · ':'')+'홈 화면에 추가해 주세요','아이콘으로 열면 앱처럼 꽉 찬 화면이 됩니다',
