@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="흥덕프라임">
+<meta name="theme-color" content="#1B2A6B">
+<title>흥덕프라임</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<style>
+html,body{margin:0;height:100%;background:#1B2A6B;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+#w{text-align:center;padding:52px 22px}
+.ac{color:#C8A84B;font-weight:800;letter-spacing:.08em}
+h1{font-size:27px;margin:16px 0 8px;line-height:1.4}
+p{font-size:17px;color:#cfd3e0;line-height:1.6;margin:6px 0}
+.st{text-align:left;max-width:360px;margin:22px auto 0;background:#141A33;border-radius:14px;padding:16px 18px;font-size:17px;line-height:1.9}
+.st b{color:#E4C877}
+.bt{display:inline-block;margin-top:22px;background:#C8A84B;color:#1B2A6B;font-size:18px;font-weight:900;padding:14px 26px;border-radius:14px;border:0}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#111A3E}
+</style>
+</head>
+<body>
+<div id="w"><div class="ac">흥덕프라임학원</div><h1 id="t1">여는 중입니다</h1><p id="t2"></p><div id="t3"></div></div>
+<iframe id="f" title="흥덕프라임" allow="clipboard-write; fullscreen; camera; microphone"></iframe>
+<script>
+/* 흥덕프라임 학원 껍데기 (12-09)
+   QR 주소: 이 페이지?a=앱배포ID&qr=1회용표  · 이 저장소에는 앱 주소를 적지 않음(QR에만 있음)
+   아이폰 사파리 창: 표를 「찍힘」으로만 하고 홈 화면 추가 안내 → 아이콘(따로 된 저장소)에서 표를 기기 열쇠로 바꿈
+   아이폰 크롬 · 안드로이드: 같은 저장소라 바로 열쇠로 바꿔 열고, 홈 화면 추가를 권함
+   그 뒤로는 이 기기 저장소의 열쇠로만 열림 (주소를 복사해 가도 열쇠가 없어 안 열림) */
+(function(){
+  function $(i){ return document.getElementById(i); }
+  function say(a,b,c){ $('t1').innerHTML=a; $('t2').innerHTML=b||''; $('t3').innerHTML=c||''; }
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k)||''; if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return ''; } }
+  var Q=new URLSearchParams(location.search), a=(Q.get('a')||'').replace(/[^A-Za-z0-9_-]/g,''), tk=(Q.get('qr')||'').replace(/[^a-z0-9]/gi,'');
+  if(a) ls('hp_a',a); else a=ls('hp_a');
+  var ua=navigator.userAgent; function has(x){ return ua.indexOf(x)>=0; }
+  var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&('ontouchend' in document)), andr=has('Android'), crios=has('CriOS');
+  var sa=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+  var IA=['GSA/','FxiOS','EdgiOS','KAKAOTALK','NAVER','Instagram','FBAN','FBAV','Line/','DaumApps','Whale','everytime'], inapp=false;
+  for(var i=0;i<IA.length;i++) if(has(IA[i])) inapp=true; if(andr&&has('; wv)')) inapp=true;
+  if(!a){ say('학원에서 QR을 받아 찍어 주세요',''); return; }
+  var B='https://script.google.com/macros/s/'+a+'/exec', DK=ls('hp_dk_'+a);
+  function api(m,cb){ var u=B+'?qrx='+encodeURIComponent(tk)+'&m='+m+(DK?'&dk='+DK:'')+'&ua='+encodeURIComponent((sa?'sa ':'')+ua.slice(0,110));
+    fetch(u,{redirect:'follow'}).then(function(r){ return r.json(); }).then(cb).catch(function(){ cb({t1:'연결이 잠깐 끊겼습니다',t2:'와이파이를 확인하고 다시 열어 주세요'}); }); }
+  function open(dk){ $('w').style.display='none'; var f=$('f'); f.style.display='block'; f.src='frame.html#'+encodeURIComponent(B+'?d='+dk+'&in=1'); }
+  function go(){ api('go',function(r){ if(r&&r.dk){ DK=r.dk; ls('hp_dk_'+a,r.dk); if(tk) ls('hp_used_'+tk,'1'); open(r.dk); return; }
+    if(DK&&!r.dk){ ls('hp_dk_'+a,null); DK=''; }
+    say((r&&r.t1)||'열 수 없습니다',(r&&r.t2)||'학원에서 새 QR을 받아 주세요'); }); }
+  var share=crios?'주소창 오른쪽 <b>공유 단추</b>(네모에 위 화살표)':'아래 <b>공유 단추</b>(네모에 위 화살표)';
+  if(tk&&!ls('hp_used_'+tk)){
+    if(inapp&&!sa){ say('브라우저에서 열어 주세요','지금은 다른 앱 안에서 열렸습니다','<div class=st>화면 위나 아래 <b>⋯</b> 단추 → <b>'+(andr?'크롬':'사파리')+'로 열기</b><br>그다음 나오는 안내대로 홈 화면에 추가합니다<br><span style="color:#9AA3C0;font-size:14px">QR은 처음 찍고 30분 안에 열어 주세요</span></div>'); return; }
+    if(ios&&!sa){
+      api('see',function(r){
+        if(!r||r.ok===false){ say((r&&r.t1)||'이미 쓴 QR이거나 시간이 지났습니다','학원에서 새 QR을 받아 주세요'); return; }
+        say((r.name?r.name+' · ':'')+'홈 화면에 추가해 주세요','아이콘으로 열면 앱처럼 꽉 찬 화면이 됩니다',
+          '<div class=st>① '+share+'<br>② <b>홈 화면에 추가</b> → <b>추가</b><br>③ 홈 화면에 생긴 <b>흥덕프라임</b> 아이콘을 눌러 엽니다<br><span style="color:#9AA3C0;font-size:14px">30분 안에 아이콘을 눌러 주세요</span></div>'+
+          (crios?'<button class=bt id=here>아이콘이 안 되면 · 여기서 열기</button>':''));
+        var h=$('here'); if(h) h.onclick=function(){ say('여는 중입니다',''); go(); };
+      });
+      return;
+    }
+    go(); return;
+  }
+  if(DK){ open(DK); return; }
+  say('학원에서 새 QR을 받아 찍어 주세요','이 기기에는 아직 연결된 앱이 없습니다');
+})();
+</script>
+</body>
+</html>

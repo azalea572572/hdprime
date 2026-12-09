@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>html,body{margin:0;height:100%;background:#111A3E;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head>
+<body><iframe id="f" allow="clipboard-write; fullscreen; camera; microphone"></iframe>
+<script>
+/* 흥덕프라임 껍데기 안쪽 칸 · 앱(앱스 스크립트) 주소만 받아 띄움 · 한 겹 더 두는 까닭: 앱 안 「맨 위로」 링크가 껍데기 밖으로 나가지 않고 이 칸 안에서 바뀌게 */
+var u = decodeURIComponent((location.hash || '').slice(1));
+if (/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\?/.test(u)) document.getElementById('f').src = u;
+</script></body></html>
