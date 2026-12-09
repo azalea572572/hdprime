@@ -22,7 +22,8 @@ p{font-size:17px;color:#cfd3e0;line-height:1.6;margin:6px 0}
 .st b{color:#E4C877}
 .bt{display:inline-block;margin-top:22px;background:#C8A84B;color:#1B2A6B;font-size:18px;font-weight:900;padding:14px 26px;border-radius:14px;border:0}
 #rf{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));z-index:9;width:38px;height:38px;border-radius:50%;border:2px solid #C8A84B;background:rgba(27,42,107,.72);color:#E4C877;font-size:20px;font-weight:900;line-height:1;display:none;padding:0}
-#f{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#111A3E}
+/* 12-09 · 원장님 「위에 그라데이션」 · 상태 표시줄(시계·배터리) 아래부터 앱을 놓아 글씨가 시계 밑으로 흐려지며 지나가지 않게 · 그 줄은 네이비 */
+#f{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;display:none;background:#111A3E}
 </style>
 </head>
 <body>
