@@ -60,7 +60,7 @@ p{font-size:17px;color:#cfd3e0;line-height:1.6;margin:6px 0}
   /* 12-09 · 원장님 「먹통이 될 때 새로고침 키가 필요」 · 왼쪽 아래 금색 ↻ · 필기는 공책 서버에 바로 저장되어 그대로 */
   document.getElementById('rf').onclick=function(){ location.reload(); };
   /* 12-09 · 원장님 「앱을 통째로 키우는 기능」 · 앱 칸을 작게 만들어 그만큼 키워 보임(앱이 작은 화면에 맞춰 다시 배치 → 끌어 옮길 필요 없음 · 필기 손동작과 안 부딪힘) · 100 → 115 → 130% · 이 기기에 기억 */
-  var ZL=[1,1.15,1.3], zi=+ls('hp_zoom')||0; if(!(zi>=0&&zi<ZL.length)) zi=0;
+  var ZL=[1,1.15,1.3], zs=ls('hp_zoom'), zi=(zs==='')?1:+zs;   /* 12-10 · 원장님 「115%가 디폴트」 · 처음 여는 기기는 115% · 고른 적 있으면 그대로 */ if(!(zi>=0&&zi<ZL.length)) zi=0;
   function zApply(){ var k=ZL[zi], f=$('f'); f.style.transformOrigin='0 0'; f.style.transform=k===1?'':'scale('+k+')'; f.style.width=(100/k)+'%'; f.style.height='calc((100% - env(safe-area-inset-top,0px) - 56px) / '+k+')'; $('zm').textContent=k===1?'화면 크게':'크기 '+Math.round(k*100)+'%'; }
   $('zm').onclick=function(){ zi=(zi+1)%ZL.length; ls('hp_zoom',String(zi)); zApply(); }; zApply();
   function go(){ api('go',function(r){ if(r&&r.dk){ DK=r.dk; ls('hp_dk_'+a,r.dk); if(tk) ls('hp_used_'+tk,'1'); open(r.dk); return; }
