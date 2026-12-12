@@ -63,6 +63,8 @@ p{font-size:17px;color:#cfd3e0;line-height:1.6;margin:6px 0}
   var ZL=[1,1.15,1.3], zs=ls('hp_zoom'), zi=(zs==='')?1:+zs;   /* 12-10 · 원장님 「115%가 디폴트」 · 처음 여는 기기는 115% · 고른 적 있으면 그대로 */ if(!(zi>=0&&zi<ZL.length)) zi=0;
   function zApply(){ var k=ZL[zi], f=$('f'); f.style.transformOrigin='0 0'; f.style.transform=k===1?'':'scale('+k+')'; f.style.width=(100/k)+'%'; f.style.height='calc((100% - env(safe-area-inset-top,0px) - 56px) / '+k+')'; $('zm').textContent=k===1?'화면 크게':'크기 '+Math.round(k*100)+'%'; }
   $('zm').onclick=function(){ zi=(zi+1)%ZL.length; ls('hp_zoom',String(zi)); zApply(); }; zApply();
+  /* 12-12 · 원장님 「미러링은 위 줄 없이 화면만 풀로 · 검정·남색 없이」 · 안 칸이 미러링이라고 알리면 윗줄을 숨기고 칸을 화면 전체로 */
+  window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='mir') return; var f=$('f'); $('tb').style.display='none'; f.style.transform=''; f.style.top='0'; f.style.width='100%'; f.style.height='100%'; f.style.background='#fff'; document.body.style.background='#fff'; var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content','#ffffff'); });
   function go(){ api('go',function(r){ if(r&&r.dk){ DK=r.dk; ls('hp_dk_'+a,r.dk); if(tk) ls('hp_used_'+tk,'1'); open(r.dk); return; }
     if(DK&&!r.dk){ ls('hp_dk_'+a,null); DK=''; }
     say((r&&r.t1)||'열 수 없습니다',(r&&r.t2)||'학원에서 새 QR을 받아 주세요'); }); }
