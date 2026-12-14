@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:44"><script src="gs.js?202612141244"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:46"><script src="gs.js?202612141246"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -72,6 +72,7 @@ body.hm #kids{display:block}
 body.afol .afonly{display:inline-block}
 body.afol #bar > *:not(#back):not(#who):not(.afonly){display:none!important}
 body.afol #ansX,body.afol #ansF,body.afol #ansFx{display:none!important}
+body.nbin.afol #bar{display:none!important}   /* 12-14 · 원장님 「답지 왼쪽에는 메뉴가 따로 있을 필요는 없어요 · 답지 부분을 키워주세요」 */
 /* 12-09 · 원장님 「답지 메뉴는 위에 작게 · 아깐 칸이 너무 컸어요」 · 답지 칸 위 한 줄(높이 30) · 작은 단추 · 넘치면 옆으로 밀기 */
 body.afol #ansH{flex-wrap:nowrap;gap:4px;padding:2px 6px;height:30px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 body.afol #ansH::-webkit-scrollbar{display:none}
@@ -87,7 +88,7 @@ body.nbin #bar{top:0;bottom:0;left:0;right:auto;width:84px;min-height:0;flex-dir
 body.nbin #bar::-webkit-scrollbar{display:none}
 body.nbin #bar b{font-size:12px;white-space:normal;text-align:center;margin:0;word-break:keep-all;line-height:1.2}
 body.nbin #bar #bk{height:auto;min-height:46px;font-size:13px;padding:2px;border-width:1.5px;white-space:normal;line-height:1.15}
-body.nbin #bar .t{width:100%;min-width:0;height:48px;font-size:14px;font-weight:800;padding:0 2px;white-space:normal;line-height:1.15;flex-shrink:0}   /* 12-14 · 원장님 「옆 줄이 잘 안 찍혀요 · 아이콘·메뉴 칸 더 크게」 */
+body.nbin #bar .t{width:100%;min-width:0;height:40px;font-size:13px;font-weight:800;padding:0 2px;white-space:normal;line-height:1.15;flex-shrink:0}   /* 12-14 · 원장님 「옆 줄이 잘 안 찍혀요 · 아이콘·메뉴 칸 더 크게」 */
 body.nbin #bar .c{flex-shrink:0;align-self:center;margin-left:calc(50% - 20px);margin-right:calc(50% - 20px)}
 body.nbin #bar>*{width:100%}
 #pgj{position:fixed;z-index:25;top:6px;right:12px;display:none;gap:4px;align-items:center;background:rgba(20,26,51,.88);border:1.5px solid #C8A84B;border-radius:12px;padding:4px}
@@ -98,16 +99,16 @@ body.nbin #bar>*{width:100%}
 #lsm button{min-width:96px;height:44px;border:0;border-radius:10px;background:#1B2A6B;color:#fff;font-size:16px;font-weight:800;font-family:inherit}
 #lsm button[data-lm=nx]{background:#C8A84B;color:#141A33}
 body.nbin #bar>.c{width:auto}
-body.nbin #bar .t.h2{width:calc(50% - 2px);padding:0}
+body.nbin #bar .t.h2{width:calc(50% - 2px);padding:0;height:38px}   /* 12-14 · 원장님 「메뉴는 정사각형으로 더 작게」 */
 body.nbin #bar .t.h3{width:calc(33.3% - 3px);padding:0;height:40px}
 body.nbin #bar #pv,body.nbin #bar #nx{width:calc(50% - 2px)}
 #bar .t.ic{display:inline-flex;align-items:center;justify-content:center;flex-direction:column}
 #bar .t.ic.on svg path[stroke="currentColor"]{stroke:#141A33}   /* 12-14 · 원장님 「굵기·채점·펜·지우개를 아이콘으로 · 두 개씩 옆에」 */
 #fol,#fol.on{background:#C8A84B!important;color:#141A33!important;border-color:#C8A84B!important}
 body.nbin #bar #mtv,body.nbin #bar #mtc{order:-1;flex:0 0 calc(50% - 3px);height:auto;min-height:44px;font-size:13px;line-height:1.15;padding:3px 1px}   /* 12-14 · TV 올리기 · 칸 수 · 동기화 바로 아래 반반 */
-body.nbin #bar #fol{order:-1;height:auto;min-height:58px;font-size:15px;line-height:1.2;padding:4px 2px}   /* 12-08 · 원장님 「동기화」(처음엔 아이 따라가기) · 맨 위에 크게 · 켜짐 금색 · 꺼짐 회색 */
+body.nbin #bar #fol{order:-1;height:38px;min-height:0;padding:0}   /* 12-14 · 원장님 「동기화는 동그란 화살표 · 홈화면은 집 모양 · 두 개를 한 줄에」 */   /* 12-08 · 원장님 「동기화」(처음엔 아이 따라가기) · 맨 위에 크게 · 켜짐 금색 · 꺼짐 회색 */
 body.nbin #pg{text-align:center;font-size:12px;flex-shrink:0}
-#khome{display:none!important} body.nbin #bar #khome{display:block!important;order:-2;height:auto;min-height:58px;font-size:15px;line-height:1.2;padding:4px 2px;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
+#khome{display:none!important} body.nbin #bar #khome{display:inline-flex!important;order:-2;height:38px;min-height:0;padding:0;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
 body.nbin #kids,body.nbin #bar .sep{display:none!important}
 body.nbin:not(.more) #lz,body.nbin:not(.more) #add,body.nbin:not(.more) #nxu,body.nbin:not(.more) #blank,body.nbin:not(.more) #clr,body.nbin:not(.more) #del,body.nbin:not(.more) #st,body.nbin:not(.more) #url{display:none!important}
 #more{display:none}
@@ -152,10 +153,10 @@ body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12
   <button class="t" id="zm" style="min-width:66px">맞춤</button>
   <button class="t" id="fg">손가락 X</button>
   <span class="sep tonly"></span>
-  <button class="t g tonly" id="fol">동기화</button>
+  <button class="t g tonly ic h2" id="fol" title="동기화"><svg width="26" height="24" viewBox="0 0 26 24" style="pointer-events:none"><path d="M20.5 9 A8 8 0 0 0 5.5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M21 3.5 V9.3 H15.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 15 A8 8 0 0 0 20.5 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 20.5 V14.7 H10.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="t tonly" id="mtv" style="display:none">TV 올리기</button>
   <button class="t tonly" id="mtc" style="display:none">4칸</button>
-  <button class="t tonly" id="khome">홈화면</button>
+  <button class="t tonly ic h2" id="khome" title="홈화면"><svg width="26" height="24" viewBox="0 0 26 24" style="pointer-events:none"><path d="M3 12 L13 3 L23 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5 V21 H11 V15 H15 V21 H20 V10.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
   <button class="t r tonly" id="lz">레이저</button>
   <button class="t g tonly" id="add">+자료실</button>
   <button class="t g tonly" id="nxu">다음 단원</button>
