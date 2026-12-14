@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T11:59"><script src="gs.js?202612141159"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:00"><script src="gs.js?202612141200"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -331,7 +331,7 @@ function goPage(i, keep){
     if(SREF) SREF.off();
     STK={}; MINE=[]; if(PAGES[P].f) delete BGERR[PAGES[P].f+'|'+PAGES[P].n];
     SREF=RR.child('s/'+PAGES[P].id);
-    SREF.on('child_added',function(s){ STK[s.key]=dec(s.val()); try{ if(THK&&ROLE==='k'&&s.val().a!=='t'&&+(s.val().t||0)>THK){ THK=0; RR.child('live/k').update({th:0}); thkBtn(); } }catch(e){} if(STK[s.key].k==='hl') drawAll(); else strokeDraw(STK[s.key]); if(ROLE==='k'&&$('tpip').style.display==='block') tpipQ(); if(COVERON&&STK[s.key]&&(STK[s.key].p||[]).some(function(q){ return q[1]<640; })) drawAll(); });
+    SREF.on('child_added',function(s){ STK[s.key]=dec(s.val()); try{ if(ROLE==='k'&&s.val().a!=='t'){ var st=+(s.val().t||0); if(st>LPEN) LPEN=st; if(THK&&st>THK){ THK=0; RR.child('live/k').update({th:0}); } thkBtn(); } }catch(e){} if(STK[s.key].k==='hl') drawAll(); else strokeDraw(STK[s.key]); if(ROLE==='k'&&$('tpip').style.display==='block') tpipQ(); if(COVERON&&STK[s.key]&&(STK[s.key].p||[]).some(function(q){ return q[1]<640; })) drawAll(); });
     SREF.on('child_removed',function(s){ delete STK[s.key]; drawAll(); });
     if(KREF) KREF.off(); STKR={};
     KREF=RR.child('k/'+PAGES[P].id);
@@ -362,10 +362,22 @@ function mtcNext(){ var v=MTV[ROOM]; if(!v||!MYBOARD) return; var c=mtcOf(v.n), 
 function mtvNext(){ if(!MYBOARD||!ROOM) return; var v=MTV[ROOM], n=v?(v.n===1?2:0):1, R=DB.ref('r/'+MYBOARD+'/mir/'+ROOM);
   if(n) R.set({n:n,t:Date.now(),nm:NAME||''}); else R.remove(); msg(n?('미러링 '+n+'에 올렸습니다'):'TV에서 내렸습니다',1500); }
 /* 12-14 · 원장님 「생각중이면 생각중 버튼을 누를 수 있게」 · 아이가 누르면 TV 칸에 「생각중」 · 다시 누르거나 펜으로 쓰면 꺼짐 (TV가 마지막 줄 시각과 견줌) */
-var THK=0;
-function thkTog(){ if(!RR||ROLE!=='k') return; THK=THK?0:Date.now(); RR.child('live/k').update({th:THK}); thkBtn(); msg(THK?'생각중 · 선생님 TV에 보입니다':'생각중 끔',1500); }
-function thkBtn(){ var b=$('thk'); if(!b) return; b.classList.toggle('on',!!THK); b.style.background=THK?'#7FB2FF':''; b.style.color=THK?'#0B1530':'#BFD7FF'; }
-function pgjSync(){ try{ mtvSync(); }catch(e){} var e=$('pgjI'); if(!e) return; var p=curPage(); e.placeholder=p?(p.f&&!p.ph?(p.an||p.n)+'쪽':(P+1)+''):'쪽'; $('pgj').style.display=(RR&&PAGES.length&&!AFOL)?'flex':'none'; }
+var THK=0, LPEN=Date.now();
+/* 12-14 · 원장님 「풀이가 1분 동안 없으면 생각중이면 생각중이라는 단추를 누르게 · 시간이 지나고 있는 것을 인지하게」
+   펜이 1분 없으면 공책 위에 「생각중이면 눌러 주세요」 · 누르면 「생각중 2:15」 시간이 흐름 (아이 화면 · TV 칸) · 다시 누르거나 펜으로 쓰면 꺼짐 */
+function thkMs(ms){ var t=Math.max(0,Math.floor(ms/1000)); return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2); }
+function thkTick(){ if(ROLE!=='k') return; var f=$('thf'); if(!f){ f=document.createElement('div'); f.id='thf'; f.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;display:none;padding:12px 22px;border-radius:16px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.3);font-family:inherit';
+    f.addEventListener('click',function(){ thkTog(); }); document.body.appendChild(f); }
+  var now=Date.now(), on=!!(RR&&PAGES.length&&!AFOL&&document.visibilityState==='visible');
+  if(!on){ f.style.display='none'; return; }
+  if(THK){ f.style.display='block'; f.style.background='#7FB2FF'; f.style.color='#0B1530'; f.style.border='3px solid #fff'; f.textContent='생각중 '+thkMs(now-THK)+'  ·  풀면 저절로 꺼져요'; }
+  else if(now-LPEN>60000){ f.style.display='block'; f.style.background='#1B2A6B'; f.style.color='#fff'; f.style.border='3px solid #C8A84B'; f.textContent=thkMs(now-LPEN)+' 동안 풀이가 없어요 · 생각중이면 눌러 주세요'; }
+  else f.style.display='none';
+  thkBtn(); }
+setInterval(thkTick,1000);
+function thkTog(){ if(!RR||ROLE!=='k') return; THK=THK?0:Date.now(); if(!THK) LPEN=Date.now(); RR.child('live/k').update({th:THK}); thkBtn(); msg(THK?'생각중 · 선생님 TV에 보입니다':'생각중 끔',1500); }
+function thkBtn(){ var b=$('thk'); if(!b) return; b.classList.toggle('on',!!THK); var tx=THK?('생각중 '+thkMs(Date.now()-THK)):'생각중'; if(b.textContent!==tx) b.textContent=tx; b.style.background=THK?'#7FB2FF':''; b.style.color=THK?'#0B1530':'#BFD7FF'; }
+function pgjSync(){ try{ mtvSync(); }catch(e){} LPEN=Math.max(LPEN,Date.now()-30000); var e=$('pgjI'); if(!e) return; var p=curPage(); e.placeholder=p?(p.f&&!p.ph?(p.an||p.n)+'쪽':(P+1)+''):'쪽'; $('pgj').style.display=(RR&&PAGES.length&&!AFOL)?'flex':'none'; }
 $('pgjI').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); pgJump(this.value); } });
 $('pgjB').addEventListener('click',function(){ pgJump($('pgjI').value); });
 
@@ -2611,7 +2623,7 @@ document.addEventListener('click',function(e){ if(MIR&&!e.target.closest('#mirpk
 function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big'); (MIR.k||[]).forEach(function(k){ kgAdd(k.n,k.r); });
   DB.ref('r/'+MIR.b+'/mirc').on('value',function(s){ KG.c=s.val()||{}; kgDraw(); });
   DB.ref('r/'+MIR.b+'/mir').on('value',function(s){ KG.sel=s.val()||{}; Object.keys(KG.sel).forEach(function(r){ if(!KG.kids.some(function(o){ return o.r===r; })) kgAdd(KG.sel[r].nm||'',r); }); kgDraw(); });
-  setInterval(kgDraw,1500); kgDraw(); }
+  setInterval(kgDraw,1000); kgDraw(); }
 function kgAdd(nm,r){ var o={n:nm,r:r,live:null,pid:'',pg:null,stk:{},stkr:{},fy:null,lt:0,ev:[],R:DB.ref('r/'+r)}; KG.kids.push(o);
     o.R.child('live/k').on('value',function(s){ var v=s.val(); o.live=v; if(v&&v.pid&&v.pid!==o.pid){ if(o.pid) o.ev.push(Date.now(),Date.now()); kgPage(o,v.pid); }
       if(v&&v.cur){ try{ var q=dec(v.cur).p; q=q[q.length-1]; if(q) o.fy=q[1]; }catch(e){} } else if(v&&v.y!=null) o.fy=v.y; kgDraw(); }); }
@@ -2624,7 +2636,7 @@ function kgShown(){ var C=kgCols(), SL=Object.keys(KG.sel||{}).filter(function(r
   if(SL.length) return SL.slice(0,C).map(function(r){ return KG.kids.filter(function(o){ return o.r===r; })[0]; }).filter(Boolean);   /* 선생님이 고른 아이 (고른 차례) · 없으면 공책 연 아이 이름 순 */
   var L=KG.kids.filter(function(o){ return o.live&&o.live.pid; }).sort(function(a,b){ return String(a.n).localeCompare(String(b.n),'ko'); }); return L.slice((KG.n-1)*C,KG.n*C); }
 /* 12-14 · 원장님 「푸는 속도 보통 · 빠름」 · 최근 3분 동안 펜으로 쓴 줄 수(쪽 넘김은 2줄로 셈) · 0 = 생각 중(12-14 원장님 「난이도가 높은 것은 속도가 느려도 됩니다」 · 나쁜 말 없이) · 1~14 = 보통 · 15 이상 = 빠름 */
-function kgSpeed(o){ var now=Date.now(); o.ev=o.ev.filter(function(t){ return now-t<180000; }); var n=o.ev.length, th=o.live&&+o.live.th; if(th&&th>=o.lt&&now-th<1800000) return ['생각중','#9CC3FF']; return n>=15?['빠름','#7BE495']:(n>=1?['보통','#E4C877']:['멈춤','#9AA3C0']); }   /* 아이가 「생각중」을 누른 뒤 펜을 안 썼으면 생각중 (30분까지) */
+function kgSpeed(o){ var now=Date.now(); o.ev=o.ev.filter(function(t){ return now-t<180000; }); var n=o.ev.length, th=o.live&&+o.live.th; if(th&&th>=o.lt&&now-th<1800000) return ['생각중 '+thkMs(now-th),'#9CC3FF']; return n>=15?['빠름','#7BE495']:(n>=1?['보통','#E4C877']:['멈춤','#9AA3C0']); }   /* 아이가 「생각중」을 누른 뒤 펜을 안 썼으면 생각중 (30분까지) */
 function kgDraw(){ if(!KG||KG.raf) return; KG.raf=requestAnimationFrame(function(){ KG.raf=0; kgPaint(); }); }
 function kgPaint(){ var g=bx, CW=bvc.width, CH=bvc.height, NC=kgCols(), cw=CW/NC, hh=Math.round(CH*0.075), S=kgShown();
   g.setTransform(1,0,0,1,0,0); g.fillStyle='#141A33'; g.fillRect(0,0,CW,CH);
