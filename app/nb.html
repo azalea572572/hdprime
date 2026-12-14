@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:58"><script src="gs.js?202612141258"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T13:00"><script src="gs.js?202612141300"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2443,13 +2443,13 @@ function mhOn(){ if(ROLE!=='t'||!MYBOARD||!DB) return false; if(!mtvSync.on){ mt
 function mhRows(){ if(!mhOn()) return ''; var h='<div id="mhr" style="margin:0 4px 16px">';
   [1,2].forEach(function(n){ var C=mtcOf(n), L=Object.keys(MTV).filter(function(r){ return MTV[r].n===n; }).sort(function(a,b){ return MTV[a].t-MTV[b].t; });
     h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="color:#E4C877;min-width:78px">미러링 '+n+'</b>';
-    for(var i=0;i<C;i++){ var r=L[i], nm=r?(MTV[r].nm||''):'', arm=!r&&MHARM===n;
+    for(var i=0;i<C;i++){ var r=L[i], nm=r?(MTV[r].nm||''):'', arm=!r&&MHARM===n&&i===L.length;
       h+='<button class="t" data-mh="'+n+'"'+(r?' data-mr="'+esc(r)+'"':'')+' style="flex:1;min-width:0;height:44px;font-size:15px;font-weight:900;'+(r?'background:#1B2A6B;color:#fff;border-color:#C8A84B':(arm?'background:#C8A84B;color:#141A33;border-color:#C8A84B':'background:transparent;color:#8F98B8;border:1.5px dashed #5B6587'))+'">'+(r?esc(nm)+' ✕':(arm?'아이를 누르세요':'＋ 빈 자리'))+'</button>'; }
     h+='<button class="t" data-mc="'+n+'" style="height:44px;min-width:56px;font-size:14px">'+C+'칸</button></div>'; });
   return h+'</div>'; }
 function mhClick(e){ var c=e.target.closest('[data-mc]'); if(c){ var n=+c.getAttribute('data-mc'), k=mtcOf(n); DB.ref('r/'+MYBOARD+'/mirc/'+n).set(k===4?5:(k===5?6:4)); return true; }
   var b=e.target.closest('[data-mh]'); if(b){ var r=b.getAttribute('data-mr'); if(r){ DB.ref('r/'+MYBOARD+'/mir/'+r).remove(); } else { MHARM=MHARM===+b.getAttribute('data-mh')?0:+b.getAttribute('data-mh'); showLib(); } return true; }
-  if(MHARM){ var t=e.target.closest('[data-k]'); if(t){ var k=KIDS.filter(function(x){ return x.key===t.getAttribute('data-k'); })[0]; if(k&&!k.board){ DB.ref('r/'+MYBOARD+'/mir/'+k.room).set({n:MHARM,t:Date.now(),nm:k.name}); msg(k.name+' · 미러링 '+MHARM,1500); MHARM=0; return true; } } }
+  if(MHARM){ var t=e.target.closest('[data-k]'); if(t){ var k=KIDS.filter(function(x){ return x.key===t.getAttribute('data-k'); })[0]; if(k&&!k.board){ var n0=MHARM; MHARM=0; DB.ref('r/'+MYBOARD+'/mir/'+k.room).set({n:n0,t:Date.now(),nm:k.name}); msg(k.name+' · 미러링 '+n0,1500); return true; } } }
   return false; }
 function openKid(key){ var k=KIDS.filter(function(x){ return x.key===key; })[0]; if(k){ try{ localStorage.setItem('nbk_last',k.key); localStorage.setItem('nbk_open',k.key); }catch(e){} openRoom(k.room,k.key,k.name); } }
 /* 11-27 · 「수학 공책」을 누르면 아이 목록 화면 없이 바로 아이 공책 · 지난번 연 아이, 없으면 첫 아이 · 다른 아이는 위 이름 단추로 (원장님 말씀) */
