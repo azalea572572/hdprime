@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:21"><script src="gs.js?202612140221"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:23"><script src="gs.js?202612140223"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1362,7 +1362,8 @@ function hwAdd(file){
     var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); var b64=c.toDataURL('image/jpeg',0.85);
     c.toBlob(function(bl){ c.width=0; if(!bl){ msg('사진을 줄이지 못했습니다',2500); return; }
       call('apiNbHwOcr',[ROOM,b64],function(r){
-        var files=((r&&r.files)||[]).filter(function(f){ return f&&f.indexOf('ph-')!==0; });
+        var fs={}; ((r&&r.files)||[]).forEach(function(f){ fs[f]=1; }); Object.keys(ALLP).forEach(function(id){ var p=ALLP[id]; if(p&&!p.x&&p.f) fs[p.f]=1; });
+        var files=Object.keys(fs).filter(function(f){ return f&&f.indexOf('ph-')!==0; });   /* 공책 쪽에 붙은 교재 모두 */
         (r&&r.ok?hwFind(r.text,files):Promise.resolve(null)).then(function(hit){ hwPut(bl,hit&&hit.f?hit:null); },function(){ hwPut(bl,null); }); });
     },'image/jpeg',0.85); };
   im.src=u; }
