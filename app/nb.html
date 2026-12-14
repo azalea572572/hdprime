@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:18"><script src="gs.js?202612141218"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:44"><script src="gs.js?202612141244"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -790,7 +790,8 @@ function tpip(){
   if(ex&&(!pg||L.pid!==pg.id)){ c.style.display='none'; $('tpg').style.display='block'; $('tpg').textContent='선생님이 '+(QX.n?QX.n+'쪽 ':'')+'질문을 설명하고 있어요 · 눌러서 그 쪽으로'; return; }
   c.style.display='block'; $('tpg').style.display='none';
   var vr=L.vr||[0,0,W,H], rw=Math.max(60,vr[2]-vr[0]), rh=Math.max(60,vr[3]-vr[1]);
-  var mw=Math.min(560,window.innerWidth*0.44), mh=window.innerHeight*0.7, cw=mw, ch=cw*rh/rw;
+  /* 12-14 · 원장님 「선생님 사이즈 그대로 · 선생님이 떠 있는 만큼 그대로 · 아이들은 세로 · 선생님은 가로」 · 선생님이 보는 범위(vr)를 자르지 않고 통째로 · 아이 세로 화면이면 위에 가로 띠로 넓게 */
+  var PT=window.innerHeight>window.innerWidth, mw=window.innerWidth*(PT?0.96:0.5)-20, mh=window.innerHeight*(PT?0.46:0.8), cw=mw, ch=cw*rh/rw;
   if(ch>mh){ ch=mh; cw=ch*rw/rh; }
   var d=2; c.style.width=Math.round(cw)+'px'; c.style.height=Math.round(ch)+'px'; c.width=Math.round(cw*d); c.height=Math.round(ch*d);
   var src=cv, g=c.getContext('2d'), sx=cv.width/W, sc=c.width/rw;
@@ -804,7 +805,7 @@ function tpip(){
   g.save(); g.setTransform(sc,0,0,sc,-vr[0]*sc,-vr[1]*sc); if(L.cur) strokeDraw(dec(L.cur),g);
   if(L.x!=null){ g.fillStyle='rgba(192,0,0,.85)'; g.beginPath(); g.arc(L.x,L.y,9/Math.max(.2,sc)*.5,0,7); g.fill(); } g.restore();
   clearTimeout(TPH); if(!ex) TPH=setTimeout(tpip,8200);
-  tpSide(TPSIDE&&!ex&&!!small);
+  tpSide(TPSIDE&&!ex&&!!small&&!PT);
 }
 /* 12-08 · 원장님 「이 페이지로 가기 누르면 아이 공책이 선생님 칸 바로 오른쪽에 나란히」 · 선생님 칸은 왼쪽 그대로, 아이 종이는 그 옆 남은 자리에 맞춤 · 선생님이 멈추면(8초) 다시 넓게 */
 var TPSIDE=false;
@@ -1064,7 +1065,7 @@ function base(){ var r=sheet.getBoundingClientRect(); return {x:r.left-Z.x,y:r.t
 function pinchStart(){ var a=tpL(); if(a.length<2) return; var B=base(), mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,k:Z.k,zx:Z.x,zy:Z.y,mx0:mx,my0:my,mx:mx,my:my,ux:(mx-B.x-Z.x)/Z.k,uy:(my-B.y-Z.y)/Z.k,B:B}; }
 function pinchMove(){ var a=tpL(); if(!PINCH||a.length<2) return; var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y), k=Math.max(1,Math.min(5,PINCH.k*d/PINCH.d)), mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH.mx=mx; PINCH.my=my; zoomSet(k,mx-PINCH.B.x-PINCH.ux*k,my-PINCH.B.y-PINCH.uy*k); }
 function liveSet(o){ if(!RR||AFOL) return; var now=Date.now(); if(!o.force && now-LSEND<(o.l?25:45)) return; LSEND=now; delete o.force; o.pid=curPage()?curPage().id:''; o.t=now; RR.child('live/'+ROLE).update(o); }
-function tvBox(){ if(ROLE!=='t'||AFOL||document.body.classList.contains('mir')){ var x=$('tvb'); if(x) x.style.display='none'; return null; } var b=$('tvb'); if(!b){ b=document.createElement('div'); b.id='tvb'; b.style.cssText='position:absolute;z-index:6;pointer-events:none;border:2px dashed rgba(240,205,70,.7);border-radius:3px;display:none'; $('wrap').appendChild(b); } return b; }   /* 12-13 · 원장님 「점선으로 흐리게 노랑 · 옮기기 기능은 없애도」 · 자리는 동기화 칸 아래 고정 */
+function tvBox(){ if(true||ROLE!=='t'||AFOL||document.body.classList.contains('mir')){   /* 12-14 · 원장님 「확대하면 나오는 금색 점선은 일단 없애주세요」 · true|| 빼면 다시 */ var x=$('tvb'); if(x) x.style.display='none'; return null; } var b=$('tvb'); if(!b){ b=document.createElement('div'); b.id='tvb'; b.style.cssText='position:absolute;z-index:6;pointer-events:none;border:2px dashed rgba(240,205,70,.7);border-radius:3px;display:none'; $('wrap').appendChild(b); } return b; }   /* 12-13 · 원장님 「점선으로 흐리게 노랑 · 옮기기 기능은 없애도」 · 자리는 동기화 칸 아래 고정 */
 var TVP={x:0.5,y:null};
 function sendView(){
   if(!RR||!curPage()||AFOL) return;
@@ -2612,10 +2613,10 @@ function mirWait(g){ var CW=bvc.width, CH=bvc.height, u=Math.min(CW,CH)/100, q=M
    미러링 화면을 한 번 누르면 아래에 「선생님 화면 · 미러링 1 · 미러링 2」 · 고른 것은 이 TV(기기)에 기억
    미러링 1 = 지금 공책을 연 아이 중 이름 순 1~4번째 · 미러링 2 = 5~8번째 · 칸 너비에 종이 너비를 맞추고 위아래는 아이 펜 자리를 따라감 */
 var KG=null;
-function mirMode(){ if(MIR&&/^[12]$/.test(MIR.m||'')) return MIR.m; var m=''; try{ m=localStorage.getItem('mir_mode')||''; }catch(e){} return /^[12]$/.test(m)?m:'t'; }   /* 12-14 · 「아이들 공책 미러링1·2」 QR은 고정 */
+function mirMode(){ if(MIR&&/^[12]$/.test(MIR.m||'')) return MIR.m; var m=''; try{ m=localStorage.getItem('mir_mode')||''; }catch(e){} return /^[12]$/.test(m)?m:'1'; }   /* 12-14 · 원장님 「선생님 화면 미러링 기능은 없애주세요」 · 옛 미러링 QR도 아이들 미러링 1로 (선생님 화면은 'mir_mode=t' 길만 남김 · 고르는 단추에선 뺌) */   /* 12-14 · 「아이들 공책 미러링1·2」 QR은 고정 */
 function kgCols(){ var c=KG&&KG.c?+KG.c[KG.n]:4; return [4,5,6].indexOf(c)>=0?c:4; }   /* 12-14 · 원장님 「4가 기본 · 5나 6 · 선생님이 세팅」 · 선생님 공책 「TV · N칸」 단추 → 설명판/mirc */
 function mirPick(){ var d=$('mirpk'); if(!d){ d=document.createElement('div'); d.id='mirpk'; d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;display:flex;gap:12px;background:rgba(20,26,51,.92);border:2px solid #C8A84B;border-radius:18px;padding:12px';
-    [['t','선생님 화면'],['1','미러링 1'],['2','미러링 2']].forEach(function(x){ var b=document.createElement('button'); b.textContent=x[1]; b.setAttribute('data-m',x[0]); b.style.cssText='height:64px;min-width:170px;border:0;border-radius:12px;font-size:24px;font-weight:900;font-family:inherit;cursor:pointer'; d.appendChild(b); });
+    [['1','미러링 1'],['2','미러링 2']].forEach(function(x){ var b=document.createElement('button'); b.textContent=x[1]; b.setAttribute('data-m',x[0]); b.style.cssText='height:64px;min-width:170px;border:0;border-radius:12px;font-size:24px;font-weight:900;font-family:inherit;cursor:pointer'; d.appendChild(b); });
     d.addEventListener('click',function(e){ var b=e.target.closest('[data-m]'); if(!b) return; var m=b.getAttribute('data-m'); try{ if(m.charAt(0)==='c') localStorage.setItem('mir_cols',m.slice(1)); else localStorage.setItem('mir_mode',m); }catch(x){} if(m.charAt(0)==='c'&&KG){ mirPick(); kgDraw(); return; } location.reload(); }); document.body.appendChild(d); }
   [].forEach.call(d.querySelectorAll('button'),function(b){ var m=b.getAttribute('data-m'), on=m.charAt(0)==='c'?(+m.slice(1)===kgCols()):m===mirMode(); if(m.charAt(0)==='c') b.style.minWidth='90px'; b.style.background=on?'#C8A84B':'#1B2A6B'; b.style.color=on?'#141A33':'#fff'; });
   d.style.display='flex'; clearTimeout(mirPick.t); mirPick.t=setTimeout(function(){ d.style.display='none'; },6000); }
