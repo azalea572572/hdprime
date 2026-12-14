@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:23"><script src="gs.js?202612141423"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:28"><script src="gs.js?202612141428"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -119,7 +119,10 @@ body.nbin #bar #pv,body.nbin #bar #nx{width:calc(50% - 2px)}
 body.nbin #bar #mtv,body.nbin #bar #mtc{order:-1;flex:0 0 calc(50% - 2px);height:38px;min-height:0;font-size:13px;font-weight:900;line-height:1;padding:0;white-space:nowrap}   /* 12-14 · TV 올리기 · 칸 수 · 동기화 바로 아래 반반 */
 body.nbin #bar #fol{order:-2;height:38px;min-height:0;padding:0}   /* 12-14 · 원장님 「동기화는 동그란 화살표 · 홈화면은 집 모양 · 두 개를 한 줄에」 */   /* 12-08 · 원장님 「동기화」(처음엔 아이 따라가기) · 맨 위에 크게 · 켜짐 금색 · 꺼짐 회색 */
 body.nbin #pg{text-align:center;font-size:12px;flex-shrink:0}
-#khome{display:none!important} body.nbin #bar #hwm{order:-1;height:38px;font-size:13px;font-weight:900;padding:0 2px;line-height:1.1;color:#fff}
+#khome{display:none!important} body.nbin #bar #tsq{order:-1;height:34px;font-size:12px;font-weight:900;padding:0 2px;background:#2E4BA8;border-color:#5B8DEF;color:#fff}
+#tqB{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:44;background:#1B2A6B;color:#fff;border:2px solid #C8A84B;border-radius:12px;padding:6px 10px;font-weight:900;font-size:15px;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}#tqB button{border:0;border-radius:8px;background:#C8A84B;color:#141A33;font-weight:900;font-size:14px;padding:6px 10px;font-family:inherit}
+.tqc{min-width:44px;height:36px;border-radius:8px;border:2px solid #33427A;background:#141A33;color:#fff;font-weight:900;font-size:14px;font-family:inherit}.tqc.on{background:#C8A84B;color:#141A33;border-color:#C8A84B}
+body.nbin #bar #hwm{order:-1;height:38px;font-size:13px;font-weight:900;padding:0 2px;line-height:1.1;color:#fff}
 body.nbin #bar #clsb{display:none!important}
 body.nbin #bar #khome{display:inline-flex!important;order:-3;height:38px;min-height:0;padding:0;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
 body.nbin #kids,body.nbin #bar .sep{display:none!important}
@@ -169,7 +172,7 @@ body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12
   <button class="t" id="zm" style="min-width:66px">맞춤</button>
   <button class="t" id="fg">손가락 X</button>
   <span class="sep tonly"></span>
-  <button class="t tonly" id="hwm" style="display:none">숙제 관리</button>
+  <button class="t tonly" id="hwm" style="display:none">숙제 관리</button><button class="t tonly" id="tsq" style="display:none">테스트 봐주세요</button>
   <button class="t g tonly ic h2" id="fol" title="동기화"><svg width="26" height="24" viewBox="0 0 26 24" style="pointer-events:none"><path d="M20.5 9 A8 8 0 0 0 5.5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M21 3.5 V9.3 H15.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 15 A8 8 0 0 0 20.5 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 20.5 V14.7 H10.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="t tonly" id="mtv" style="display:none" title="TV 올리기 (끔 → 미러링1 → 미러링2)">TV</button>
   <button class="t tonly" id="mtc" style="display:none">4칸</button>
@@ -1338,6 +1341,7 @@ function act(b){
     case 'fol': follow(); break;
     case 'mtv': mtvNext(); break;
     case 'hwm': hwmOpen(); break;
+    case 'tsq': tqPick(); break;
     case 'mtc': mtcNext(); break;
     case 'khome': showLib(); break;
     case 'lz': LASER=!LASER; ER=false; STMODE=false; paint(); if(!LASER) liveSet({x:null,y:null,l:null,force:1}); break;
@@ -2203,7 +2207,7 @@ function kReqSeen(n,v){
    숙제는 공책 파이어베이스 r/방/cls/날짜 · 하원할 때 서버가 노션 수업기록(다음숙제 · 숙제메모)에 */
 var CLS={v:{},info:null,ref:null};
 function clsYmd(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
-function clsBtn(){ var b=$('clsb'); if(!b) return; var on=!!RR&&((ROLE==='k'&&GM==='k')||ROLE==='t'); b.style.display=on?'':'none'; hwmDraw();
+function clsBtn(){ try{ tqWatch(); }catch(e){} var b=$('clsb'); if(!b) return; var on=!!RR&&((ROLE==='k'&&GM==='k')||ROLE==='t'); b.style.display=on?'':'none'; hwmDraw();
   if(CLS.ref){ CLS.ref.off(); CLS.ref=null; } CLS.v={}; if(on){ CLS.ref=RR.child('cls/'+clsYmd()); CLS.ref.on('value',function(s){ CLS.v=s.val()||{}; clsDraw(); hwmDraw(); }); } }
 function clsMin(t){ var m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; }
 function clsNowMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
@@ -2233,11 +2237,51 @@ function clsOpen(){
 function clsClose(){ var d=$('clsP'); if(d) d.style.display='none'; clearInterval(CLS.tm); }
 function clsSet(o){ if(!CLS.ref) return; var u={at:Date.now()}; for(var k in o) u[k]=o[k]; CLS.ref.update(u); }
 /* 12-14 · 원장님 「수업관리는 숙제 관리라고만 · 화살표 자리에 숙제관리 · 안 했으면 빨간색 체크해주세요 · 되어 있으면 초록 · 매우잘함 보통 덜함 · 중간에도 수정」 · cls/날짜/prev 그대로 씀 */
-function hwmDraw(){ var b=$('hwm'); if(!b) return; var on=NBIN&&ROLE==='t'&&!!RR&&!AFOL&&!!KEY; b.style.display=on?'':'none'; if(!on) return; var v=(CLS.v||{}).prev;
+function hwmDraw(){ var b=$('hwm'); if(!b) return; var on=NBIN&&ROLE==='t'&&!!RR&&!AFOL&&!!KEY; b.style.display=on?'':'none'; if($('tsq')) $('tsq').style.display=on?'':'none'; if(!on) return; var v=(CLS.v||{}).prev;
   b.textContent=v?('숙제 · '+v):'숙제 체크해 주세요'; b.style.background=v?'#1E8E4E':'#D93025'; b.style.borderColor=v?'#1E8E4E':'#D93025'; }
+function daySync(){ clearTimeout(daySync.t); daySync.t=setTimeout(function(){ if(ROLE==='t'&&KEY) call('apiNbDaySync',[KEY],function(){}); },1800); }
+/* 12-14 · 테스트 봐주세요 · 선생님: 단원 → 쪽 → 시간 → 시작 · 아이: 위 띠에 남은 시간 · 제출 · 선생님: 점수 */
+var TQ={on:'',v:null,ref:null,tm:0,seen:''};
+function tqDay(){ return wrgDay(); }
+function tqPick(){ var d=$('tqP'); if(!d){ d=document.createElement('div'); d.id='tqP'; d.style.cssText='position:fixed;inset:0;z-index:46;background:rgba(10,14,30,.6);display:flex;align-items:flex-start;justify-content:center;padding:40px 10px;overflow:auto'; document.body.appendChild(d);
+    d.addEventListener('click',function(e){ if(e.target===d){ d.style.display='none'; return; } var b=e.target.closest('[data-q]'); if(!b) return; var a=b.getAttribute('data-q');
+      if(a==='x'){ d.style.display='none'; return; }
+      if(a==='u'){ var i=+b.getAttribute('data-i'), j=+b.getAttribute('data-j'); TQ.sel={f:TQ.list[i].f,t:TQ.list[i].t,u:TQ.list[i].u[j],ns:{}}; tqDraw(); return; }
+      if(a==='n'){ var n=+b.getAttribute('data-n'); if(TQ.sel.ns[n]) delete TQ.sel.ns[n]; else TQ.sel.ns[n]=1; tqDraw(); return; }
+      if(a==='m'){ TQ.min=+b.getAttribute('data-m'); tqDraw(); return; }
+      if(a==='back'){ TQ.sel=null; tqDraw(); return; }
+      if(a==='go'){ tqStart(); d.style.display='none'; } }); }
+  d.style.display='flex'; TQ.sel=null; TQ.min=TQ.min||15; d.innerHTML='<div style="background:#141A33;color:#fff;border:2px solid #C8A84B;border-radius:16px;padding:16px;max-width:520px;width:100%">교사용 부록을 찾는 중입니다…</div>';
+  call('apiNbTestList',[KEY],function(r){ TQ.list=(r&&r.ok&&r.list)||[]; TQ.err=(r&&!r.ok&&r.msg)||''; tqDraw(); }); }
+function tqDraw(){ var d=$('tqP'); if(!d) return; var h='<div style="background:#141A33;color:#fff;border:2px solid #C8A84B;border-radius:16px;padding:16px;max-width:520px;width:100%"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="flex:1;color:#E4C877;font-size:18px">'+esc(NAME)+' · 테스트 봐주세요</b><button class="t" data-q="x">닫기</button></div>';
+  if(!TQ.sel){ if(!TQ.list.length) h+='<div style="padding:10px;color:#FFB4B4">'+esc(TQ.err||'이 아이 교재 학년의 교사용 부록이 없습니다')+'</div>';
+    TQ.list.forEach(function(x,i){ h+='<div style="margin:8px 0 4px;font-weight:900;color:#9DBBFF">'+esc(x.t)+'</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+x.u.map(function(u,j){ return '<button class="tqc" style="padding:0 10px" data-q="u" data-i="'+i+'" data-j="'+j+'">'+esc(u.nm)+' <small style="opacity:.7">'+u.a+'~'+u.b+'쪽</small></button>'; }).join('')+'</div>'; }); }
+  else { var u=TQ.sel.u, ns=[]; for(var n=u.a;n<=u.b;n++) ns.push(n);
+    h+='<div style="margin-bottom:6px"><button class="t" data-q="back">← 단원</button> <b>'+esc(u.nm)+'</b> · 시험 볼 쪽을 눌러 주세요</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+ns.map(function(n){ return '<button class="tqc'+(TQ.sel.ns[n]?' on':'')+'" data-q="n" data-n="'+n+'">'+n+'</button>'; }).join('')+'</div>';
+    h+='<div style="margin:12px 0 6px;font-weight:900">시간</div><div style="display:flex;gap:6px">'+[10,15,20,30].map(function(m){ return '<button class="tqc'+(TQ.min===m?' on':'')+'" style="padding:0 12px" data-q="m" data-m="'+m+'">'+m+'분</button>'; }).join('')+'</div>';
+    var k=Object.keys(TQ.sel.ns).length; h+='<button data-q="go" '+(k?'':'disabled ')+'style="margin-top:14px;width:100%;height:50px;border:0;border-radius:12px;font-size:18px;font-weight:900;font-family:inherit;background:'+(k?'#C8A84B':'#555')+';color:#141A33">'+(k?k+'쪽 · '+TQ.min+'분 테스트 시작':'쪽을 골라 주세요')+'</button>'; }
+  d.innerHTML=h+'</div>'; }
+function tqStart(){ if(!RR||!TQ.sel) return; var S=TQ.sel, ns=Object.keys(S.ns).map(Number).sort(function(a,b){ return a-b; }), day=tqDay(), min=TQ.min||15;
+  var go=function(bk){ var o=Date.now(), pids=[]; ns.forEach(function(n,i){ var r=RR.child('pages').push(); pids.push(r.key); r.set({o:o+i,f:S.f,n:n,t:S.t,b:bk}); });
+    var at=Date.now(), tk=RR.child('test').push(); tk.set({at:at,end:at+min*60000,min:min,t:S.t+' '+S.u.nm,u:S.u.nm,f:S.f,ns:ns,pids:pids,b:bk,day:day,by:(window.TNAME||'')}); RR.child('testOn').set(tk.key);
+    msg(NAME+' · '+ns.length+'쪽 '+min+'분 테스트를 보냈습니다',2200); daySync(); };
+  RR.child('tbook/'+day).once('value',function(s){ var k=s.val(); if(k&&BOOKS[k]&&!BOOKS[k].x){ go(k); return; } var d=new Date(), r=RR.child('books').push({n:'테스트 '+(d.getMonth()+1)+'/'+d.getDate(),o:Date.now()}); RR.child('tbook/'+day).set(r.key); go(r.key); }); }
+function tqWatch(){ if(TQ.ref){ TQ.ref.off(); TQ.ref=null; } if(TQ.r2){ TQ.r2.off(); TQ.r2=null; } TQ.on=''; TQ.v=null; tqBand(); if(!RR||AFOL) return;
+  TQ.ref=RR.child('testOn'); TQ.ref.on('value',function(s){ var k=s.val()||''; if(TQ.r2){ TQ.r2.off(); TQ.r2=null; } TQ.on=k; TQ.v=null; if(!k){ tqBand(); return; } TQ.r2=RR.child('test/'+k); TQ.r2.on('value',function(z){ TQ.v=z.val(); if(ROLE==='k'&&TQ.v&&TQ.seen!==k&&TQ.v.b&&BOOKS[TQ.v.b]){ TQ.seen=k; try{ setBook(TQ.v.b); }catch(e){} } tqBand(); }); });
+  clearInterval(TQ.tm); TQ.tm=setInterval(tqBand,1000); }
+function tqBand(){ var b=$('tqB'); if(!b){ b=document.createElement('div'); b.id='tqB'; document.body.appendChild(b);
+    b.addEventListener('click',function(e){ var x=e.target.closest('[data-t]'); if(!x||!TQ.on) return; var a=x.getAttribute('data-t');
+      if(a==='sub'){ RR.child('test/'+TQ.on+'/sub').set(Date.now()); msg('테스트를 냈어요 · 선생님이 채점해요',2200); }
+      if(a==='sc'){ var v=prompt('점수를 적어 주세요 (예: 17/20)',(TQ.v&&TQ.v.s)||''); if(v==null) return; v=String(v).trim().slice(0,20); if(!v) return; var T=TQ.v||{}; RR.child('test/'+TQ.on).update({s:v,sat:Date.now()}); if(T.pids&&T.pids[0]) RR.child('tst/'+T.pids[0]).set({at:Date.now(),s:v,f:T.f||'',n:(T.ns||[])[0]||'',t:T.t||'',p:0,by:(window.TNAME||'')}); RR.child('testOn').remove(); daySync(); msg(NAME+' · 테스트 '+v+' 저장 · 노션 수업기록에도',2200); }
+      if(a==='cx'){ if(!confirm('이 테스트를 끝낼까요? (붙인 쪽은 그대로)')) return; RR.child('testOn').remove(); } }); }
+  var T=TQ.v; if(!TQ.on||!T||(ROLE==='k'&&T.sub)){ b.style.display='none'; return; }
+  var left=Math.max(0,T.end-Date.now()), mm=Math.floor(left/60000), ss=('0'+Math.floor(left/1000)%60).slice(-2), h;
+  if(ROLE==='k') h=left>0?'테스트 · 남은 시간 '+mm+':'+ss+' <button data-t="sub">제출</button>':'<span style="color:#FFB4B4">시간이 끝났어요</span> <button data-t="sub">제출하기</button>';
+  else h=(T.sub?'<span style="color:#9CE6A8">제출함</span>':(left>0?'테스트 중 · '+mm+':'+ss:'<span style="color:#FFB4B4">시간 끝</span>'))+' · '+esc(T.u||'')+' <button data-t="sc">점수 적기</button> <button data-t="cx" style="background:#33427A;color:#fff">끝내기</button>';
+  b.innerHTML=h; b.style.display='flex'; }
 function hwmOpen(){ var d=$('hwmP'); if(!d){ d=document.createElement('div'); d.id='hwmP'; d.style.cssText='position:fixed;z-index:45;left:92px;top:60px;background:#141A33;border:2px solid #C8A84B;border-radius:14px;padding:8px;display:none;flex-direction:column;gap:6px;box-shadow:0 8px 22px rgba(0,0,0,.4)';
     d.innerHTML='<b style="color:#E4C877;font-size:14px;padding:2px 4px">'+'오늘 숙제'+'</b>'+['매우 잘함','보통','덜함'].map(function(x){ return '<button data-hv="'+x+'" style="min-width:120px;height:46px;border:0;border-radius:10px;font-size:17px;font-weight:900;font-family:inherit"></button>'; }).join('')+'<input id="hwmE" placeholder="기타(적기)" maxlength="80" style="min-width:120px;height:40px;border:2px solid #C8A84B;border-radius:10px;font-size:15px;padding:0 8px;font-family:inherit;-webkit-user-select:text;user-select:text"><button id="hwmS" style="height:38px;border:0;border-radius:10px;background:#C8A84B;color:#141A33;font-size:15px;font-weight:900;font-family:inherit">기타 저장</button>';   /* 12-14 · 원장님 「숙제 관리에 기타(적기)라고 써주고 쓸 수 있게」 · cls/날짜/etc */
-    d.addEventListener('click',function(e){ if(e.target.id==='hwmS'){ var t=$('hwmE').value.trim(); clsSet({etc:t||null,etcBy:'t'}); $('hwmE').blur(); d.style.display='none'; msg(t?'기타 저장 · '+t:'기타를 지웠어요',1300); return; } var b=e.target.closest('[data-hv]'); if(!b) return; clsSet({prev:b.getAttribute('data-hv'),prevBy:'t'}); d.style.display='none'; msg('숙제 · '+b.getAttribute('data-hv'),1300); });
+    d.addEventListener('click',function(e){ if(e.target.id==='hwmS'){ var t=$('hwmE').value.trim(); clsSet({etc:t||null,etcBy:'t'}); daySync(); $('hwmE').blur(); d.style.display='none'; msg(t?'기타 저장 · '+t:'기타를 지웠어요',1300); return; } var b=e.target.closest('[data-hv]'); if(!b) return; clsSet({prev:b.getAttribute('data-hv'),prevBy:'t'}); daySync(); d.style.display='none'; msg('숙제 · '+b.getAttribute('data-hv'),1300); });
     document.addEventListener('pointerdown',function(e){ if(d.style.display!=='none'&&!e.target.closest('#hwmP')&&!e.target.closest('#hwm')) d.style.display='none'; },true); document.body.appendChild(d); }
   var v=(CLS.v||{}).prev, r=$('hwm').getBoundingClientRect(); d.style.top=Math.max(8,r.top)+'px';
   [].forEach.call(d.querySelectorAll('[data-hv]'),function(b){ var x=b.getAttribute('data-hv'), on=x===v; b.textContent=(on?'✓ ':'')+x; b.style.background=on?'#C8A84B':'#1B2A6B'; b.style.color=on?'#141A33':'#fff'; });
