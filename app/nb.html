@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:01"><script src="gs.js?202612141401"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:04"><script src="gs.js?202612141404"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -118,7 +118,9 @@ body.nbin #bar #pv,body.nbin #bar #nx{width:calc(50% - 2px)}
 body.nbin #bar #mtv,body.nbin #bar #mtc{order:-1;flex:0 0 calc(50% - 2px);height:38px;min-height:0;font-size:13px;font-weight:900;line-height:1;padding:0;white-space:nowrap}   /* 12-14 · TV 올리기 · 칸 수 · 동기화 바로 아래 반반 */
 body.nbin #bar #fol{order:-1;height:38px;min-height:0;padding:0}   /* 12-14 · 원장님 「동기화는 동그란 화살표 · 홈화면은 집 모양 · 두 개를 한 줄에」 */   /* 12-08 · 원장님 「동기화」(처음엔 아이 따라가기) · 맨 위에 크게 · 켜짐 금색 · 꺼짐 회색 */
 body.nbin #pg{text-align:center;font-size:12px;flex-shrink:0}
-#khome{display:none!important} body.nbin #bar #khome{display:inline-flex!important;order:-2;height:38px;min-height:0;padding:0;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
+#khome{display:none!important} body.nbin #bar #hwm{order:-1;height:38px;font-size:13px;font-weight:900;padding:0 2px;line-height:1.1;color:#fff}
+body.nbin #bar #clsb{display:none!important}
+body.nbin #bar #khome{display:inline-flex!important;order:-2;height:38px;min-height:0;padding:0;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
 body.nbin #kids,body.nbin #bar .sep{display:none!important}
 body.nbin:not(.more) #lz,body.nbin:not(.more) #add,body.nbin:not(.more) #nxu,body.nbin:not(.more) #blank,body.nbin:not(.more) #clr,body.nbin:not(.more) #del,body.nbin:not(.more) #st,body.nbin:not(.more) #url{display:none!important}
 #more{display:none}
@@ -152,7 +154,7 @@ body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12
   <div id="pgr"><button class="t" id="pgrP">◀</button><input id="pgrI" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder=""><button class="t" id="pgrN">▶</button></div>   <!-- 12-14 · 원장님 「공책 이름·제목 아래에 쪽수 · 왼오른 삼각형 · 쪽수 누르면 숫자 써서 이동」 -->
   <button class="t tonly ic" id="grd" title="채점 연필"><svg id="grdI" width="30" height="16" viewBox="0 0 60 32" style="display:block;margin:1px auto 0;pointer-events:none"><path d="M6 16 L18 6 H52 a4 4 0 0 1 4 4 V22 a4 4 0 0 1 -4 4 H18 Z" fill="#7B2FBE" stroke="#fff" stroke-width="2.5"/><path d="M6 16 L18 6 V26 Z" fill="#F3D9B1" stroke="#fff" stroke-width="2.5"/><path d="M6 16 L11 12 V20 Z" fill="#333"/><rect x="46" y="6" width="5" height="20" fill="#fff" opacity=".55"/></svg><span style="display:block;font-weight:900;font-size:11px;pointer-events:none">채점</span></button>   <!-- 12-14 · 원장님 「채점펜은 가로로 길게 · 그 아래 형광펜과 펜 · 그 아래 두께 세 줄」 -->
   <button class="t ic h2" id="hlm" style="display:none" title="형광펜"><svg width="26" height="22" viewBox="0 0 26 22" style="pointer-events:none"><path d="M7 15 L16 3 L22 8 L13 19 Z" fill="#FFD600"/><path d="M7 15 L13 19 L10 21 L4 20 Z" fill="#FFF3A0"/><rect x="2" y="20" width="14" height="2" rx="1" fill="#FFD600" opacity=".7"/></svg><span style="display:block;font-weight:900;font-size:9px;line-height:1;pointer-events:none;white-space:nowrap">형광펜</span></button><button class="t ic h2" id="pen" title="펜"><svg width="26" height="22" viewBox="0 0 26 22" style="pointer-events:none"><path d="M4 18 L6 13 L17 2 a2 2 0 0 1 3 0 L22 4 a2 2 0 0 1 0 3 L11 18 Z" fill="#fff"/><path d="M4 18 L6 13 L11 18 Z" fill="#F3D9B1"/><path d="M4 18 L5 15.5 L6.5 17 Z" fill="#333"/></svg></button>
-  <button class="t ic h2 on" data-w="3" title="가늘게"><svg width="28" height="20" viewBox="0 0 28 20" style="pointer-events:none"><line x1="4" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="t ic h3" data-w="4.5" title="중간"><svg width="28" height="20" viewBox="0 0 28 20" style="pointer-events:none"><line x1="4" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button><button class="t ic h3" data-w="6" title="굵게"><svg width="28" height="20" viewBox="0 0 28 20" style="pointer-events:none"><line x1="4" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></button>
+  <button class="t ic h3 on" data-w="3" title="가늘게"><svg width="28" height="20" viewBox="0 0 28 20" style="pointer-events:none"><line x1="4" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="t ic h3" data-w="4.5" title="중간"><svg width="28" height="20" viewBox="0 0 28 20" style="pointer-events:none"><line x1="4" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button><button class="t ic h3" data-w="6" title="굵게"><svg width="28" height="20" viewBox="0 0 28 20" style="pointer-events:none"><line x1="4" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></button>
   <button class="t ic h2" id="er" title="지우개"><svg width="26" height="22" viewBox="0 0 26 22" style="pointer-events:none"><path d="M3 15 L12 4 a2 2 0 0 1 3 0 L22 10 a2 2 0 0 1 0 3 L15 20 H8 Z" fill="#F4A7B9" stroke="#fff" stroke-width="1.6"/><path d="M3 15 L8 20 H15 L18 17 L9 8 Z" fill="#fff" opacity=".85"/></svg><span style="display:block;font-weight:900;font-size:9px;line-height:1;pointer-events:none;white-space:nowrap">지우개</span></button><button class="t ic h2" id="era" title="전체 지우기 (두 번 누름)"><svg width="24" height="22" viewBox="0 0 24 22" style="pointer-events:none"><path d="M5 6 H19 L17.5 20 H6.5 Z" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 6 H21 M9 6 V3 H15 V6 M10 10 V17 M14 10 V17" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span style="display:block;font-weight:900;font-size:9px;line-height:1;pointer-events:none;white-space:nowrap">다 지우기</span></button>
   <button class="t" id="un" title="되돌리기" style="height:38px"><svg width="22" height="18" viewBox="0 0 22 18" style="pointer-events:none;vertical-align:middle;margin-right:3px"><path d="M7 3 L2 8 L7 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 8 H13 A6 6 0 0 1 13 17 H9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>되돌리기</button>
   <button class="t ic h2" id="lso" style="display:none" title="올가미"><svg width="26" height="22" viewBox="0 0 26 22" style="pointer-events:none"><rect x="3" y="3" width="20" height="16" rx="2" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/></svg><span style="display:block;font-weight:900;font-size:9px;line-height:1;pointer-events:none;white-space:nowrap">올가미</span></button><button class="t tonly ic h2" id="wrb" title="다시 스티커"><svg width="26" height="18" viewBox="0 0 26 18" style="pointer-events:none"><circle cx="13" cy="9" r="8" fill="#FFF4CC" stroke="#7B2FBE" stroke-width="2"/><path d="M9 9 a4 4 0 1 0 1.5 -3.2" fill="none" stroke="#7B2FBE" stroke-width="2" stroke-linecap="round"/><path d="M9 3.5 L10.6 6.2 L7.6 6.6 Z" fill="#7B2FBE"/></svg><span style="display:block;font-weight:900;font-size:9px;line-height:1.05;pointer-events:none;letter-spacing:-.05em;white-space:nowrap">다시스티커</span></button>
@@ -166,6 +168,7 @@ body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12
   <button class="t" id="zm" style="min-width:66px">맞춤</button>
   <button class="t" id="fg">손가락 X</button>
   <span class="sep tonly"></span>
+  <button class="t tonly" id="hwm" style="display:none">숙제 관리</button>
   <button class="t g tonly ic h2" id="fol" title="동기화"><svg width="26" height="24" viewBox="0 0 26 24" style="pointer-events:none"><path d="M20.5 9 A8 8 0 0 0 5.5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M21 3.5 V9.3 H15.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 15 A8 8 0 0 0 20.5 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 20.5 V14.7 H10.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="t tonly" id="mtv" style="display:none" title="TV 올리기 (끔 → 미러링1 → 미러링2)">TV</button>
   <button class="t tonly" id="mtc" style="display:none">4칸</button>
@@ -181,7 +184,7 @@ body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12
   <button class="t konly" id="thk" style="border-color:#7FB2FF;color:#BFD7FF">생각중</button>
   <button class="t g konly" id="hwk">숙제 검사</button>
   <button class="t konly" id="tsk">테스트</button>
-  <button class="t g" id="clsb" style="display:none;border-color:#C8A84B;color:#E4C877">수업관리</button>
+  <button class="t g" id="clsb" style="display:none;border-color:#C8A84B;color:#E4C877">숙제 관리</button>
   <button class="t qb tonly" id="qgo" style="display:none">질문</button>
   <button class="t qb" id="dqb" style="display:none">답 입력</button>
   <button class="t tonly" id="blank">+빈 쪽</button>
@@ -1333,6 +1336,7 @@ function act(b){
     case 'fg': fgSet(!FINGER); try{ localStorage.setItem('nb_fg_'+ROLE,(FINGER?'1':'0')+'@'+fgDay()); }catch(e){} break;
     case 'fol': follow(); break;
     case 'mtv': mtvNext(); break;
+    case 'hwm': hwmOpen(); break;
     case 'mtc': mtcNext(); break;
     case 'khome': showLib(); break;
     case 'lz': LASER=!LASER; ER=false; STMODE=false; paint(); if(!LASER) liveSet({x:null,y:null,l:null,force:1}); break;
@@ -2195,17 +2199,17 @@ function kReqSeen(n,v){
    숙제는 공책 파이어베이스 r/방/cls/날짜 · 하원할 때 서버가 노션 수업기록(다음숙제 · 숙제메모)에 */
 var CLS={v:{},info:null,ref:null};
 function clsYmd(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
-function clsBtn(){ var b=$('clsb'); if(!b) return; var on=!!RR&&((ROLE==='k'&&GM==='k')||ROLE==='t'); b.style.display=on?'':'none';
-  if(CLS.ref){ CLS.ref.off(); CLS.ref=null; } CLS.v={}; if(on){ CLS.ref=RR.child('cls/'+clsYmd()); CLS.ref.on('value',function(s){ CLS.v=s.val()||{}; clsDraw(); }); } }
+function clsBtn(){ var b=$('clsb'); if(!b) return; var on=!!RR&&((ROLE==='k'&&GM==='k')||ROLE==='t'); b.style.display=on?'':'none'; hwmDraw();
+  if(CLS.ref){ CLS.ref.off(); CLS.ref=null; } CLS.v={}; if(on){ CLS.ref=RR.child('cls/'+clsYmd()); CLS.ref.on('value',function(s){ CLS.v=s.val()||{}; clsDraw(); hwmDraw(); }); } }
 function clsMin(t){ var m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; }
 function clsNowMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
 function clsOpen(){
   var d=$('clsP'); if(!d){ d=document.createElement('div'); d.id='clsP'; d.style.cssText='position:fixed;inset:0;z-index:40;background:rgba(10,14,30,.6);display:flex;align-items:flex-start;justify-content:center;padding:60px 12px 12px;overflow:auto';
     d.innerHTML='<div style="background:#fff;color:#141A33;border-radius:18px;width:100%;max-width:460px;padding:18px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);border-top:5px solid #C8A84B">'+
-      '<div style="display:flex;align-items:center;gap:8px"><b style="font-size:20px;color:#1B2A6B;flex:1">수업관리</b><button id="clsX" class="t" style="background:#EEF0F6;color:#1B2A6B;border-color:#D5D9E6">닫기</button></div>'+
+      '<div style="display:flex;align-items:center;gap:8px"><b style="font-size:20px;color:#1B2A6B;flex:1">숙제 관리</b><button id="clsX" class="t" style="background:#EEF0F6;color:#1B2A6B;border-color:#D5D9E6">닫기</button></div>'+
       '<div id="clsT" style="margin:10px 0 4px;font-size:16px;font-weight:800;color:#1B2A6B;line-height:1.6"></div>'+
       '<div class="clsr" id="clsTs"><span class="clsl">테스트</span><button class="clsc" id="clsTq">테스트 부탁하기</button></div>'+
-      '<div class="clsr"><span class="clsl">지난 숙제</span><button class="clsc" data-p="잘했어요">잘했어요</button><button class="clsc" data-p="보통">보통</button><button class="clsc" data-p="덜 했어요">덜 했어요</button></div>'+
+      '<div class="clsr"><span class="clsl">지난 숙제</span><button class="clsc" data-p="매우 잘함">매우 잘함</button><button class="clsc" data-p="보통">보통</button><button class="clsc" data-p="덜함">덜함</button></div>'+
       '<div class="clsr" style="flex-wrap:wrap"><span class="clsl">다음 숙제</span><input id="clsN" placeholder="예) RPM 40~45쪽" style="flex:1;min-width:150px;font-size:17px;padding:10px 12px;border:2px solid #D5D9E6;border-radius:10px;-webkit-user-select:text;user-select:text"><button class="clsc" id="clsS" style="background:#1B2A6B;color:#fff;border-color:#1B2A6B">저장</button></div>'+
       '<div id="clsH" style="font-size:14px;color:#5A6385;margin:2px 0 10px;min-height:18px"></div>'+
       '<button id="clsO" style="width:100%;font-size:20px;font-weight:900;padding:14px;border-radius:14px;border:0">하원하기</button>'+
@@ -2224,7 +2228,17 @@ function clsOpen(){
 }
 function clsClose(){ var d=$('clsP'); if(d) d.style.display='none'; clearInterval(CLS.tm); }
 function clsSet(o){ if(!CLS.ref) return; var u={at:Date.now()}; for(var k in o) u[k]=o[k]; CLS.ref.update(u); }
-function clsDraw(){
+/* 12-14 · 원장님 「수업관리는 숙제 관리라고만 · 화살표 자리에 숙제관리 · 안 했으면 빨간색 체크해주세요 · 되어 있으면 초록 · 매우잘함 보통 덜함 · 중간에도 수정」 · cls/날짜/prev 그대로 씀 */
+function hwmDraw(){ var b=$('hwm'); if(!b) return; var on=NBIN&&ROLE==='t'&&!!RR&&!AFOL&&!!KEY; b.style.display=on?'':'none'; if(!on) return; var v=(CLS.v||{}).prev;
+  b.textContent=v?('숙제 · '+v):'숙제 체크해 주세요'; b.style.background=v?'#1E8E4E':'#D93025'; b.style.borderColor=v?'#1E8E4E':'#D93025'; }
+function hwmOpen(){ var d=$('hwmP'); if(!d){ d=document.createElement('div'); d.id='hwmP'; d.style.cssText='position:fixed;z-index:45;left:92px;top:60px;background:#141A33;border:2px solid #C8A84B;border-radius:14px;padding:8px;display:none;flex-direction:column;gap:6px;box-shadow:0 8px 22px rgba(0,0,0,.4)';
+    d.innerHTML='<b style="color:#E4C877;font-size:14px;padding:2px 4px">'+'오늘 숙제'+'</b>'+['매우 잘함','보통','덜함'].map(function(x){ return '<button data-hv="'+x+'" style="min-width:120px;height:46px;border:0;border-radius:10px;font-size:17px;font-weight:900;font-family:inherit"></button>'; }).join('');
+    d.addEventListener('click',function(e){ var b=e.target.closest('[data-hv]'); if(!b) return; clsSet({prev:b.getAttribute('data-hv'),prevBy:'t'}); d.style.display='none'; msg('숙제 · '+b.getAttribute('data-hv'),1300); });
+    document.addEventListener('pointerdown',function(e){ if(d.style.display!=='none'&&!e.target.closest('#hwmP')&&!e.target.closest('#hwm')) d.style.display='none'; },true); document.body.appendChild(d); }
+  var v=(CLS.v||{}).prev, r=$('hwm').getBoundingClientRect(); d.style.top=Math.max(8,r.top)+'px';
+  [].forEach.call(d.querySelectorAll('[data-hv]'),function(b){ var x=b.getAttribute('data-hv'), on=x===v; b.textContent=(on?'✓ ':'')+x; b.style.background=on?'#C8A84B':'#1B2A6B'; b.style.color=on?'#141A33':'#fff'; });
+  d.style.display=d.style.display==='flex'?'none':'flex'; }
+function clsDraw(){ try{ hwmDraw(); }catch(e){}
   var d=$('clsP'); if(!d||d.style.display==='none') return; var v=CLS.v||{}, I=CLS.info, kid=(ROLE==='k');
   [].forEach.call(d.querySelectorAll('[data-p]'),function(b){ b.classList.toggle('on',v.prev===b.getAttribute('data-p')); });
   if(document.activeElement!==$('clsN')&&v.next&&!$('clsN').value) $('clsN').value=v.next;
