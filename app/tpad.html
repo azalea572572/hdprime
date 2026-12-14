@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:10"><script src="gs.js?202612141410"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:13"><script src="gs.js?202612141413"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -102,7 +102,7 @@ body.port #sp span{width:50px;height:3px}
 <button class="tb" id="rub">수업 원칙</button>
 <button class="tb" id="spb">연습장</button>
 <button class="tb" id="fs" aria-label="전체 화면">⛶</button>
-<button id="out">업무관리</button>
+<button id="out">출퇴근</button>
 <div id="wk"></div>
 </div>
 <div id="main">
@@ -191,14 +191,14 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612141410&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612141410&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612141410&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612141413&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612141413&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612141413&tv=&in=1&gt='+encodeURIComponent(GT);
 }
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612141410&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612141413&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
@@ -221,14 +221,14 @@ var TIN=0, TDEMO=0;
 function wkClose(){ $('wk').style.display='none'; $('out').classList.remove('on'); }
 function wkMain(){ var w=$('wk');
 /* 12-10 · 원장님 「업무관리 누르면 퇴근이 크게 찍히는데 나가기라고 · 출근 시간 써 있고 퇴근 누를지 원래로 돌아갈지」 → 단추 이름 「나가기」 · 창: 출근 시각 + 「돌아가기」「퇴근하기」 둘 중 하나 */
-  w.innerHTML='<h4>업무관리</h4><div class="tin"><small>출근</small>'+(TIN?hm(TIN):(TDEMO?'출퇴근 안 찍음':'기록 없음'))+'</div><div style="font-size:13px;line-height:1.5;margin:6px 0 8px;opacity:.85">여기서 퇴근을 체크하면 현관에서 체크하지 않으셔도 됩니다</div><div class="yn"><button class="n" id="wkN">돌아가기</button><button class="y" id="wkY">퇴근하기</button></div>';
+  w.innerHTML='<h4>출퇴근</h4><div class="tin"><small>출근</small>'+(TIN?hm(TIN):(TDEMO?'출퇴근 안 찍음':'기록 없음'))+'</div><div style="font-size:13px;line-height:1.5;margin:6px 0 8px;opacity:.85">여기서 퇴근을 체크하면 현관에서 체크하지 않으셔도 됩니다</div><div class="yn"><button class="n" id="wkN">돌아가기</button><button class="y" id="wkY">퇴근하기</button></div>';
   $('wkN').onclick=wkClose; $('wkY').onclick=doOut; }
 $('out').onclick=function(e){ e.stopPropagation(); var w=$('wk'); if(w.style.display==='block'){ wkClose(); return; }
   var r=this.getBoundingClientRect(); w.style.top=(r.bottom+6)+'px'; wkMain(); w.style.display='block'; this.classList.add('on'); };
 $('wk').addEventListener('click',function(e){ e.stopPropagation(); });
 document.addEventListener('click',function(){ if($('wk').style.display==='block') wkClose(); });
 function doOut(){ var b=$('out'); wkClose(); if(b.disabled) return; b.disabled=true; b.textContent='찍는 중';
-  run('apiTgOutT',[GT,DEV],function(r){ b.disabled=false; b.textContent='업무관리'; if(r&&r.gate) GATE=r.gate; fsOff();
+  run('apiTgOutT',[GT,DEV],function(r){ b.disabled=false; b.textContent='출퇴근'; if(r&&r.gate) GATE=r.gate; fsOff();
     if(r&&r.ok&&r.owner){ show('퇴근','','시범 선생님 · 출퇴근은 찍지 않았습니다'); setTimeout(function(){ topGo(GATE); },2600); return; }
     if(!r||!r.ok){ show(r&&r.msg||'퇴근을 찍지 못했습니다','',''); $('ob').style.display='inline-block'; return; }
     show('퇴근이 기록되었습니다',hm(r.tout),'현관에서 누르지 않고 가셔도 됩니다'); setTimeout(function(){ topGo(GATE); },3200); }); }
