@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:11"><script src="gs.js?202612140211"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:14"><script src="gs.js?202612140214"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -151,7 +151,7 @@ body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12
   <button class="t qb tonly" id="qgo" style="display:none">질문</button>
   <button class="t qb" id="dqb" style="display:none">답 입력</button>
   <button class="t tonly" id="blank">+빈 쪽</button>
-  <button class="t" id="phb">+사진</button><input type="file" id="phin" accept="image/*" style="display:none">
+  <button class="t" id="phb">+사진</button><button class="t g" id="hwu" style="display:none">숙제 올리기</button><input type="file" id="hwin" accept="image/*" style="display:none"><input type="file" id="phin" accept="image/*" style="display:none">
   <button class="t tonly" id="clr">글씨 지우기</button>
   <button class="t oonly" id="del">페이지 삭제</button>
   <button class="t g oonly" id="st">스티커</button>
@@ -1065,7 +1065,7 @@ var CLIP=null, HLM=false;   /* 12-12 · 형광펜(시범학생 먼저) · 글씨
 function hlCol(){ return /^#(111111|000000|1B2A6B)$/i.test(COLOR)?'#FFD600':COLOR; }
 function hlWhole(c,s){ var p=s.p, n=p.length; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=penW(s); c.strokeStyle=s.c; c.globalAlpha=0.32; c.beginPath(); c.moveTo(p[0][0],p[0][1]); for(var j=1;j<n-1;j++){ var m=mid(p[j],p[j+1]); c.quadraticCurveTo(p[j][0],p[j][1],m[0],m[1]); } c.lineTo(p[n-1][0],p[n-1][1]); c.stroke(); c.globalAlpha=1; }
 //   /* 12-12 · 올가미 복사·붙이기(시범학생 먼저) */
-function lsoBtn(){ var b=$('lso'); if(!b) return; b.style.display=penTry()?'':'none'; b.classList.toggle('on',LSO); var h=$('hlm'); if(h){ h.style.display=penTry()?'':'none'; h.classList.toggle('on',HLM); }
+function lsoBtn(){ var b=$('lso'); if(!b) return; b.style.display=penTry()?'':'none'; var hu=$('hwu'); if(hu) hu.style.display=penTry()?'':'none'; b.classList.toggle('on',LSO); var h=$('hlm'); if(h){ h.style.display=penTry()?'':'none'; h.classList.toggle('on',HLM); }
   var on=penTry()&&LSO, sl=on&&selOn(), own=sl&&SEL.k.length>0, bk=sl&&curPage()&&curPage().f&&!curPage().cr; [['lcp',own],['ldl',own],['lps',on&&!!CLIP],['lnx',bk],['lsp',sl&&ROLE==='t'&&NBIN&&!AFOL]].forEach(function(x){ var e=$(x[0]); if(e) e.style.display=x[1]?'':'none'; }); }
 function selCopy(){ if(!selOn()) return; var ss=[]; SEL.k.forEach(function(k){ var t=STK[k]; if(t) ss.push(JSON.parse(JSON.stringify(t))); }); if(!ss.length) return; CLIP={s:ss,b:SEL.b.slice()}; clipPaste(40,40); }
 function clipPaste(dx,dy){ if(!CLIP||!SREF||!curPage()) return; var nk=[], now=Date.now();
@@ -1254,7 +1254,8 @@ function act(b){
     case 'tsr': tsOpen(); break;   /* 12-08 · 테스트 본 쪽 · 점수 */
     case 'dqb': if($('dqp')&&$('dqp').style.display==='block') dqClose(); else dqOpen(); break;
     case 'blank': addBlank(true); break;
-    case 'phb': $('phin').value=''; $('phin').click(); break;   /* 12-11 · 사진 넣기 */
+    case 'phb': $('phin').value=''; $('phin').click(); break;
+    case 'hwu': $('hwin').value=''; $('hwin').click(); break;   /* 12-14 · 숙제 올리기 */   /* 12-11 · 사진 넣기 */
     case 'clr': clearPage(); break;
     case 'era': if(!eraAsk.ok){ eraAsk.ok=1; msg('한 번 더 누르면 이 쪽의 내 글씨를 모두 지웁니다',2500); setTimeout(function(){ eraAsk.ok=0; },2500); break; } eraAsk.ok=0; clearPage(); break;
     case 'del': if(!OWNER) return; delPick(); break;   /* 12-09 · 쪽 지우기는 당분간 원장만 (원장님) */
@@ -1314,6 +1315,49 @@ function phAdd(file){
     },'image/jpeg',0.85); };
   im.src=u;
 }
+/* 12-14 · 원장님 「아이가 집에서 숙제·질문을 숙제 붙여넣기로 올리면 자료가 어디 것인지 바로 파악해서 답지 붙게 · 정보가 없으면 새로 만들어서도 올리게」
+   사진 → 서버가 글자를 읽음(구글) → 이 공책 교재들의 쪽 글자 목록(books/<f>/txt.json · 맥이 미리 만들어 둠)과 견줌
+   → 찾으면 그 교재 쪽 바로 뒤에 사진 쪽(af·an = 찾은 교재·쪽 → 답지가 그 쪽 것으로) · 못 찾으면 지금 쪽 뒤에 그냥 사진 쪽 · 시범학생 먼저 */
+var HWTX={};
+function hwTok(t){ return String(t||'').toLowerCase().replace(/[^0-9a-z가-힣]+/g,' ').split(' ').filter(function(w){ return w.length>=2&&!/^\d{1,2}$/.test(w); }); }
+function hwTxt(f){ if(HWTX[f]) return HWTX[f]; var fu=null; try{ fu=firebase.auth().currentUser; }catch(e){} if(!fu) return Promise.resolve(null);
+  return (HWTX[f]=fu.getIdToken().then(function(t){ return fetch('https://firebasestorage.googleapis.com/v0/b/heungdeok-prime-seoul/o/'+encodeURIComponent('academies/hd/books/'+f+'/txt.json')+'?alt=media',{headers:{Authorization:'Firebase '+t}}); })
+    .then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(!j||!j.p) return null; var o={}; Object.keys(j.p).forEach(function(n){ var S={}; hwTok(j.p[n]).forEach(function(w){ S[w]=1; }); o[n]=S; }); return o; }).catch(function(){ delete HWTX[f]; return null; })); }
+function hwFind(text,files){ var q={}; hwTok(text).forEach(function(w){ q[w]=1; }); var Q=Object.keys(q); if(Q.length<4) return Promise.resolve(null);
+  return Promise.all(files.map(hwTxt)).then(function(L){ var pages=[]; L.forEach(function(o,i){ if(o) Object.keys(o).forEach(function(n){ pages.push({f:files[i],n:+n,S:o[n]}); }); }); if(!pages.length) return null;
+    var df={}; Q.forEach(function(w){ var c=0; pages.forEach(function(p){ if(p.S[w]) c++; }); df[w]=c; });
+    var wt={}, tot=0; Q.forEach(function(w){ wt[w]=df[w]?Math.log(1+pages.length/df[w]):0; tot+=wt[w]; }); if(!tot) return null;
+    pages.forEach(function(p){ var s=0; Q.forEach(function(w){ if(p.S[w]) s+=wt[w]; }); p.s=s/tot; }); pages.sort(function(a,b){ return b.s-a.s; });
+    var a=pages[0], b=pages[1]; return (a.s>=0.22&&(!b||a.s>=b.s*1.25||(b.f===a.f&&Math.abs(b.n-a.n)<=1)))?{f:a.f,n:a.n,s:a.s}:{none:1,top:pages.slice(0,3).map(function(p){ return {f:p.f,n:p.n,s:Math.round(p.s*100)}; })}; }); }
+function hwAdd(file){
+  if(!file||!RR) return; msg('숙제를 올리는 중… 어느 교재인지 찾고 있어요',30000);
+  var u=URL.createObjectURL(file), im=new Image();
+  im.onerror=function(){ URL.revokeObjectURL(u); msg('사진을 읽지 못했습니다',2500); };
+  im.onload=function(){ URL.revokeObjectURL(u);
+    var k=Math.min(1,1700/im.naturalWidth), c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+    var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); var b64=c.toDataURL('image/jpeg',0.85);
+    c.toBlob(function(bl){ c.width=0; if(!bl){ msg('사진을 줄이지 못했습니다',2500); return; }
+      call('apiNbHwOcr',[ROOM,b64],function(r){
+        var files=((r&&r.files)||[]).filter(function(f){ return f&&f.indexOf('ph-')!==0; });
+        (r&&r.ok?hwFind(r.text,files):Promise.resolve(null)).then(function(hit){ hwPut(bl,hit&&hit.f?hit:null); },function(){ hwPut(bl,null); }); });
+    },'image/jpeg',0.85); };
+  im.src=u; }
+function hwPut(bl,hit){
+  var anc=null; if(hit) Object.keys(ALLP).forEach(function(id){ var p=ALLP[id]; if(!anc&&p&&!p.x&&!p.cr&&!p.ph&&p.f===hit.f&&+p.n===+hit.n) anc=Object.assign({id:id},p); });
+  var bk=anc?(anc.b||'main'):BOOK, o;
+  if(anc){ var same=Object.keys(ALLP).map(function(id){ var p=ALLP[id]; return p&&!p.x&&(p.b||'main')===bk?{id:id,o:p.o,src:p.src,lp:p.lp}:null; }).filter(Boolean).sort(function(a,b){ return a.o-b.o; });
+    var i=same.map(function(p){ return p.id; }).indexOf(anc.id); while(same[i+1]&&same[i+1].src===anc.id&&same[i+1].lp) i++; o=same[i+1]?(same[i].o+same[i+1].o)/2:same[i].o+1; }
+  else { o=orderAfter(1)[0]; if(!PAGES.length) o=1; }
+  var ref=RR.child('pages').push(), f='ph-'+ref.key, path='academies/hd/books/'+f+'/p0001.jpg', fu=null; try{ fu=firebase.auth().currentUser; }catch(e){}
+  if(!fu){ msg('로그인이 아직이라 올리지 못했습니다',2500); return; }
+  fu.getIdToken().then(function(t){ return fetch('https://firebasestorage.googleapis.com/v0/b/heungdeok-prime-seoul/o?name='+encodeURIComponent(path),{method:'POST',headers:{Authorization:'Firebase '+t,'Content-Type':'image/jpeg'},body:bl}); })
+  .then(function(r){ if(!r.ok) throw new Error('http '+r.status); bgPut(f,1,bl);
+    var pg={o:o,f:f,n:1,t:anc?('숙제 · '+String(anc.t||'교재').replace(/\.pdf$/i,'').slice(0,20)+' '+anc.n+'쪽'):'숙제 사진',b:bk,ph:1,hw:Date.now()};
+    if(anc){ pg.src=anc.id; pg.lp=1; pg.af=anc.f; pg.an=+anc.n; } return ref.set(pg); })
+  .then(function(){ BKOPEN=ref.key; if(bk!==BOOK) setBook(bk); else takePages(ALLP);
+    msg(anc?('찾았어요 · '+String(anc.t||'교재').replace(/\.pdf$/i,'').slice(0,18)+' '+anc.n+'쪽 바로 뒤에 넣었습니다 · 답지도 그 쪽으로'):'어느 교재인지 못 찾아 지금 쪽 뒤에 새 쪽으로 넣었습니다',3000); })
+  .catch(function(e){ msg('올리지 못했습니다 · '+((e&&e.message)||e),3000); }); }
+document.addEventListener('change',function(e){ if(e.target&&e.target.id==='hwin'){ var fl=e.target.files&&e.target.files[0]; if(fl) hwAdd(fl); } });
 document.addEventListener('change',function(e){ if(e.target&&e.target.id==='phin'){ var fl=e.target.files&&e.target.files[0]; if(fl) phAdd(fl); } });
 function addBlank(user){
   var o=orderAfter(1)[0]; if(!PAGES.length) o=1;
@@ -1700,6 +1744,7 @@ function afolStop(forget){
 function ansBig(t){ var d=$('ansNo'); if(!d){ d=document.createElement('div'); d.id='ansNo'; d.style.cssText='position:absolute;left:0;right:0;top:38%;z-index:2;text-align:center;font-size:22px;font-weight:900;color:#1B2A6B;padding:0 24px;line-height:1.55;pointer-events:none'; $('ansP').appendChild(d); } d.innerHTML=t||''; d.style.display=t?'block':'none'; }
 function ansLoad(pg){
   if(!ANS.on||!pg) return; ansBig('');
+  if(pg.af&&pg.an) pg={id:pg.id,f:pg.af,n:pg.an,t:pg.t,b:pg.b};   /* 12-14 · 숙제 사진 쪽은 찾은 교재 쪽의 답지로 */
   if(!pg.f){ $('ansT').textContent='이 쪽은 붙인 자료가 아닙니다'; $('ansC').style.opacity='0.12'; ansBig(AFOL?'아이가 지금 <span style="color:#C8A84B">'+(pg.bg==='dq'?'오늘의 문제':'빈')+' 쪽</span>에 있어요<br>교재 쪽(개념원리·RPM 등)으로 넘기면<br>여기에 답지가 바로 뜹니다':'이 쪽은 붙인 자료가 아니라 답지가 없습니다'); return; }
   var m=ANS.map[pg.f]; if(m){ ansShow(pg,m); return; }
   $('ansT').textContent='답지를 찾는 중입니다'; $('ansC').style.opacity='0.12';
