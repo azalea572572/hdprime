@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:56"><script src="gs.js?202612141256"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:58"><script src="gs.js?202612141258"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -361,7 +361,7 @@ function pgJump(v){ v=parseInt(String(v||'').replace(/[^0-9]/g,''),10); if(!(v>0
   if(i<0&&v<=PAGES.length) i=v-1; if(i<0){ msg(v+'쪽이 이 공책에 없습니다',1800); return; } goPage(i); $('pgjI').value=''; $('pgjI').blur(); try{ $('pgrI').value=''; $('pgrI').blur(); }catch(x){} }
 /* 12-14 · 원장님 「미러링 1과 미러링 2는 선생님이 선택해서 올릴 수 있게」 · 아이 공책에서 「TV 올리기」 누를 때마다 끔 → 미러링 1 → 미러링 2 → 끔 · 선생님 설명판(MYBOARD)/mir 에 적음 */
 var MTV={}, MTC={};
-function mtvSync(){ var b=$('mtv'); if(!b) return; if(ROLE!=='t'||!MYBOARD||!DB||!RR||AFOL||!KEY){ b.style.display='none'; return; } b.style.display='';
+function mtvSync(){ var b=$('mtv'); if(!b) return; if(true||ROLE!=='t'||!MYBOARD||!DB||!RR||AFOL||!KEY){ b.style.display='none'; var c0=$('mtc'); if(c0) c0.style.display='none'; return; } b.style.display='';   /* 12-14 · 원장님 「홈화면에서 미러링 자리에 넣는 방식」 → 옆 줄 TV 단추는 숨김 (true|| 빼면 다시) */
   if(!mtvSync.on){ mtvSync.on=1; DB.ref('r/'+MYBOARD+'/mir').on('value',function(s){ MTV=s.val()||{}; mtvSync(); }); DB.ref('r/'+MYBOARD+'/mirc').on('value',function(s){ MTC=s.val()||{}; mtvSync(); }); }
   var v=MTV[ROOM]; b.textContent=v?('TV'+v.n):'TV'; b.classList.toggle('on',!!v);
   var c=$('mtc'); if(c){ c.style.display=v?'':'none'; if(v) c.textContent=mtcOf(v.n)+'칸'; } }
@@ -2431,11 +2431,26 @@ function kidsSorted(){ return KIDS.slice().sort(function(a,b){ return (b.board?1
 function showLib(){ try{ $('pgj').style.display='none'; }catch(e){} try{ localStorage.removeItem('nbk_open'); }catch(e){}   /* 12-14 · 명단을 보면 다음에도 명단부터 */
   if(!HOMEMODE) return;
   var n=0; KIDS.forEach(function(k){ if(KLIVE[k.key]) n++; });
-  var h='<h2><span>'+(OWNER?'원장':'선생님')+' 공책 · 아이를 누르세요</span><span>'+(MYBOARD?'<button class="t g" data-af="1" style="margin-right:6px">답지 태블릿으로 쓰기</button>':'')+'<button class="t" data-x="1">닫기</button></span></h2><div style="color:#cfd3e0;margin:0 4px 14px">지금 공부 중 '+n+'명 · 초록 테두리</div><div class="tiles">';
+  var h='<h2><span>'+(OWNER?'원장':'선생님')+' 공책 · 아이를 누르세요</span><span>'+(MYBOARD?'<button class="t g" data-af="1" style="margin-right:6px">답지 태블릿으로 쓰기</button>':'')+'<button class="t" data-x="1">닫기</button></span></h2><div style="color:#cfd3e0;margin:0 4px 14px">지금 공부 중 '+n+'명 · 초록 테두리</div>'+mhRows()+'<div class="tiles">';
   kidsSorted().forEach(function(k){ var on=KLIVE[k.key]; if(k.board){ h+='<div class="tile bd" data-k="'+esc(k.key)+'"><div><div class="nm">'+esc(k.name)+'</div><div class="gr">아이들 화면 아래에 보이는 설명 화면</div></div><div class="st">✎ 설명하며 쓰기</div></div>'; return; } h+='<div class="tile'+(on?' live':'')+'" data-k="'+esc(k.key)+'"><div><div class="nm">'+esc(k.name)+qTag(k)+'</div><div class="gr">'+esc(k.grade||'')+'</div></div><div class="st"><span class="dot'+(on?' live':'')+'"></span>'+(on?'공부 중':'쉬는 중')+'</div></div>'; });
   var L=$('lib'); L.innerHTML=h+'</div>'; L.style.display='block';
-  L.onclick=function(e){ if(e.target.closest('[data-af]')){ afolStart(); return; } if(e.target.closest('[data-x]')){ goBack(true); return; } var t=e.target.closest('[data-k]'); if(t) openKid(t.getAttribute('data-k')); };
+  L.onclick=function(e){ if(mhClick(e)) return; if(e.target.closest('[data-af]')){ afolStart(); return; } if(e.target.closest('[data-x]')){ goBack(true); return; } var t=e.target.closest('[data-k]'); if(t) openKid(t.getAttribute('data-k')); };
 }
+/* 12-14 · 원장님 「티비 미러링은 홈화면에서 아이들 이름 위에 미러링 1 미러링 2 · 아이 이름 추가해서 자리에 넣는 방식 · 주로 4명」
+   빈 자리를 누르면 금색 → 아래 아이 이름을 누르면 그 자리에 들어감 · 자리의 이름을 누르면 뺌 · 「4칸」 누르면 4→5→6 */
+var MHARM=0;
+function mhOn(){ if(ROLE!=='t'||!MYBOARD||!DB) return false; if(!mtvSync.on){ mtvSync.on=1; DB.ref('r/'+MYBOARD+'/mir').on('value',function(s){ MTV=s.val()||{}; try{ mtvSync(); }catch(e){} if($('lib').style.display==='block') showLib(); }); DB.ref('r/'+MYBOARD+'/mirc').on('value',function(s){ MTC=s.val()||{}; try{ mtvSync(); }catch(e){} if($('lib').style.display==='block') showLib(); }); } return true; }
+function mhRows(){ if(!mhOn()) return ''; var h='<div id="mhr" style="margin:0 4px 16px">';
+  [1,2].forEach(function(n){ var C=mtcOf(n), L=Object.keys(MTV).filter(function(r){ return MTV[r].n===n; }).sort(function(a,b){ return MTV[a].t-MTV[b].t; });
+    h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="color:#E4C877;min-width:78px">미러링 '+n+'</b>';
+    for(var i=0;i<C;i++){ var r=L[i], nm=r?(MTV[r].nm||''):'', arm=!r&&MHARM===n;
+      h+='<button class="t" data-mh="'+n+'"'+(r?' data-mr="'+esc(r)+'"':'')+' style="flex:1;min-width:0;height:44px;font-size:15px;font-weight:900;'+(r?'background:#1B2A6B;color:#fff;border-color:#C8A84B':(arm?'background:#C8A84B;color:#141A33;border-color:#C8A84B':'background:transparent;color:#8F98B8;border:1.5px dashed #5B6587'))+'">'+(r?esc(nm)+' ✕':(arm?'아이를 누르세요':'＋ 빈 자리'))+'</button>'; }
+    h+='<button class="t" data-mc="'+n+'" style="height:44px;min-width:56px;font-size:14px">'+C+'칸</button></div>'; });
+  return h+'</div>'; }
+function mhClick(e){ var c=e.target.closest('[data-mc]'); if(c){ var n=+c.getAttribute('data-mc'), k=mtcOf(n); DB.ref('r/'+MYBOARD+'/mirc/'+n).set(k===4?5:(k===5?6:4)); return true; }
+  var b=e.target.closest('[data-mh]'); if(b){ var r=b.getAttribute('data-mr'); if(r){ DB.ref('r/'+MYBOARD+'/mir/'+r).remove(); } else { MHARM=MHARM===+b.getAttribute('data-mh')?0:+b.getAttribute('data-mh'); showLib(); } return true; }
+  if(MHARM){ var t=e.target.closest('[data-k]'); if(t){ var k=KIDS.filter(function(x){ return x.key===t.getAttribute('data-k'); })[0]; if(k&&!k.board){ DB.ref('r/'+MYBOARD+'/mir/'+k.room).set({n:MHARM,t:Date.now(),nm:k.name}); msg(k.name+' · 미러링 '+MHARM,1500); MHARM=0; return true; } } }
+  return false; }
 function openKid(key){ var k=KIDS.filter(function(x){ return x.key===key; })[0]; if(k){ try{ localStorage.setItem('nbk_last',k.key); localStorage.setItem('nbk_open',k.key); }catch(e){} openRoom(k.room,k.key,k.name); } }
 /* 11-27 · 「수학 공책」을 누르면 아이 목록 화면 없이 바로 아이 공책 · 지난번 연 아이, 없으면 첫 아이 · 다른 아이는 위 이름 단추로 (원장님 말씀) */
 function kidFirst(){ var last=''; try{ last=localStorage.getItem('nbk_last')||''; }catch(e){} var L=kidsSorted().filter(function(k){ return !k.board; }); var k=L.filter(function(x){ return x.key===last; })[0]||L[0]; if(k) openKid(k.key); else showLib(); }
