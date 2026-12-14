@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:13"><script src="gs.js?202612141413"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:23"><script src="gs.js?202612141423"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -107,6 +107,7 @@ body.nbin #pgj,body.nbin #bar #pv,body.nbin #bar #nx,body.nbin #bar #pg{display:
 #lsm button{min-width:96px;height:44px;border:0;border-radius:10px;background:#1B2A6B;color:#fff;font-size:16px;font-weight:800;font-family:inherit}
 #lsm button[data-lm=nx]{background:#C8A84B;color:#141A33}
 body.nbin #bar>.c{width:auto}
+body.nbin #bar #mcol{width:30px!important;height:30px!important;min-width:0!important;padding:0!important;border-radius:50%!important;margin:3px calc(25% - 17px)!important;font-size:18px;line-height:1;flex:0 0 auto}
 body.nbin #bar .c{width:30px!important;height:30px!important;min-width:0!important;margin:3px calc(25% - 17px)!important;border-width:2px!important}   /* 12-14 · 원장님 「펜 색깔은 작은 칸 하나 정도로」 · 두 개씩 */
 body.nbin #bar .t.h2{width:calc(50% - 2px);padding:0;height:38px}   /* 12-14 · 원장님 「메뉴는 정사각형으로 더 작게」 */
 body.nbin #bar .t.h3{width:calc(33.3% - 3px);padding:0;height:34px}
@@ -216,9 +217,9 @@ cv.width=ov.width=W; cv.height=ov.height=H;
    이제: 화면 크기·확대만큼 판을 촘촘하게(1~2.3배 · 패드 기억 넘지 않게 약 1200만 화소까지) · 확대를 멈춘 뒤 0.3초에 한 번만 다시 그림 */
 var CS=1, CSQ=0;
 function cvFit(){
-  var want=(fit.k||1)*Z.k*Math.min(3,window.devicePixelRatio||1), steps=[1,1.5,2,2.3,2.6], s=steps[steps.length-1];
+  var want=(fit.k||1)*Z.k*Math.min(3,window.devicePixelRatio||1), steps=[1,1.5,2,2.3,2.6,2.75], s=steps[steps.length-1];
   /* 12-12 · 원장님 「글씨가 흐려요 · 완전히 선명하게」 · 화면보다 작은 판을 골라 늘려 보이던 것 → 화면과 같거나 큰 판(최대 2.6배 · 아이패드 그림판 한도 안) */
-  for(var si=0;si<steps.length;si++){ if(steps[si]>=want*1.35){ s=steps[si]; break; } } if(want<=0.85&&(window.devicePixelRatio||1)<1.5) s=1;   /* 12-14 · 원장님 「펜 해상도를 높여주세요」 · 화면보다 한 단계 촘촘하게 · 레티나는 늘 1.5배 이상 */
+  for(var si=0;si<steps.length;si++){ if(steps[si]>=want*1.5){ s=steps[si]; break; } } if(want<=0.85&&(window.devicePixelRatio||1)<1.5) s=1;   /* 12-14 · 원장님 「펜 해상도를 높여주세요」 · 화면보다 한 단계 촘촘하게 · 레티나는 늘 1.5배 이상 */
   if(s===CS) return; CS=s;
   cv.width=Math.round(W*s); cv.height=Math.round(H*s); cx.setTransform(s,0,0,s,0,0);
   var so=s;   /* 12-08 · 상대가 쓰는 중인 줄도 같은 해상도로 (흐림 없게) */ ov.width=Math.round(W*so); ov.height=Math.round(H*so); ox.setTransform(so,0,0,so,0,0);
@@ -489,7 +490,7 @@ function tcolApply(){ if(!TCOL) return; var sp=document.querySelectorAll('#bar .
   COLOR=TCOL; WID=3; favDraw();   /* 12-13 · 원장님 「기본 펜이 너무 두꺼워요」 · 선생님 기본을 가늘게 */ try{ var gi=$('grdI'); if(gi){ gi.querySelector('path').setAttribute('fill',TCOL); } $('grd').title='채점 연필 · '+(window.TNAME||'선생님')+' 고유 색'; }catch(e){} try{ paint(); }catch(e){} }
 /* 12-09 · 원장님 「좋아하는 네 가지 색상 모아두기 · 네 개를 붙일 수 있게」 · 빨강 칸 뒤에 네 칸 · 빈 칸(＋)을 누르면 색 고르는 창 */
 var FAV=[];
-function favN(){ return ROLE==='t'?3:4; }   /* 12-14 · 원장님 「맨 위는 선생님 색 · 아래는 세 개로만」 */
+function favN(){ return 5; }   /* 12-14 · 원장님 「색깔을 다섯 개 하고 하나를 플러스로 · 칸을 같게」 */   /* 12-14 · 원장님 「맨 위는 선생님 색 · 아래는 세 개로만」 */
 function favDraw(){ var old=document.querySelectorAll('#bar .c.fav'); [].forEach.call(old,function(x){ x.parentNode.removeChild(x); });
   var anc=document.querySelector('#bar .c[data-c="#C00000"]'); if(!anc) return; var nx=anc.nextSibling;
   for(var i=0;i<favN();i++){ var c=FAV[i]||''; if(!c) continue;   /* 12-10 · 원장님 「펜 색깔 플러스가 너무 많아요 · 플러스는 하나만 · 넣으면 4개까지」 → 빈 칸은 안 보임 · 「＋」 하나로 넣기 */
@@ -1133,7 +1134,7 @@ function shapeSnap(s){ var p=s.p, n=p.length; if(n<12) return; var x0=1e9,y0=1e9
 function lineEnd(a,b){ var dx=b[0]-a[0], dy=b[1]-a[1], ang=Math.abs(Math.atan2(dy,dx))*180/Math.PI; if(ang<4||ang>176) return [b[0],a[1],.5]; if(Math.abs(ang-90)<4) return [a[0],b[1],.5]; return [b[0],b[1],.5]; }
 function holdSnap(){ var s=cur; if(!s||!s.p||s.line||(s.k&&s.k!=='hl')||s.p.length<3) return; var a=s.p[0], b=s.p[s.p.length-1], ch=Math.hypot(b[0]-a[0],b[1]-a[1]), L=0;
   for(var i=1;i<s.p.length;i++) L+=Math.hypot(s.p[i][0]-s.p[i-1][0],s.p[i][1]-s.p[i-1][1]);
-  if(L>ch*1.25){ shapeSnap(s); return; }   /* 12-12 · 굽은 줄이면 ○□ 반듯하게 해 봄 */
+  if(L>ch*1.5||ch<0.3*L){ shapeSnap(s); return; }   /* 12-12 · 굽은 줄이면 ○□ 반듯하게 해 봄 */
   if(ch<30) return;   /* 짧거나 굽은 줄(글씨)은 그대로 */
   s.line=1; s.p=[[a[0],a[1],.5],lineEnd(a,b)]; drawAll(); }
 /* 12-10 · 올가미 (원장님 「올가미 복사 · 선 반듯하게 등 굿노트앱 기능」 · 판마다 한 가지) · 둘째 판: 「올가미」를 켜고 펜으로 글씨 둘레를 빙 두르면 그 안의 내 글씨가 골라짐(파란 점선 상자)
@@ -1250,7 +1251,7 @@ cv.addEventListener('pointermove',function(e){
     if(cur.k!=='pc'&&cur.k!=='hl') penPiece(cx,cur,cur.p.length-1);   /* 12-08 · 부드러운 곡선으로 한 토막씩 */
   }
   if((cur.k==='pc'||cur.k==='hl')&&!pcRaf){ pcRaf=requestAnimationFrame(function(){ pcRaf=0; drawAll(); }); }   /* 12-11 · 채점펜은 한 획 통째로 다시 칠함(이음매 없음) */
-  if(cur.p){ var last=cur.p[cur.p.length-1]; if(!cur.erase&&(!holdArm.p||Math.hypot(last[0]-holdArm.p[0],last[1]-holdArm.p[1])>4)) holdArm(last); liveSet({cur:enc({c:cur.c,w:cur.w,p:cur.p.slice(-400)}),x:last[0],y:last[1],l:null}); }
+  if(cur.p){ var last=cur.p[cur.p.length-1]; if(!cur.erase&&(!holdArm.p||Math.hypot(last[0]-holdArm.p[0],last[1]-holdArm.p[1])>Math.max(4,9/((fit.k||1)*Z.k)))) holdArm(last);   /* 12-14 · 원장님 「선 긋고 기다리면 반듯해지는 게 안 돼요」 · 펜 끝 떨림으로 시계가 계속 다시 걸렸음 */ liveSet({cur:enc({c:cur.c,w:cur.w,p:cur.p.slice(-400)}),x:last[0],y:last[1],l:null}); }
 });
 function up(){
   if(DRAG){ var d=DRAG; DRAG=null; var s1=STKR[d.id];
@@ -1329,7 +1330,7 @@ function act(b){
     case 'grd': grdOpen(); break;
     case 'mcol': mcolOpen(); break;
     case 'wrb': wrbOpen(); break;
-    case 'un': var k=MINE.pop(); if(k&&STK[k]) SREF.child(k).remove(); else msg('되돌릴 글씨가 없습니다'); break;
+    case 'un': if(ERAB&&ERAB.r===String(SREF)&&!MINE.length){ SREF.update(ERAB.v); MINE=ERAB.k; ERAB=null; msg('다 지운 글씨를 되살렸습니다',1500); break; } var k=MINE.pop(); if(k&&STK[k]) SREF.child(k).remove(); else msg('되돌릴 글씨가 없습니다'); break;
     case 'pv': case 'pgrP': goPage(P-1); break;
     case 'nx': case 'pgrN': if(P<PAGES.length-1) goPage(P+1); else askNext(); break;
     case 'zm': zoomSet(1,0,0); sendView(); break;
@@ -1357,7 +1358,7 @@ function act(b){
     case 'phb': $('phin').value=''; $('phin').click(); break;
     case 'hwu': $('hwin').value=''; $('hwin').click(); break;   /* 12-14 · 숙제 올리기 */   /* 12-11 · 사진 넣기 */
     case 'clr': clearPage(); break;
-    case 'era': if(!eraAsk.ok){ eraAsk.ok=1; msg('한 번 더 누르면 이 쪽의 내 글씨를 모두 지웁니다',2500); setTimeout(function(){ eraAsk.ok=0; },2500); break; } eraAsk.ok=0; clearPage(); break;
+    case 'era': clearPage(); break;   /* 12-14 · 원장님 「다 지우기는 한 번에」 · 되돌리기로 되살림 */
     case 'del': if(!OWNER) return; delPick(); break;   /* 12-09 · 쪽 지우기는 당분간 원장만 (원장님) */
     case 'url': padUrl(); break;
     case 'more': document.body.classList.toggle('more'); b.textContent=document.body.classList.contains('more')?'접기':'더보기'; fit(); break;
@@ -1465,10 +1466,11 @@ function addBlank(user){
   RR.child('pages').push({o:o,bg:'line',b:BOOK}); if(user) msg('빈 쪽을 넣었습니다');
 }
 function eraAsk(){}
+var ERAB=null;
 function clearPage(){
   var ks=Object.keys(STK).filter(function(k){ return STK[k].a===ROLE; });
   if(!ks.length){ msg('이 쪽에 지울 내 글씨가 없습니다'); return; }
-  var up={}; ks.forEach(function(k){ up[k]=null; }); SREF.update(up); MINE=[]; msg('내 글씨만 지웠습니다 · 아이 글씨는 그대로',2000);
+  var up={}, keep={}; ks.forEach(function(k){ up[k]=null; keep[k]=STK[k]; }); ERAB={r:String(SREF),v:keep,k:MINE.slice()}; SREF.update(up); MINE=[]; msg('내 글씨를 다 지웠습니다 · 되돌리기를 누르면 되살아나요',2200);
 }
 function delPage(){
   if(!delPage.ok){ delPage.ok=1; msg('한 번 더 누르면 이 페이지를 삭제합니다 (지운 쪽에 보관)',2500); setTimeout(function(){ delPage.ok=0; },2500); return; }
