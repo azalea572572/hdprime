@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T11:55"><script src="gs.js?202612141155"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T11:57"><script src="gs.js?202612141157"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2617,8 +2617,8 @@ function kgPage(o,pid){ if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.k
 function kgShown(){ var C=kgCols(), SL=Object.keys(KG.sel||{}).filter(function(r){ return KG.sel[r].n===KG.n; }).sort(function(a,b){ return KG.sel[a].t-KG.sel[b].t; });
   if(SL.length) return SL.slice(0,C).map(function(r){ return KG.kids.filter(function(o){ return o.r===r; })[0]; }).filter(Boolean);   /* 선생님이 고른 아이 (고른 차례) · 없으면 공책 연 아이 이름 순 */
   var L=KG.kids.filter(function(o){ return o.live&&o.live.pid; }).sort(function(a,b){ return String(a.n).localeCompare(String(b.n),'ko'); }); return L.slice((KG.n-1)*C,KG.n*C); }
-/* 12-14 · 원장님 「푸는 속도 보통 · 빠름」 · 최근 3분 동안 펜으로 쓴 줄 수(쪽 넘김은 2줄로 셈) · 0 = 멈춤 · 1~14 = 보통 · 15 이상 = 빠름 */
-function kgSpeed(o){ var now=Date.now(); o.ev=o.ev.filter(function(t){ return now-t<180000; }); var n=o.ev.length; return n>=15?['빠름','#7BE495']:(n>=1?['보통','#E4C877']:['멈춤','#9AA3C0']); }
+/* 12-14 · 원장님 「푸는 속도 보통 · 빠름」 · 최근 3분 동안 펜으로 쓴 줄 수(쪽 넘김은 2줄로 셈) · 0 = 생각 중(12-14 원장님 「난이도가 높은 것은 속도가 느려도 됩니다」 · 나쁜 말 없이) · 1~14 = 보통 · 15 이상 = 빠름 */
+function kgSpeed(o){ var now=Date.now(); o.ev=o.ev.filter(function(t){ return now-t<180000; }); var n=o.ev.length; return n>=15?['빠름','#7BE495']:(n>=1?['보통','#E4C877']:['생각 중','#9AA3C0']); }
 function kgDraw(){ if(!KG||KG.raf) return; KG.raf=requestAnimationFrame(function(){ KG.raf=0; kgPaint(); }); }
 function kgPaint(){ var g=bx, CW=bvc.width, CH=bvc.height, NC=kgCols(), cw=CW/NC, hh=Math.round(CH*0.075), S=kgShown();
   g.setTransform(1,0,0,1,0,0); g.fillStyle='#141A33'; g.fillRect(0,0,CW,CH);
