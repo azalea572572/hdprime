@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:31"><script src="gs.js?202612141431"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:32"><script src="gs.js?202612141432"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -158,7 +158,12 @@ function setSpl(d){ if(port()){ SPLV=Math.max(20,Math.min(75,SPLV+d)); try{ loca
 $('nl').onclick=function(){ setSpl(-7); };
 $('wl').onclick=function(){ setSpl(7); };
 window.addEventListener('resize',draw);
-window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='azoom'){ var ak=+d.k||1; if(ak!==TAK){ TAK=ak; draw(); } return; } if(d.note!=='tzoom') return; var on=!!d.on, k=+d.k||(on?1.6:1); if(on!==TZOOM||k!==TZK){ TZOOM=on; TZK=k; draw(); } });   /* 12-13 · 선생님 공책 확대·맞춤 */
+/* 12-14 · 원장님 「확대하면 화면이 커졌다 작아졌다 마구 움직여요」 · 칸을 바꾸면 공책이 다시 맞춰지며 또 알림이 와서 되먹임 → 손 뗀 뒤 0.6초에 한 번만 바꾸고 · 바꾼 뒤 1.5초 동안 오는 알림은 무시 */
+var ZLK=0, ZT=0, ZA=null, ZZ=null;
+function zApply(){ ZT=0; var ch=false; if(ZA!=null&&ZA!==TAK){ TAK=ZA; ch=true; } if(ZZ&&(ZZ.on!==TZOOM||ZZ.k!==TZK)){ TZOOM=ZZ.on; TZK=ZZ.k; ch=true; } ZA=null; ZZ=null; if(ch){ draw(); ZLK=Date.now()+1500; } }
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='azoom'&&d.note!=='tzoom') return; if(Date.now()<ZLK) return;
+  if(d.note==='azoom') ZA=+d.k||1; else { var on=!!d.on; ZZ={on:on,k:+d.k||(on?1.6:1)}; }
+  clearTimeout(ZT); ZT=setTimeout(zApply,600); });   /* 12-13 · 선생님 공책 확대·맞춤 */
 window.addEventListener('orientationchange',function(){ setTimeout(draw,300); });
 
 /* 전체 화면 · 패드는 사람이 한 번 눌러야 켜짐 → 윗줄을 처음 누를 때 · ⛶ 로 켜고 끄기 */
@@ -191,14 +196,14 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612141431&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612141431&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612141431&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612141432&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612141432&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612141432&tv=&in=1&gt='+encodeURIComponent(GT);
 }
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612141431&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612141432&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
