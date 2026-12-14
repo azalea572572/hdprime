@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:01"><script src="gs.js?202612140201"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:11"><script src="gs.js?202612140211"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -83,16 +83,16 @@ body.tea .konly{display:none}
 body.tea .c.tonly{display:inline-block}
 /* 12-08 · 관리패드 안 공책 칸 메뉴 한 줄로 (원장님 「선생님 화면의 반이 메뉴로 가득」) · 자주 쓰는 것만 · 나머지는 「더보기」 · 아이 바꾸기는 ← (명단) 과 맨 위 요청 줄 */
 /* 12-08 · 메뉴는 왼쪽 세로 줄 · 아이 공책이 칸을 가득 (원장님 「메뉴가 세로로 왠만큼 나오고 아이 화면이 가득차게」) */
-body.nbin #bar{top:0;bottom:0;left:0;right:auto;width:64px;min-height:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow-y:auto;overflow-x:hidden;gap:4px;padding:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.nbin #bar{top:0;bottom:0;left:0;right:auto;width:84px;min-height:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow-y:auto;overflow-x:hidden;gap:4px;padding:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 body.nbin #bar::-webkit-scrollbar{display:none}
 body.nbin #bar b{font-size:12px;white-space:normal;text-align:center;margin:0;word-break:keep-all;line-height:1.2}
-body.nbin #bar #bk{height:auto;min-height:34px;font-size:11px;padding:2px;border-width:1.5px;white-space:normal;line-height:1.15}
-body.nbin #bar .t{width:100%;min-width:0;height:34px;font-size:11px;padding:0 2px;white-space:normal;line-height:1.1}
+body.nbin #bar #bk{height:auto;min-height:46px;font-size:13px;padding:2px;border-width:1.5px;white-space:normal;line-height:1.15}
+body.nbin #bar .t{width:100%;min-width:0;height:48px;font-size:14px;font-weight:800;padding:0 2px;white-space:normal;line-height:1.15;flex-shrink:0}   /* 12-14 · 원장님 「옆 줄이 잘 안 찍혀요 · 아이콘·메뉴 칸 더 크게」 */
 body.nbin #bar .c{flex-shrink:0;align-self:center}
 #fol,#fol.on{background:#C8A84B!important;color:#141A33!important;border-color:#C8A84B!important}
-body.nbin #bar #fol{order:-1;height:auto;min-height:52px;font-size:13px;line-height:1.2;padding:4px 2px}   /* 12-08 · 원장님 「동기화」(처음엔 아이 따라가기) · 맨 위에 크게 · 켜짐 금색 · 꺼짐 회색 */
+body.nbin #bar #fol{order:-1;height:auto;min-height:58px;font-size:15px;line-height:1.2;padding:4px 2px}   /* 12-08 · 원장님 「동기화」(처음엔 아이 따라가기) · 맨 위에 크게 · 켜짐 금색 · 꺼짐 회색 */
 body.nbin #pg{text-align:center;font-size:12px;flex-shrink:0}
-#khome{display:none!important} body.nbin #bar #khome{display:block!important;order:-2;height:auto;min-height:52px;font-size:13px;line-height:1.2;padding:4px 2px;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
+#khome{display:none!important} body.nbin #bar #khome{display:block!important;order:-2;height:auto;min-height:58px;font-size:15px;line-height:1.2;padding:4px 2px;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
 body.nbin #kids,body.nbin #bar .sep{display:none!important}
 body.nbin:not(.more) #lz,body.nbin:not(.more) #add,body.nbin:not(.more) #nxu,body.nbin:not(.more) #blank,body.nbin:not(.more) #clr,body.nbin:not(.more) #del,body.nbin:not(.more) #st,body.nbin:not(.more) #url{display:none!important}
 #more{display:none}
@@ -413,13 +413,14 @@ function tcolApply(){ if(!TCOL) return; var sp=document.querySelectorAll('#bar .
   COLOR=TCOL; WID=3; favDraw();   /* 12-13 · 원장님 「기본 펜이 너무 두꺼워요」 · 선생님 기본을 가늘게 */ try{ var gi=$('grdI'); if(gi){ gi.querySelector('path').setAttribute('fill',TCOL); } $('grd').title='채점 연필 · '+(window.TNAME||'선생님')+' 고유 색'; }catch(e){} try{ paint(); }catch(e){} }
 /* 12-09 · 원장님 「좋아하는 네 가지 색상 모아두기 · 네 개를 붙일 수 있게」 · 빨강 칸 뒤에 네 칸 · 빈 칸(＋)을 누르면 색 고르는 창 */
 var FAV=[];
+function favN(){ return ROLE==='t'?3:4; }   /* 12-14 · 원장님 「맨 위는 선생님 색 · 아래는 세 개로만」 */
 function favDraw(){ var old=document.querySelectorAll('#bar .c.fav'); [].forEach.call(old,function(x){ x.parentNode.removeChild(x); });
   var anc=document.querySelector('#bar .c[data-c="#C00000"]'); if(!anc) return; var nx=anc.nextSibling;
-  for(var i=0;i<4;i++){ var c=FAV[i]||''; if(!c) continue;   /* 12-10 · 원장님 「펜 색깔 플러스가 너무 많아요 · 플러스는 하나만 · 넣으면 4개까지」 → 빈 칸은 안 보임 · 「＋」 하나로 넣기 */
+  for(var i=0;i<favN();i++){ var c=FAV[i]||''; if(!c) continue;   /* 12-10 · 원장님 「펜 색깔 플러스가 너무 많아요 · 플러스는 하나만 · 넣으면 4개까지」 → 빈 칸은 안 보임 · 「＋」 하나로 넣기 */
     var t=document.createElement('span'); t.className='c fav'; t.setAttribute('data-fi',i); t.setAttribute('data-c',c); t.style.background=c; t.title='모아 둔 색 '+(i+1);
     anc.parentNode.insertBefore(t,nx); }
   /* 12-10 · 원장님 「색깔 칸이 많아질수록 작게」 · 색 동그라미가 5개까지는 26 · 6~7개 22 · 8개 넘으면 19 */
-  var all=[].filter.call(document.querySelectorAll('#bar .c[data-c]'),function(x){ return x.style.display!=='none'; }), n=all.length, z=n<=5?26:(n<=7?22:19); [].forEach.call(all,function(x){ x.style.width=x.style.height=z+'px'; x.style.borderWidth=(z<24?2:3)+'px'; }); }
+  var all=[].filter.call(document.querySelectorAll('#bar .c[data-c]'),function(x){ return x.style.display!=='none'; }), n=all.length, z=NBIN?(n<=5?36:30):(n<=5?26:(n<=7?22:19)); [].forEach.call(all,function(x){ x.style.width=x.style.height=z+'px'; x.style.borderWidth=(z<24?2:3)+'px'; }); }
 function favSave(){ if(ROLE==='k'){ if(RR) RR.child('fav').set(FAV.slice(0,4)); return; }   /* 12-10 · 원장님 「아이들 공책에 색 추가」 · 아이는 자기 공책 방에 기억 */
   call('apiNbFavSet',[FAV],function(r){ if(!r||!r.ok) msg((r&&r.msg)||'모아 두지 못했습니다',2500); }); }
 /* 12-09 · 원장님 「색은 기본에 놓기로 하지 말고 · 선생님들이 좋아하는 네 가지 색상 모아두기 · 색깔 종류는 좀 더 많이」
@@ -433,11 +434,11 @@ function mcolOpen(){ var d=$('mcolP'); if(d&&d.style.display==='flex'){ d.style.
   if(!d){ d=document.createElement('div'); d.id='mcolP'; d.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:40;background:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.35);border:3px solid #C8A84B;max-height:90vh;overflow:auto';
     var mcH=function(e){ var b=e.target.closest('[data-mc]'); if(b){ COLOR=b.getAttribute('data-mc'); ER=false; LASER=false; STMODE=false; GMODE=''; mcolOpen.sel=COLOR;
         /* 12-10 · 고르면 빈 칸에 바로 넣음(4개까지) · 다 찼으면 아래 칸을 눌러 바꾸기 */
-        if(FAV.indexOf(COLOR)<0&&!document.querySelector('#bar .c[data-c="'+COLOR+'"]:not(.fav)')){ while(FAV.length<4) FAV.push(''); var ei=FAV.indexOf(''); if(ei>=0){ FAV[ei]=COLOR; favDraw(); favSave(); msg('넣었습니다 · '+(ei+1)+'번째 색',1300); } else msg('네 칸이 다 찼습니다 · 아래 칸을 누르면 그 칸이 이 색으로 바뀝니다',2400); }
+        if(FAV.indexOf(COLOR)<0&&!document.querySelector('#bar .c[data-c="'+COLOR+'"]:not(.fav)')){ while(FAV.length<favN()) FAV.push(''); var ei=FAV.slice(0,favN()).indexOf(''); if(ei>=0){ FAV[ei]=COLOR; favDraw(); favSave(); msg('넣었습니다 · '+(ei+1)+'번째 색',1300); } else msg('네 칸이 다 찼습니다 · 아래 칸을 누르면 그 칸이 이 색으로 바뀝니다',2400); }
         paint(); mcolDraw(); return; }
       var dm=e.target.closest('[data-md]'); if(dm){ var di=+dm.getAttribute('data-md'); FAV.splice(di,1); favDraw(); favSave(); paint(); mcolDraw(); msg('뺐습니다',1200); return; }   /* 12-10 · 원장님 「색깔 칸은 없애기 기능도」 · 넣은 색 오른쪽 위 ✕ */
       var f=e.target.closest('[data-mf]'); if(f){ var i=+f.getAttribute('data-mf'), c=mcolOpen.sel; if(!c){ msg('위에서 색을 먼저 골라 주세요',1800); return; }
-        while(FAV.length<4) FAV.push(''); FAV[i]=c; favDraw(); paint(); mcolDraw(); favSave(); msg('모아 두었습니다 · '+(i+1)+'번 칸',1500); return; }
+        while(FAV.length<favN()) FAV.push(''); FAV[i]=c; favDraw(); paint(); mcolDraw(); favSave(); msg('모아 두었습니다 · '+(i+1)+'번 칸',1500); return; }
       if(e.target.closest('[data-mx]')) d.style.display='none'; };
     /* 12-10 · 원장님 「색 고르기가 잘 안 돼요 · 펜으로도 잘 안 먹어요」 · 애플펜슬은 click 이 잘 안 옴 → 단추 줄과 같이 펜을 뗄 때(pointerup) 바로 · click 은 겹치지 않게 */
     d.addEventListener('pointerup',function(e){ d.pu=Date.now(); mcH(e); }); d.addEventListener('click',function(e){ if(Date.now()-(d.pu||0)<700) return; mcH(e); });
@@ -517,6 +518,8 @@ function wrgMarks(){ if(ROLE!=='t') return; var pg=curPage(); if(!pg||!WRG) retu
   cx.shadowColor='rgba(20,26,51,.3)'; cx.shadowBlur=8; cx.shadowOffsetY=3; cx.fillStyle='#fff'; cx.beginPath(); cx.arc(x,y,R,0,7); cx.fill(); cx.shadowColor='transparent';
   cx.fillStyle='#FFF4CC'; cx.beginPath(); cx.arc(x,y,R-5,0,7); cx.fill(); cx.strokeStyle=c; cx.lineWidth=4; cx.beginPath(); cx.arc(x,y,R-5,0,7); cx.stroke();
   cx.fillStyle=c; cx.textAlign='center'; cx.textBaseline='middle'; cx.font='900 18px -apple-system,sans-serif'; cx.fillText('↻',x,y-9); cx.font='900 15px -apple-system,sans-serif'; cx.fillText('다시',x,y+9); cx.restore(); }); }
+function wrgHitDel(p){ var pg=curPage(); if(!pg||!RR||!WRG) return false; var hit=null; Object.keys(WRG).forEach(function(k){ var w=WRG[k]; if(w&&w.pid===pg.id&&Math.hypot(p[0]-(w.x-40),p[1]-(w.y-44))<40) hit=k; });
+  if(!hit) return false; var w0=WRG[hit]; if(w0.pg) RR.child('pages/'+w0.pg+'/x').set(Date.now()); RR.child('wrong/'+hit).remove(); msg('다시 풀 문제에서 뺐습니다',1600); return true; }
 function wrgTap(p){ var pg=curPage(); if(!pg||!RR) return;
   var hit=null; Object.keys(WRG||{}).forEach(function(k){ var w=WRG[k]; if(w&&w.pid===pg.id&&Math.hypot(p[0]-(w.x-40),p[1]-(w.y-44))<64) hit=k; });
   if(hit){ var w0=WRG[hit]; if(w0.pg) RR.child('pages/'+w0.pg+'/x').set(Date.now()); RR.child('wrong/'+hit).remove(); msg('다시 풀 문제에서 뺐습니다',1600); return; }
@@ -1116,6 +1119,7 @@ cv.addEventListener('pointerdown',function(e){
   if(STMODE){ stickerGrab(p); return; }
   if(QMODE){ cur={q:1,p:[p]}; return; }   /* 12-03 · 질문 동그라미 */
   if(LASER){ cur={laser:1}; MYL=p; trailAdd('me',p[0],p[1]); drawOv(); liveSet({x:p[0],y:p[1],l:1,cur:null,force:1}); return; }
+  if(ROLE==='t'&&!LSO&&GMODE!=='re'&&wrgHitDel(p)) return;   /* 12-14 · 원장님 「다시 풀 문제는 「다시」 표를 다시 누르면 없어지게」 · 어느 도구든 표를 누르면 뺌 */
   if(LSO){ if(selIn(p)){ cur={mv:1,l:p}; return; } SEL=null; drawAll(); cur={lso:1,p:[p]}; return; }   /* 12-10 · 올가미 */
   if(ER){ cur={erase:1}; eraseAt(p); return; }
   if(GMODE==='re'&&ROLE==='t'){ wrgTap(p); return; }
@@ -1197,13 +1201,18 @@ window.addEventListener('resize',function(){ fit(); });
 var BD=null;
 /* 12-13 · 원장님 「펜이랑 지우개가 잘 안 눌려요」 · 왜: 떼는 자리가 14px만 벗어나도·윗줄이 밀려 손이 취소돼도 무시했음 → 펜·색·지우개·굵기는 누르는 순간 바로 · 나머지는 떼는 곳이 조금 달라도 누른 단추로 */
 var BNOW=/^(er|hlm|lso|lz|grd|wrb)$/;
-$('bar').addEventListener('pointerdown',function(e){ var b=e.target.closest('button,.c'); BD=null; if(!b) return;
-  if(b.getAttribute('data-c')||b.getAttribute('data-w')||BNOW.test(b.id)){ e.preventDefault(); act(b); return; }
-  BD={b:b,x:e.clientX,y:e.clientY}; });
+var BACT=false;   /* 12-14 · 원장님 「아이패드에서 단추가 잘 안 먹힘」 · 옆 줄은 위아래로 밀리는 칸이라 손가락이 조금만 움직여도 누름이 취소됨 → 그때는 「눌림(click)」으로 한 번 더 받음 */
+$('bar').addEventListener('click',function(e){ var b=e.target.closest('button,.c'); if(!b||BACT) return; act(b); },false);
+$('bar').addEventListener('pointerdown',function(e){ var b=e.target.closest('button,.c'); BD=null; BACT=false; if(!b) return;
+  if(b.getAttribute('data-c')||b.getAttribute('data-w')||BNOW.test(b.id)){ e.preventDefault(); BACT=true; act(b); return; }
+  BD={b:b,x:e.clientX,y:e.clientY,t:Date.now()}; });
+$('bar').addEventListener('pointermove',function(e){ if(BD){ BD.lx=e.clientX; BD.ly=e.clientY; } });
+$('bar').addEventListener('pointercancel',function(e){ var d=BD; BD=null; if(!d||BACT) return; var lx=d.lx==null?d.x:d.lx, ly=d.ly==null?d.y:d.ly;
+  if(Math.abs(lx-d.x)<16&&Math.abs(ly-d.y)<16&&Date.now()-(d.t||0)<700){ BACT=true; act(d.b); } });   /* 12-14 · 살짝 밀려 취소된 누름도 받음 */
 $('bar').addEventListener('pointerup',function(e){
   var d=BD; BD=null; if(!d) return;
   if(Math.abs(e.clientX-d.x)>30||Math.abs(e.clientY-d.y)>30) return;
-  e.preventDefault(); act(d.b);
+  e.preventDefault(); BACT=true; act(d.b);
 });
 function act(b){
   var c=b.getAttribute('data-c'), w=b.getAttribute('data-w');

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:01"><script src="gs.js?202612140201"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:11"><script src="gs.js?202612140211"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -167,14 +167,15 @@ function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreen
 function fsGo(){ try{ var f=R.requestFullscreen||R.webkitRequestFullscreen; if(f&&!fsOn()){ var p=f.call(R); if(p&&p.catch) p.catch(function(){}); } }catch(e){} }
 function fsOff(){ try{ var f=document.exitFullscreen||document.webkitExitFullscreen; if(f&&fsOn()) f.call(document); }catch(e){} }
 /* 12-06 · 원장님 「처음부터 전체가 뜨게」 · 패드는 사람이 한 번 눌러야만 전체 화면을 허락함 → 처음 화면 위에 투명한 막을 덮어 어디를 눌러도 전체 화면 · 전체 화면에서 빠지면 다시 막 */
-var FSOK=!!(R.requestFullscreen||R.webkitRequestFullscreen)&&!fsSA(), FSOFF=false;
+var FSIN=(function(){ try{ return window.top!==window; }catch(e){ return true; } })();   /* 12-14 · 홈 아이콘(깃허브) 안에서는 이미 꽉 찬 화면 → 첫 누름을 먹는 투명 막·안내를 띄우지 않음 (원장님 「단추가 잘 안 먹힘」) */
+var FSOK=!!(R.requestFullscreen||R.webkitRequestFullscreen)&&!fsSA()&&!FSIN, FSOFF=false;
 function fs1(){ $('fs1').style.display=(FSOK&&!FSOFF&&!fsOn())?'block':'none'; }
 /* 전체 화면이 안 되는 기기면(1.5초 뒤에도 아님) 막을 다시 덮지 않음 · 손길을 계속 먹지 않게 */
 function fsTap(){ fsGo(); $('fs1').style.display='none'; setTimeout(function(){ if(!fsOn()){ FSOFF=true; fsHelp(); } },1500); }
 /* 12-08 · 원장님 「선생님 태블릿이 최대화면으로 안되요」 · 앱스 스크립트는 화면을 구글 틀 두 겹 안에 띄워서 패드 사파리가 「전체 화면」을 막을 때가 있음
    → 막히면 안내: 사파리 공유 → 홈 화면에 추가 → 아이콘으로 열면 주소창 없이 꽉 찬 화면 (홈 화면 앱이면 안내 안 함) */
 function fsSA(){ try{ return !!(window.navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches); }catch(e){ return false; } }
-function fsHelp(){ if(fsSA()||$('fsh')) return; var d=document.createElement('div'); d.id='fsh';
+function fsHelp(){ if(fsSA()||FSIN||$('fsh')) return; var d=document.createElement('div'); d.id='fsh';
   d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:16;background:#C8A84B;color:#141A33;font-weight:800;font-size:15px;line-height:1.5;padding:12px 16px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:94%;text-align:center';
   d.innerHTML='이 패드는 전체 화면이 막혀 있습니다<br>사파리 <b>공유 단추</b> → <b>홈 화면에 추가</b> → 홈 화면 <b>아이콘으로 열면</b> 주소창 없이 꽉 찬 화면이 됩니다<br><button style="margin-top:6px;border:0;border-radius:10px;background:#141A33;color:#E4C877;font-weight:900;font-size:14px;padding:6px 14px">닫기</button>';
   d.querySelector('button').onclick=function(){ d.remove(); }; document.body.appendChild(d); }
