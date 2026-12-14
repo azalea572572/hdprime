@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:23"><script src="gs.js?202612140223"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:32"><script src="gs.js?202612140232"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -77,7 +77,7 @@ body.port #sp span{width:50px;height:3px}
 #sph button.on{background:#1B2A6B;color:#fff;border-color:#1B2A6B}
 #spn{font-size:12px;font-weight:800;color:#1B2A6B;min-width:34px;text-align:center}
 #spw{flex:1;min-height:0;position:relative;overflow:hidden;border-top:1px solid #E4DDC4}
-#spcv{position:absolute;left:0;top:0;touch-action:none}
+#spcv{position:absolute;left:0;top:0;touch-action:none;transform-origin:0 0}
 /* 12-10 · 원장님 「연습장 맨 왼쪽에 동그라미 · 잡으면 연습장을 옮기게 · 이 페이지 삭제 메뉴는 아래에」 */
 #spm{position:absolute;left:-19px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;background:#C8A84B;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);touch-action:none;cursor:move;z-index:2}
 #spm::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#1B2A6B}
@@ -191,14 +191,14 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612140223&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612140223&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612140223&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612140232&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612140232&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612140232&tv=&in=1&gt='+encodeURIComponent(GT);
 }
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612140223&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612140232&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
@@ -314,9 +314,9 @@ function spGo(i){ if(!SPP.length) return; i=Math.max(0,Math.min(SPP.length-1,i))
   SPREF.on('child_removed',function(s){ delete SPS[s.key]; spDraw(); }); }
 function spPos(e){ var r=spcv.getBoundingClientRect(); return [(e.clientX-r.left)*SW/r.width,(e.clientY-r.top)*SH/r.height]; }
 function spErase(p){ Object.keys(SPS).forEach(function(k){ var a=SPS[k].p; for(var i=0;i<a.length;i++){ if(Math.hypot(a[i][0]-p[0],a[i][1]-p[1])<26){ SPREF.child(k).remove(); return; } } }); }
-spcv.addEventListener('pointerdown',function(e){ if(!SPREF) return; if(e.pointerType==='pen') SPPEN=true; if(e.pointerType==='touch'&&SPPEN) return;
+spcv.addEventListener('pointerdown',function(e){ if(!SPREF) return; if(e.pointerType==='pen') SPPEN=true; if(e.pointerType==='touch'&&(SPPEN||SPT)) return;
   e.preventDefault(); try{ spcv.setPointerCapture(e.pointerId); }catch(x){} var p=spPos(e); SPCUR={p:[p],er:SPER}; if(SPER) spErase(p); });
-spcv.addEventListener('pointermove',function(e){ if(!SPCUR) return; e.preventDefault(); var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+spcv.addEventListener('pointermove',function(e){ if(!SPCUR||(e.pointerType==='touch'&&SPT)) return; e.preventDefault(); var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];
   for(var i=0;i<ev.length;i++){ var p=spPos(ev[i]); if(SPCUR.er){ spErase(p); continue; } var a=SPCUR.p[SPCUR.p.length-1]; SPCUR.p.push(p);
     spx.strokeStyle='#1B1B1B'; spx.lineWidth=4; spx.lineCap='round'; spx.beginPath(); spx.moveTo(a[0],a[1]); spx.lineTo(p[0],p[1]); spx.stroke(); } });
 function spUp(){ var s=SPCUR; SPCUR=null; if(!s||s.er||!SPREF) return; SPREF.push({p:s.p.map(function(q){ return Math.round(q[0])+','+Math.round(q[1]); }).join(' '),t:Date.now()}); }
@@ -340,7 +340,20 @@ $('spa').onclick=spNew;
 $('spd').onclick=function(){ var b=this; if(!SPR||!SPP[SPI]) return; if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent='한 번 더 누르면 지웁니다'; clearTimeout(b.tm); b.tm=setTimeout(function(){ b.classList.remove('sure'); b.textContent='이 페이지 삭제'; },2500); return; }
   clearTimeout(b.tm); b.classList.remove('sure'); b.textContent='이 페이지 삭제'; var id=SPP[SPI].id; SPR.child('s/'+id).remove(); if(SPP.length>1){ SPWANT=(SPP[SPI-1]||SPP[SPI+1]).id; SPR.child('pages/'+id).remove(); } };
 /* 손가락으로 옆으로 밀면 쪽 넘김(펜으로 쓰는 중에는 손가락이 글씨를 안 씀) */
-(function(){ var S=null; spcv.addEventListener('touchstart',function(e){ if(!SPPEN||e.touches.length!==1) { S=null; return; } S={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
+/* 12-14 · 원장님 「연습장도 벌리면 확대 · 오므리면 축소」 · 두 손가락으로 벌리기·오므리기·옮기기 (글씨는 그대로 · 확대된 채로 써짐) */
+var SPZ={k:1,x:0,y:0}, SPT=null;
+function spZset(k,x,y){ var w=$('spw'), cw=w.clientWidth, chh=w.clientHeight, bw=spcv.offsetWidth, bh=spcv.offsetHeight, l=spcv.offsetLeft;
+  k=Math.max(1,Math.min(4,k)); if(k<1.04){ k=1; x=0; y=0; } else { x=Math.min(0,Math.max(bw-bw*k,x)); y=Math.min(0,Math.max(Math.min(0,chh-bh*k),y)); }
+  SPZ={k:k,x:x,y:y}; spcv.style.transform=k===1?'':'translate('+x+'px,'+y+'px) scale('+k+')'; }
+function spTd(a,b){ return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1; }
+$('spw').addEventListener('touchstart',function(e){ if(e.touches.length!==2) return; e.preventDefault(); var a=e.touches[0], b=e.touches[1], r=$('spw').getBoundingClientRect();
+  if(SPCUR){ SPCUR=null; spDraw(); }   /* 두 손가락이면 첫 손가락으로 그은 것은 버림 */
+  SPT={d:spTd(a,b),k:SPZ.k,x:SPZ.x,y:SPZ.y,mx:(a.clientX+b.clientX)/2-r.left,my:(a.clientY+b.clientY)/2-r.top}; },{passive:false,capture:true});
+$('spw').addEventListener('touchmove',function(e){ if(!SPT||e.touches.length!==2) return; e.preventDefault(); var a=e.touches[0], b=e.touches[1], r=$('spw').getBoundingClientRect();
+  var k=SPT.k*spTd(a,b)/SPT.d, mx=(a.clientX+b.clientX)/2-r.left, my=(a.clientY+b.clientY)/2-r.top, l=spcv.offsetLeft;
+  var px=(SPT.mx-l-SPT.x)/SPT.k, py=(SPT.my-SPT.y)/SPT.k; spZset(k,mx-l-px*Math.max(1,Math.min(4,k)),my-py*Math.max(1,Math.min(4,k))); },{passive:false,capture:true});
+$('spw').addEventListener('touchend',function(e){ if(e.touches.length<2) SPT=null; },{passive:true,capture:true});
+(function(){ var S=null; spcv.addEventListener('touchstart',function(e){ if(!SPPEN||e.touches.length!==1||SPZ.k>1) { S=null; return; } S={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
   spcv.addEventListener('touchend',function(e){ if(!S) return; var t=e.changedTouches[0], dx=t.clientX-S.x, dy=t.clientY-S.y; S=null; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){ if(dx<0) spNext(); else spGo(SPI-1); } },{passive:true}); })();
 function spShow(on){ SPOPEN=on; $('spr').classList.toggle('on',on); $('spb').classList.toggle('on',on); if(on){ spBoxFix(); spStart(); } }
 $('rub').onclick=function(){ var r=$('rul'); r.style.display=r.style.display==='block'?'none':'block'; }; $('rulx').onclick=function(){ $('rul').style.display='none'; };
