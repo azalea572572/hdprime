@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:34"><script src="gs.js?202612140234"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:37"><script src="gs.js?202612140237"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -90,6 +90,10 @@ body.nbin #bar #bk{height:auto;min-height:46px;font-size:13px;padding:2px;border
 body.nbin #bar .t{width:100%;min-width:0;height:48px;font-size:14px;font-weight:800;padding:0 2px;white-space:normal;line-height:1.15;flex-shrink:0}   /* 12-14 · 원장님 「옆 줄이 잘 안 찍혀요 · 아이콘·메뉴 칸 더 크게」 */
 body.nbin #bar .c{flex-shrink:0;align-self:center;margin-left:calc(50% - 20px);margin-right:calc(50% - 20px)}
 body.nbin #bar>*{width:100%}
+#pgj{position:fixed;z-index:25;top:6px;right:12px;display:none;gap:4px;align-items:center;background:rgba(20,26,51,.88);border:1.5px solid #C8A84B;border-radius:12px;padding:4px}
+#pgj input{width:64px;height:34px;border:0;border-radius:8px;font-size:18px;font-weight:800;text-align:center;color:#141A33;background:#fff;font-family:inherit}
+#pgj button{height:34px;border:0;border-radius:8px;background:#C8A84B;color:#141A33;font-weight:900;font-size:15px;padding:0 10px;font-family:inherit}
+/* 12-14 · 원장님 「공책 위에 쪽수 입력 칸」 */
 #lsm{position:fixed;z-index:40;display:none;flex-direction:column;gap:6px;padding:6px;background:#141A33;border:2px solid #C8A84B;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #lsm button{min-width:96px;height:44px;border:0;border-radius:10px;background:#1B2A6B;color:#fff;font-size:16px;font-weight:800;font-family:inherit}
 #lsm button[data-lm=nx]{background:#C8A84B;color:#141A33}
@@ -171,6 +175,7 @@ body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12
   <button class="t" id="more">더보기</button>
   <div id="kids"></div>
 </div>
+<div id="pgj"><input id="pgjI" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="쪽" autocomplete="off"><button id="pgjB">이동</button></div>
 <div id="wrap"><div id="sheet"><canvas id="cv"></canvas><canvas id="ov"></canvas></div></div>
 <div id="ansP"><div id="ansH"><b id="ansT" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#E4C877;font-size:15px">답지</b><button class="t" id="ansPv">◀</button><span id="ansN" style="color:#E4C877;font-weight:800;min-width:56px;text-align:center">-</span><button class="t" id="ansNx">▶</button><button class="t g" id="ansS" style="display:none">자세한 해설</button><button class="t g" id="ansV">QR 비추기</button><button class="t g" id="ansQ" style="display:none">빠른답지</button><button class="t" id="ansZo">－</button><button class="t" id="ansZi">＋</button><button class="t" id="ansR">돌리기</button><button class="t tonly" id="ansFx" style="border-color:#C8A84B;color:#E4C877">어긋난 쪽 잡아 주기</button><button class="t g" id="ansF">화면 가득</button><button class="t" id="ansX">닫기</button></div><div id="ansB"><canvas id="ansC"></canvas></div></div>
 <div id="areq" style="display:none;position:fixed;left:50%;transform:translateX(-50%);width:min(640px,94%);background:#FFF4CC;border:3px solid #C8A84B;border-radius:14px;padding:8px 12px;z-index:15"></div>
@@ -332,10 +337,18 @@ function goPage(i, keep){
     if(!keep) zoomSet(1,0,0);
     if(ZRR!==ROOM) setTimeout(zRestore,0);
   }
-  drawAll(); sendView(); qBtn(); dqBtn(); qxMark(); nxfBtn();
+  drawAll(); sendView(); qBtn(); dqBtn(); qxMark(); nxfBtn(); try{ pgjSync(); }catch(e){}
   if(window.ANS&&ANS.on&&!ANS.kid) ansLoad(curPage());   /* 11-27 · 답지를 펴 두었으면 쪽을 넘길 때 따라감 */
 }
 function curPage(){ return PAGES[P]; }
+/* 12-14 · 쪽 번호로 바로 가기 · 교재 쪽 번호(인쇄된 쪽)가 먼저 · 없으면 공책 몇째 쪽 */
+function pgJump(v){ v=parseInt(String(v||'').replace(/[^0-9]/g,''),10); if(!(v>0)||!PAGES.length) return; var i=-1, cp=curPage(), f=cp&&(cp.af||cp.f);
+  if(f) for(var j=0;j<PAGES.length;j++){ var p=PAGES[j]; if(p.f===f&&!p.cr&&+p.n===v){ i=j; break; } }
+  if(i<0) for(var j2=0;j2<PAGES.length;j2++){ var p2=PAGES[j2]; if(p2.f&&!p2.cr&&!p2.ph&&+p2.n===v){ i=j2; break; } }
+  if(i<0&&v<=PAGES.length) i=v-1; if(i<0){ msg(v+'쪽이 이 공책에 없습니다',1800); return; } goPage(i); $('pgjI').value=''; $('pgjI').blur(); }
+function pgjSync(){ var e=$('pgjI'); if(!e) return; var p=curPage(); e.placeholder=p?(p.f&&!p.ph?(p.an||p.n)+'쪽':(P+1)+''):'쪽'; $('pgj').style.display=(RR&&PAGES.length&&!AFOL)?'flex':'none'; }
+$('pgjI').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); pgJump(this.value); } });
+$('pgjB').addEventListener('click',function(){ pgJump($('pgjI').value); });
 
 /* ── 그리기 ── */
 function enc(s){ var o=encP(s); if(s.k) o.k=s.k; if(s.m) o.m=s.m; if(s.r) o.r=s.r; return o; }
@@ -2365,7 +2378,7 @@ function watchKids(){ KIDS.forEach(function(k){ if(k.board) return; DB.ref('r/'+
   DB.ref('r/'+k.room+'/q').on('value',function(s){ KQD[k.key]=s.val()||{}; KQ[k.key]=Object.keys(KQD[k.key]).length; kRedraw(); }); }); }   /* 12-03 · 아이마다 질문 수 */
 function qTag(k){ return KQ[k.key]?'<span class="qn">질문 '+KQ[k.key]+'</span>':''; }
 function kidsSorted(){ return KIDS.slice().sort(function(a,b){ return (b.board?1:0)-(a.board?1:0) || (KQ[b.key]?1:0)-(KQ[a.key]?1:0) || (KLIVE[b.key]?1:0)-(KLIVE[a.key]?1:0) || String(a.name).localeCompare(String(b.name),'ko'); }); }
-function showLib(){ try{ localStorage.removeItem('nbk_open'); }catch(e){}   /* 12-14 · 명단을 보면 다음에도 명단부터 */
+function showLib(){ try{ $('pgj').style.display='none'; }catch(e){} try{ localStorage.removeItem('nbk_open'); }catch(e){}   /* 12-14 · 명단을 보면 다음에도 명단부터 */
   if(!HOMEMODE) return;
   var n=0; KIDS.forEach(function(k){ if(KLIVE[k.key]) n++; });
   var h='<h2><span>'+(OWNER?'원장':'선생님')+' 공책 · 아이를 누르세요</span><span>'+(MYBOARD?'<button class="t g" data-af="1" style="margin-right:6px">답지 태블릿으로 쓰기</button>':'')+'<button class="t" data-x="1">닫기</button></span></h2><div style="color:#cfd3e0;margin:0 4px 14px">지금 공부 중 '+n+'명 · 초록 테두리</div><div class="tiles">';
