@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T01:52"><script src="gs.js?202612140152"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:01"><script src="gs.js?202612140201"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -279,7 +279,14 @@ function spFit(){ var r=$('spw').getBoundingClientRect(); if(!r.width) return; v
   spcv.width=Math.round(SW*k*d); spcv.height=Math.round(SH*k*d); spx.setTransform(spcv.width/SW,0,0,spcv.height/SH,0,0); spDraw(); }
 function spDraw(){ spx.fillStyle='#FFFDF6'; spx.fillRect(0,0,SW,SH); spx.strokeStyle='#E6E0CC'; spx.lineWidth=2; spx.beginPath(); for(var y=90;y<SH;y+=60){ spx.moveTo(0,y); spx.lineTo(SW,y); } spx.stroke();
   spx.strokeStyle='#F2B8B8'; spx.beginPath(); spx.moveTo(70,0); spx.lineTo(70,SH); spx.stroke();
-  Object.keys(SPS).forEach(function(k){ spLine(SPS[k]); }); if(SPCUR&&!SPCUR.er) spLine(SPCUR); }
+  spIm(); Object.keys(SPS).forEach(function(k){ spLine(SPS[k]); }); if(SPCUR&&!SPCUR.er) spLine(SPCUR); }
+/* 12-14 · 공책에서 올가미로 긁어 「연습장에 붙여넣기」 한 그림 · 쪽 위쪽에 */
+var SPIMC={};
+function spIm(){ var pg=SPP[SPI]; if(!pg||!pg.im) return; var im=SPIMC[pg.id]; if(!im){ im=SPIMC[pg.id]=new Image(); im.onload=function(){ if(SPP[SPI]&&SPP[SPI].id===pg.id) spDraw(); }; im.src=pg.im; return; } if(!im.naturalWidth) return;
+  var dw=Math.min(SW-120,im.naturalWidth*1.2), sc=dw/im.naturalWidth, dh=im.naturalHeight*sc; if(dh>SH*0.55){ sc=SH*0.55/im.naturalHeight; dh=SH*0.55; dw=im.naturalWidth*sc; }
+  spx.drawImage(im,90,100,dw,dh); spx.strokeStyle='#C8A84B'; spx.lineWidth=3; spx.strokeRect(90,100,dw,dh); }
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='sp_paste'||typeof d.im!=='string'||d.im.indexOf('data:image/jpeg')!==0||d.im.length>1500000) return;
+  spShow(true); (function put(n){ if(!SPR){ if(n<40) setTimeout(function(){ put(n+1); },250); return; } var last=SPP.length?SPP[SPP.length-1].o:0, r=SPR.child('pages').push(); SPWANT=r.key; r.set({o:last+1,t:Date.now(),im:d.im}); })(0); });
 function spLine(s){ var p=s.p; if(!p||!p.length) return; spx.strokeStyle='#1B1B1B'; spx.fillStyle='#1B1B1B'; spx.lineWidth=4; spx.lineCap='round'; spx.lineJoin='round';
   if(p.length===1){ spx.beginPath(); spx.arc(p[0][0],p[0][1],2.5,0,7); spx.fill(); return; }
   spx.beginPath(); spx.moveTo(p[0][0],p[0][1]); for(var i=1;i<p.length;i++) spx.lineTo(p[i][0],p[i][1]); spx.stroke(); }
@@ -292,7 +299,7 @@ function spStart(){
   .then(function(){ if(!firebase.apps.length) firebase.initializeApp(SPC); var A=firebase.auth(); return A.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){ return A.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function(){}); }).then(function(){ return new Promise(function(ok){ var un=A.onAuthStateChanged(function(u){ un(); ok(u); }); }); }).then(function(u){ return u||A.signInAnonymously(); }); })
   .then(function(){ SPDB=firebase.database(); SPR=SPDB.ref('r/'+SPROOM);
     SPR.child('pages').on('value',function(s){ var o=s.val()||{}, cur=SPP[SPI]&&SPP[SPI].id;
-      SPP=Object.keys(o).map(function(k){ return {id:k,o:o[k].o||0}; }).sort(function(a,b){ return a.o-b.o; });
+      SPP=Object.keys(o).map(function(k){ return {id:k,o:o[k].o||0,im:o[k].im||''}; }).sort(function(a,b){ return a.o-b.o; });
       if(!SPP.length){ SPR.child('pages').push({o:1,t:Date.now()}); return; }
       var i=SPP.map(function(p){ return p.id; }).indexOf(SPWANT||cur); if(SPWANT&&i>=0) SPWANT=''; if(i<0){ var m=''; try{ m=localStorage.getItem('hp_spring_pg')||''; }catch(e){} i=SPP.map(function(p){ return p.id; }).indexOf(m); }
       spGo(i<0?SPP.length-1:i); }); })

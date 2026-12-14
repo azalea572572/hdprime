@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T01:52"><script src="gs.js?202612140152"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T02:01"><script src="gs.js?202612140201"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -129,7 +129,7 @@ body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12
   <span class="c" data-c="#C00000" style="background:#C00000"></span>
   <button class="t" id="mcol" title="색 넣기">＋</button>
   <button class="t on" data-w="3">가늘게</button><button class="t" data-w="6">굵게</button>
-  <button class="t" id="hlm" style="display:none">형광펜</button><button class="t" id="lso" style="display:none">올가미</button><button class="t" id="lcp" style="display:none">복사</button><button class="t" id="lps" style="display:none">붙이기</button><button class="t" id="ldl" style="display:none">지우기</button><button class="t" id="un">되돌리기</button>
+  <button class="t" id="hlm" style="display:none">형광펜</button><button class="t" id="lso" style="display:none">올가미</button><button class="t" id="lcp" style="display:none">복사</button><button class="t" id="lps" style="display:none">붙이기</button><button class="t" id="ldl" style="display:none">지우기</button><button class="t" id="lnx" style="display:none">옆 장에 붙여넣기</button><button class="t" id="lsp" style="display:none">연습장에 붙여넣기</button><button class="t" id="un">되돌리기</button>
   <span class="sep"></span>
   <button class="t" id="pv">◀</button><span id="pg">-/-</span><button class="t" id="nx">▶</button>
   <button class="t" id="zm" style="min-width:66px">맞춤</button>
@@ -528,7 +528,7 @@ function wrgTap(p){ var pg=curPage(); if(!pg||!RR) return;
     var d=new Date(), r=RR.child('books').push({n:'오답 다시풀기 '+(d.getMonth()+1)+'/'+d.getDate(),o:Date.now(),lk:day}); RR.child('wbook/'+day).set(r.key); mk(r.key); }); }
 function wrgPageDraw(pg,im,k,ox,oy){ var c=pg.cr; var sx=(c[0]-ox)/k, sy=(c[1]-oy)/k, sw=c[2]/k, sh=c[3]/k;
   var dw=W-120, sc=dw/c[2], dh=c[3]*sc; if(dh>H*0.5){ sc=H*0.5/c[3]; dh=H*0.5; dw=c[2]*sc; }
-  cx.fillStyle='#1B2A6B'; cx.font='bold 28px sans-serif'; cx.textAlign='left'; cx.fillText('다시 풀기 · '+String(pg.t||'교재').replace(/\.pdf$/i,'').slice(0,24)+' '+(pg.n||'')+'쪽',60,56);
+  cx.fillStyle='#1B2A6B'; cx.font='bold 28px sans-serif'; cx.textAlign='left'; cx.fillText((pg.lp?'이어 풀기 · ':'다시 풀기 · ')+String(pg.t||'교재').replace(/\.pdf$/i,'').slice(0,24)+' '+(pg.n||'')+'쪽',60,56);
   try{ cx.drawImage(im,sx,sy,sw,sh,60,80,dw,dh); }catch(e){}
   cx.strokeStyle='#C8A84B'; cx.lineWidth=3; cx.strokeRect(60,80,dw,dh);
   cx.strokeStyle='#C3CADC'; cx.lineWidth=1.5; for(var y=80+dh+70;y<H-60;y+=62){ cx.beginPath(); cx.moveTo(60,y); cx.lineTo(W-60,y); cx.stroke(); } }
@@ -1063,17 +1063,38 @@ function hlCol(){ return /^#(111111|000000|1B2A6B)$/i.test(COLOR)?'#FFD600':COLO
 function hlWhole(c,s){ var p=s.p, n=p.length; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=penW(s); c.strokeStyle=s.c; c.globalAlpha=0.32; c.beginPath(); c.moveTo(p[0][0],p[0][1]); for(var j=1;j<n-1;j++){ var m=mid(p[j],p[j+1]); c.quadraticCurveTo(p[j][0],p[j][1],m[0],m[1]); } c.lineTo(p[n-1][0],p[n-1][1]); c.stroke(); c.globalAlpha=1; }
 //   /* 12-12 · 올가미 복사·붙이기(시범학생 먼저) */
 function lsoBtn(){ var b=$('lso'); if(!b) return; b.style.display=penTry()?'':'none'; b.classList.toggle('on',LSO); var h=$('hlm'); if(h){ h.style.display=penTry()?'':'none'; h.classList.toggle('on',HLM); }
-  var on=penTry()&&LSO, sl=on&&selOn(); [['lcp',sl],['ldl',sl],['lps',on&&!!CLIP]].forEach(function(x){ var e=$(x[0]); if(e) e.style.display=x[1]?'':'none'; }); }
+  var on=penTry()&&LSO, sl=on&&selOn(), own=sl&&SEL.k.length>0, bk=sl&&curPage()&&curPage().f&&!curPage().cr; [['lcp',own],['ldl',own],['lps',on&&!!CLIP],['lnx',bk],['lsp',sl&&ROLE==='t'&&NBIN&&!AFOL]].forEach(function(x){ var e=$(x[0]); if(e) e.style.display=x[1]?'':'none'; }); }
 function selCopy(){ if(!selOn()) return; var ss=[]; SEL.k.forEach(function(k){ var t=STK[k]; if(t) ss.push(JSON.parse(JSON.stringify(t))); }); if(!ss.length) return; CLIP={s:ss,b:SEL.b.slice()}; clipPaste(40,40); }
 function clipPaste(dx,dy){ if(!CLIP||!SREF||!curPage()) return; var nk=[], now=Date.now();
   CLIP.s.forEach(function(t,i){ var c=JSON.parse(JSON.stringify(t)); c.a=ROLE; c.t=now+i; c.p.forEach(function(q){ q[0]+=dx; q[1]+=dy; }); var r=SREF.push(); nk.push(r.key); MINE.push(r.key); r.set(enc(c)); });
   var b=CLIP.b; SEL={pid:curPage().id,k:nk,b:[b[0]+dx,b[1]+dy,b[2]+dx,b[3]+dy]}; drawAll(); lsoBtn(); msg('복사했습니다 · 파란 상자 안을 끌면 옮겨집니다',2000); }
 function selDel(){ if(!selOn()||!SREF) return; SEL.k.forEach(function(k){ SREF.child(k).remove(); var mi=MINE.indexOf(k); if(mi>=0) MINE.splice(mi,1); }); SEL=null; drawAll(); lsoBtn(); }
 function inPoly(x,y,pl){ var c=false; for(var i=0,j=pl.length-1;i<pl.length;j=i++){ var a=pl[i], b=pl[j]; if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])) c=!c; } return c; }
-function lsoPick(pl){ SEL=null; var ks=[], x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  if(pl.length>=3&&curPage()) Object.keys(STK).forEach(function(k){ var s=STK[k]; if(!s||!s.p||!s.p.length||(s.a||'k')!==ROLE) return; var n=0; s.p.forEach(function(q){ if(inPoly(q[0],q[1],pl)) n++; }); if(n<s.p.length*0.6) return; ks.push(k);
+function lsoPick(pl){ SEL=null; var ks=[], al=[], x0=1e9,y0=1e9,x1=-1e9,y1=-1e9, px0=1e9,py0=1e9,px1=-1e9,py1=-1e9;
+  pl.forEach(function(q){ px0=Math.min(px0,q[0]); py0=Math.min(py0,q[1]); px1=Math.max(px1,q[0]); py1=Math.max(py1,q[1]); });
+  if(pl.length>=3&&curPage()) Object.keys(STK).forEach(function(k){ var s=STK[k]; if(!s||!s.p||!s.p.length) return; var n=0; s.p.forEach(function(q){ if(inPoly(q[0],q[1],pl)) n++; }); if(n<s.p.length*0.6) return; al.push(k); if((s.a||'k')!==ROLE) return; ks.push(k);
     var pad=(s.k==='st')?(s.r||46)+8:penW(s)+6; s.p.forEach(function(q){ x0=Math.min(x0,q[0]-pad); y0=Math.min(y0,q[1]-pad); x1=Math.max(x1,q[0]+pad); y1=Math.max(y1,q[1]+pad); }); });
-  if(ks.length) SEL={pid:curPage().id,k:ks,b:[x0,y0,x1,y1]}; else msg('고른 글씨가 없습니다 · 내 글씨 둘레를 빙 둘러 주세요',1800); drawAll(); }
+  var cb=[Math.max(0,px0),Math.max(0,py0),Math.min(W,px1),Math.min(H,py1)], big=pl.length>=3&&(cb[2]-cb[0])>40&&(cb[3]-cb[1])>30;
+  if(ks.length) SEL={pid:curPage().id,k:ks,b:[x0,y0,x1,y1],cb:cb,all:al};
+  else if(big&&(curPage().f||al.length||ROLE==='t')) SEL={pid:curPage().id,k:[],b:cb.slice(),cb:cb,all:al};   /* 12-14 · 교재 문제를 둘러 긁기(내 글씨가 없어도) */
+  else msg('고른 것이 없습니다 · 문제나 글씨 둘레를 빙 둘러 주세요',1800); drawAll(); }
+/* 12-14 · 원장님 「문제를 긁어다가 뒤에 풀 수 있게 · 다른 쪽에는 못 붙이고 관련 쪽 바로 뒤에만 · 그래야 답지 찾기가 수월」
+   「옆 장에 붙여넣기」 = 긁은 교재 쪽 바로 뒤에 풀이 쪽을 새로 넣음(같은 교재·같은 쪽 번호 → 답지가 그대로 따라감) · 둘러싼 글씨도 함께 옮겨 감
+   같은 쪽에서 여러 번 긁으면 그 쪽 뒤 풀이 쪽들의 맨 끝에 차례로 붙음 · 교재 쪽에서만(빈 쪽·풀이 쪽에서는 안 뜸) */
+function lsoNext(){ var pg=curPage(); if(!selOn()||!pg||!pg.f||pg.cr||!RR) return; var c=SEL.cb||SEL.b, cr=[c[0],c[1],c[2]-c[0],c[3]-c[1]].map(Math.round);
+  var j=P; while(PAGES[j+1]&&PAGES[j+1].src===pg.id&&PAGES[j+1].lp) j++; var a=PAGES[j].o, b=PAGES[j+1]?PAGES[j+1].o:a+1, o=a+(b-a)/2;
+  var np=RR.child('pages').push(); BKOPEN=np.key;
+  var sc=(W-120)/cr[2]; if(cr[3]*sc>H*0.5) sc=H*0.5/cr[3];
+  np.set({o:o,f:pg.f,n:pg.n,t:pg.t||'',b:BOOK,cr:cr,bg:'line',src:pg.id,lp:1}).then(function(){ var now=Date.now();
+    (SEL&&SEL.all||[]).forEach(function(k,i){ var t=STK[k]; if(!t) return; var q=JSON.parse(JSON.stringify(t)); q.a=ROLE; q.t=now+i; q.p.forEach(function(z){ z[0]=60+(z[0]-cr[0])*sc; z[1]=80+(z[1]-cr[1])*sc; }); if(q.w) q.w=Math.max(1,Math.round(q.w*sc*10)/10); if(q.r) q.r=Math.round(q.r*sc); RR.child('s/'+np.key).push(enc(q)); });
+    LSO=false; SEL=null; lsoBtn(); paint(); msg('바로 뒤 쪽에 붙였습니다 · 여기서 풀면 됩니다',2000); }); }
+/* 선생님 · 「연습장에 붙여넣기」 = 둘러싼 곳(교재 그림 + 글씨)을 사진처럼 떠서 교사용앱 연습장 새 쪽에 붙임 (아이 화면·미러링에는 안 감) */
+function lsoSpring(){ if(!selOn()) return; var c=SEL.cb||SEL.b, sv=SEL; SEL=null; drawAll();
+  var w=Math.round(c[2]-c[0]), h=Math.round(c[3]-c[1]), k=Math.min(1,820/w), oc=document.createElement('canvas'); oc.width=Math.round(w*k); oc.height=Math.round(h*k);
+  var im=''; try{ var g=oc.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,oc.width,oc.height); g.drawImage(cv,c[0],c[1],w,h,0,0,oc.width,oc.height); im=oc.toDataURL('image/jpeg',0.85); }catch(e){}
+  SEL=sv; drawAll(); if(!im){ msg('연습장에 붙이지 못했습니다',1800); return; }
+  var m={note:'sp_paste',im:im,w:oc.width,h:oc.height}, wn=window; for(var i=0;i<6&&wn.parent&&wn.parent!==wn;i++){ wn=wn.parent; try{ wn.postMessage(m,'*'); }catch(x){} }
+  LSO=false; SEL=null; lsoBtn(); paint(); drawAll(); msg('연습장에 붙였습니다',1600); }
 function selOn(){ return !!(SEL&&curPage()&&SEL.pid===curPage().id); }
 function selDraw(){ try{ lsoBtn(); }catch(e){} if(!selOn()) return; var b=SEL.b; cx.save(); cx.setLineDash([10,8]); cx.lineWidth=2.5; cx.strokeStyle='#1E88E5'; cx.globalAlpha=1; cx.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]); cx.restore(); }
 function selIn(p){ if(!selOn()) return false; var b=SEL.b; return p[0]>=b[0]-12&&p[0]<=b[2]+12&&p[1]>=b[1]-12&&p[1]<=b[3]+12; }
@@ -1187,7 +1208,7 @@ $('bar').addEventListener('pointerup',function(e){
 function act(b){
   var c=b.getAttribute('data-c'), w=b.getAttribute('data-w');
   if(HLM&&/^(er|lz|lso|st|grd|wrb|qk)$/.test(b.id)){ HLM=false; lsoBtn(); }
-  if(LSO&&!/^(lso|un|lcp|lps|ldl)$/.test(b.id)&&(c||w||/^(er|grd|mcol|wrb|lz|qk|st)$/.test(b.id))){ LSO=false; SEL=null; lsoBtn(); drawAll(); }   /* 12-10 · 다른 도구를 고르면 올가미 끔 */
+  if(LSO&&!/^(lso|un|lcp|lps|ldl|lnx|lsp)$/.test(b.id)&&(c||w||/^(er|grd|mcol|wrb|lz|qk|st)$/.test(b.id))){ LSO=false; SEL=null; lsoBtn(); drawAll(); }   /* 12-10 · 다른 도구를 고르면 올가미 끔 */
   if(b.classList&&b.classList.contains('fe')){ mcolOpen(); return; }   /* 12-09 · 빈 모아두기 칸 */
   if(c){ COLOR=c; ER=false; LASER=false; STMODE=false; GMODE=''; if(QMODE){ QMODE=false; qBtn(); } paint(); return; }
   if(w){ WID=+w; ER=false; GMODE=''; paint(); return; }
@@ -1196,7 +1217,9 @@ function act(b){
     case 'lcp': selCopy(); break;
     case 'lps': clipPaste(0,0); break;
     case 'ldl': selDel(); break;
-    case 'lso': LSO=!LSO; ER=false; LASER=false; STMODE=false; GMODE=''; if(QMODE){ QMODE=false; qBtn(); } SEL=null; drawAll(); paint(); lsoBtn(); if(LSO) msg('펜으로 내 글씨 둘레를 빙 둘러 주세요 · 고른 뒤 상자 안을 끌면 옮겨집니다',2600); break;
+    case 'lnx': lsoNext(); break;
+    case 'lsp': lsoSpring(); break;
+    case 'lso': LSO=!LSO; ER=false; LASER=false; STMODE=false; GMODE=''; if(QMODE){ QMODE=false; qBtn(); } SEL=null; drawAll(); paint(); lsoBtn(); if(LSO) msg('펜으로 문제나 글씨 둘레를 빙 둘러 주세요 · 「옆 장에 붙여넣기」로 바로 뒤 쪽에서 풀 수 있습니다',2600); break;
     case 'er': ER=!ER; LASER=false; STMODE=false; GMODE=''; paint(); break;
     case 'grd': grdOpen(); break;
     case 'mcol': mcolOpen(); break;
