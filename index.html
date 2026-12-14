@@ -60,7 +60,7 @@ p{font-size:17px;color:#cfd3e0;line-height:1.6;margin:6px 0}
   /* 12-14 · 깃허브 새 길 (원장님 「시중 앱처럼 1~2초」) · 서버에 「이 기기는 어느 화면?」을 한 번 묻고 기억 → 다음부터는 묻지 않고 바로 깃허브 화면
      서버 스위치(GH_ON)가 꺼져 있거나 아직 안 옮긴 앱이면 옛 길 · 이 기기만 옛 길: 주소 끝에 ?gh=0 (다시 켜기 ?gh=1) */
   var GHQ=Q.get('gh'); if(GHQ==='0'||GHQ==='1') ls('hp_gh',GHQ==='0'?'0':null);
-  function ghGo(c){ $('w').style.display='none'; var f=$('f'); f.style.display='block'; var qs=new URLSearchParams(c.q||{}).toString(); f.src='app/'+c.p+'.html'+(qs?'?'+qs:''); $('tb').style.display='flex'; }
+  function ghGo(c){ $('w').style.display='none'; var f=$('f'); f.style.display='block'; var qs=new URLSearchParams(c.q||{}).toString(); f.src='app/'+c.p+'.html?_='+Math.floor(Date.now()/60000)+(qs?'&'+qs:'');   /* 새 판이 바로 오게 */ $('tb').style.display='flex'; }
   function ghAsk(dk,cb){ fetch(B,{method:'POST',body:JSON.stringify({f:'apiQrRoute',a:[dk]}),redirect:'follow'}).then(function(r){ return r.json(); }).then(function(o){ cb(o&&o.r); }).catch(function(){ cb(null); }); }
   function ghTtl(c){ return c.p==='tpad'?5*3600000:(c.q&&c.q.kt?2.5*3600000:30*86400000); }
   function open(dk){
