@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:00"><script src="gs.js?202612141200"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T12:18"><script src="gs.js?202612141218"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2612,14 +2612,14 @@ function mirWait(g){ var CW=bvc.width, CH=bvc.height, u=Math.min(CW,CH)/100, q=M
    미러링 화면을 한 번 누르면 아래에 「선생님 화면 · 미러링 1 · 미러링 2」 · 고른 것은 이 TV(기기)에 기억
    미러링 1 = 지금 공책을 연 아이 중 이름 순 1~4번째 · 미러링 2 = 5~8번째 · 칸 너비에 종이 너비를 맞추고 위아래는 아이 펜 자리를 따라감 */
 var KG=null;
-function mirMode(){ var m=''; try{ m=localStorage.getItem('mir_mode')||''; }catch(e){} return /^[12]$/.test(m)?m:'t'; }
+function mirMode(){ if(MIR&&/^[12]$/.test(MIR.m||'')) return MIR.m; var m=''; try{ m=localStorage.getItem('mir_mode')||''; }catch(e){} return /^[12]$/.test(m)?m:'t'; }   /* 12-14 · 「아이들 공책 미러링1·2」 QR은 고정 */
 function kgCols(){ var c=KG&&KG.c?+KG.c[KG.n]:4; return [4,5,6].indexOf(c)>=0?c:4; }   /* 12-14 · 원장님 「4가 기본 · 5나 6 · 선생님이 세팅」 · 선생님 공책 「TV · N칸」 단추 → 설명판/mirc */
 function mirPick(){ var d=$('mirpk'); if(!d){ d=document.createElement('div'); d.id='mirpk'; d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;display:flex;gap:12px;background:rgba(20,26,51,.92);border:2px solid #C8A84B;border-radius:18px;padding:12px';
     [['t','선생님 화면'],['1','미러링 1'],['2','미러링 2']].forEach(function(x){ var b=document.createElement('button'); b.textContent=x[1]; b.setAttribute('data-m',x[0]); b.style.cssText='height:64px;min-width:170px;border:0;border-radius:12px;font-size:24px;font-weight:900;font-family:inherit;cursor:pointer'; d.appendChild(b); });
     d.addEventListener('click',function(e){ var b=e.target.closest('[data-m]'); if(!b) return; var m=b.getAttribute('data-m'); try{ if(m.charAt(0)==='c') localStorage.setItem('mir_cols',m.slice(1)); else localStorage.setItem('mir_mode',m); }catch(x){} if(m.charAt(0)==='c'&&KG){ mirPick(); kgDraw(); return; } location.reload(); }); document.body.appendChild(d); }
   [].forEach.call(d.querySelectorAll('button'),function(b){ var m=b.getAttribute('data-m'), on=m.charAt(0)==='c'?(+m.slice(1)===kgCols()):m===mirMode(); if(m.charAt(0)==='c') b.style.minWidth='90px'; b.style.background=on?'#C8A84B':'#1B2A6B'; b.style.color=on?'#141A33':'#fff'; });
   d.style.display='flex'; clearTimeout(mirPick.t); mirPick.t=setTimeout(function(){ d.style.display='none'; },6000); }
-document.addEventListener('click',function(e){ if(MIR&&!e.target.closest('#mirpk')) mirPick(); });
+document.addEventListener('click',function(e){ if(MIR&&!MIR.m&&!e.target.closest('#mirpk')) mirPick(); });
 function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big'); (MIR.k||[]).forEach(function(k){ kgAdd(k.n,k.r); });
   DB.ref('r/'+MIR.b+'/mirc').on('value',function(s){ KG.c=s.val()||{}; kgDraw(); });
   DB.ref('r/'+MIR.b+'/mir').on('value',function(s){ KG.sel=s.val()||{}; Object.keys(KG.sel).forEach(function(r){ if(!KG.kids.some(function(o){ return o.r===r; })) kgAdd(KG.sel[r].nm||'',r); }); kgDraw(); });
