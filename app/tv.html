@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>교사용 보기</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T01:52"><script src="gs.js?202612140152"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#fff}
+#bar{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#141A33;z-index:10}
+#bar b{color:#E4C877;font-size:18px;font-weight:900;margin-right:4px}
+.t{border:1px solid rgba(255,255,255,.25);background:#1F2747;color:#fff;border-radius:10px;height:38px;min-width:38px;padding:0 10px;font-size:15px;font-weight:700}
+.g{background:#C8A84B;color:#141A33;border-color:#C8A84B}
+#pn{width:74px;height:38px;border-radius:10px;border:2px solid #C8A84B;background:#fff;color:#141A33;font-size:18px;font-weight:800;text-align:center}
+#lab{color:#E4C877;font-weight:800;font-size:14px}
+#units{position:fixed;left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:#0F1430;z-index:9;-webkit-overflow-scrolling:touch}
+.u{flex-shrink:0;height:32px;padding:0 12px;border-radius:16px;border:1px solid #C8A84B;background:#1F2747;color:#E4C877;font-size:13px;font-weight:800;white-space:nowrap}
+.u.on{background:#C8A84B;color:#141A33}
+#wrap{position:fixed;left:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;text-align:center}
+#cv{background:#fff;margin:8px auto;display:block;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#141A33;color:#E4C877;padding:12px 18px;border-radius:12px;font-size:15px;font-weight:700;display:none;z-index:30;max-width:90%;text-align:center;border:1px solid #C8A84B}
+#home{position:fixed;inset:0;background:#141A33;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#home h1{color:#E4C877;font-size:26px;margin:0 0 10px}
+#home p{color:#cfd3e0;font-size:15px;line-height:1.6;margin:6px 0}
+#home textarea{width:100%;max-width:420px;height:90px;border-radius:12px;padding:10px;font-size:14px}
+#home .bk{display:block;width:100%;max-width:320px;margin:8px auto;height:54px;font-size:18px}
+#tabs{position:fixed;left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:#1B2A6B;z-index:9;-webkit-overflow-scrolling:touch;align-items:center}
+.tb{flex-shrink:0;height:34px;padding:0 12px;border-radius:10px;border:1px solid #C8A84B;background:#141A33;color:#E4C877;font-size:14px;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.tb em{font-style:normal;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.tb.on{background:#C8A84B;color:#141A33}
+.tb i{font-style:normal;display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:13px;background:#B0412E;color:#fff;font-size:13px}
+.tb i.mv{background:#2E3D80;color:#E4C877}
+.tb.add{background:#C8A84B;color:#141A33}
+#pick{position:fixed;inset:0;background:#141A33;z-index:45;display:none;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 90px}
+#pick h2{color:#E4C877;font-size:20px;margin:4px 0 10px}
+#pick .ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+#pick .ch button{height:36px;padding:0 14px;border-radius:18px;border:1px solid #C8A84B;background:#1F2747;color:#E4C877;font-size:14px;font-weight:800}
+#pick .ch button.on{background:#C8A84B;color:#141A33}
+#pick label{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid #232D55;font-size:15px;color:#fff}
+#pick label input{width:22px;height:22px;flex-shrink:0}
+#pick label.had{color:#9AA3C0}
+#pick .q{width:100%;height:40px;border-radius:10px;border:1px solid #2E3D80;background:#fff;color:#141A33;font-size:15px;padding:0 10px;margin:4px 0 8px}
+#pick .ft{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 14px;background:#0F1430;border-top:1px solid #2E3D80}
+#pick .ft button{flex:1;height:48px;border-radius:12px;font-size:17px;font-weight:900;border:1px solid #C8A84B;background:#1F2747;color:#E4C877}
+#pick .ft button.g{background:#C8A84B;color:#141A33}
+/* 12-08 · 시안 「배치 3 · 답지뷰만 자세히」 (원장님 「답지모음은 답지뷰로 · 아티팩트에서 만든 모양과 비슷하게」) */
+#tabs{top:0;padding:7px 10px;padding-top:calc(7px + env(safe-area-inset-top,0px));gap:6px}
+.tg{flex-shrink:0;display:inline-flex;align-items:center;border-radius:10px;overflow:hidden;background:#141A33;border:1px solid #2E3D80}
+.tg.on{background:#C8A84B;border-color:#C8A84B}
+.tg b{border:0;background:transparent;padding:0 11px;height:36px;line-height:36px;font-size:13px;font-weight:800;white-space:nowrap;color:#CFD3E0;max-width:260px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tg.on b{color:#141A33}
+.tg i{font-style:normal;width:36px;height:36px;line-height:36px;text-align:center;font-size:18px;font-weight:900;background:#1B2A6B;color:#FF8A80;cursor:pointer}
+.tg.on i{background:#B39537;color:#141A33}
+.tg{touch-action:none;transition:transform .12s}
+.tg i{width:42px}
+.tg.drag{position:relative;z-index:5;transform:scale(1.06);box-shadow:0 6px 16px rgba(0,0,0,.45);transition:none}
+.tg.gap{opacity:.35}
+#tabs{touch-action:none;overflow-x:hidden!important}
+.tsp{flex:1;min-width:6px}
+.ta{flex-shrink:0;height:36px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ta.add{background:#C8A84B;color:#141A33;border:0}
+.ta.qr{background:#141A33;color:#E4C877;border:1.5px solid #C8A84B}
+.ta.clr{background:transparent;color:#FF8A80;border:1px solid #6B2A2A}
+.ta.clr.sure{background:#FF8A80;color:#141A33}
+.nt{color:#9AA3C0;font-size:13px;white-space:nowrap}
+#bar{top:auto;padding:6px 10px;background:#141A33;border-bottom:1px solid #232D55;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}
+#bar::-webkit-scrollbar{display:none}
+#bar .s{height:34px;border-radius:8px;border:1px solid #2E3D80;background:#1B2A6B;color:#E4C877;font-size:12px;font-weight:700;padding:0 9px;white-space:nowrap;flex-shrink:0}
+#bar .s.w{color:#F2F0E8;font-weight:800}
+#bar .z{width:34px;height:34px;border-radius:8px;border:1px solid #2E3D80;background:#141A33;color:#F2F0E8;font-size:18px;font-weight:800;flex-shrink:0}
+#bar .zp{height:34px;min-width:56px;border-radius:8px;border:1px solid #2E3D80;background:#141A33;color:#CFD3E0;font-size:12px;font-weight:700;flex-shrink:0}
+#bar .ln{width:1px;height:24px;background:#2E3D80;margin:0 4px;flex-shrink:0}
+#bar .lb{font-size:12px;color:#9AA3C0;white-space:nowrap;flex-shrink:0}
+#pos{font-size:13px;color:#CFD3E0;white-space:nowrap;flex-shrink:0;margin-left:4px}
+#pn{width:60px;height:34px;font-size:15px;flex-shrink:0}
+#lab{flex-shrink:0;white-space:nowrap;font-size:12px}
+#units{background:#10162C}
+/* 12-11 · 원장님 「자료실 답지 메뉴판이 너무 커요」 → 위 두 줄을 얇게 */
+#tabs{padding:4px 8px!important;padding-top:calc(4px + env(safe-area-inset-top,0px))!important;gap:5px!important}
+.tg b{height:28px!important;line-height:28px!important;font-size:12px!important;padding:0 9px!important}
+.tg i{width:28px!important;height:28px!important;line-height:28px!important;font-size:15px!important}
+.ta{height:28px!important;font-size:12px!important;padding:0 9px!important}
+#bar{padding:3px 8px!important;gap:5px!important}
+#bar .s,#bar .zp{height:28px!important;font-size:11px!important}
+#bar .z{width:28px!important;height:28px!important;font-size:16px!important}
+#pn{height:28px!important;font-size:13px!important;width:52px!important}
+.u{height:26px!important;font-size:12px!important}
+#main{position:fixed;left:0;right:0;bottom:0;display:flex;background:#E9E6DC}
+/* 12-12 · 원장님 「메뉴가 반 넘게 내려와요」 · 관리패드 칸 안에선 위 빈 칸(아이폰 위 여백) 없앰 */
+html.inf #tabs{padding-top:4px!important}
+#tabs,.tg,.tg b{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mvL:disabled,#mvR:disabled{opacity:.35}
+.sd{width:78px;flex-shrink:0;border:0;background:#D9D5C8;color:#1B2A6B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 6px;cursor:pointer}
+.sd span{font-size:34px;font-weight:900;line-height:1}
+.sd em{font-style:normal;font-size:11px;font-weight:800;line-height:1.3;word-break:keep-all;text-align:center;max-height:6.5em;overflow:hidden}
+.sd:disabled{opacity:.45}
+#wrap{position:relative!important;left:auto;right:auto;bottom:auto;top:auto!important;flex:1;min-width:0;overflow:hidden!important;background:#E9E6DC;touch-action:none;cursor:grab}
+#cv{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;box-shadow:0 1px 6px rgba(0,0,0,.18);border-radius:4px}
+#qrf{position:fixed;inset:0;z-index:50;display:none;background:#141A33}
+#qrf iframe{position:absolute;left:0;right:0;bottom:0;top:52px;width:100%;height:calc(100% - 52px);border:0;background:#fff}
+#qrf .h{height:52px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#E4C877;font-weight:900}
+@media (max-width:700px){ .sd{width:44px} .sd em{display:none} }
+#pick .big{display:block;width:100%;max-width:420px;margin:10px auto;height:64px;border-radius:14px;border:0;background:#C8A84B;color:#141A33;font-size:19px;font-weight:900}
+</style></head><body><script>try{ if(window.parent!==window.top) document.documentElement.classList.add("inf"); }catch(e){}</script>
+<div id="tabs"></div>
+<div id="bar"><button class="s" id="mvL">◀ 탭 앞으로</button><button class="s" id="mvR">탭 뒤로 ▶</button><span class="ln"></span><span id="pos" style="display:none"></span>
+<span class="lb" style="display:none">이 답지 안에서</span><button class="s w" id="pv">◀ 앞쪽</button><button class="s w" id="nx">뒤쪽 ▶</button><span id="lab"></span>
+<input id="pn" type="number" inputmode="numeric" placeholder="쪽"><button class="s" id="go">열기</button>
+<span class="tsp"></span><b id="bn" style="display:none">교사용</b>
+<button class="z" id="zo" aria-label="축소">−</button><button class="zp" id="zm" aria-label="한 쪽 맞춤">100%</button><button class="z" id="zi" aria-label="확대">+</button>
+<button class="t" id="all" style="display:none">전체 불러오기</button><button class="t" id="bks" style="display:none">교재</button></div>
+<div id="units"></div>
+<div id="main"><button class="sd" id="pT" aria-label="이전 답지"><span>‹</span><em id="pTn">처음</em></button><div id="wrap"><canvas id="cv"></canvas></div><button class="sd" id="nT" aria-label="다음 답지"><span>›</span><em id="nTn">끝</em></button></div>
+<div id="qrf"><div class="h"><span style="flex:1">QR로 연 자료</span><button class="ta clr" id="qrx" style="color:#E4C877;border-color:#C8A84B">닫기</button></div><iframe id="qri" title="QR 자료"></iframe></div>
+<input type="file" id="qrin" accept="image/*" capture="environment" style="display:none">
+<div id="home"></div>
+<div id="pick"></div>
+<div id="msg"></div>
+<script>
+var BK0=(HPQ.tv||''), T0=(HPQ.t||''), D0=0, DV='', CH=1048576, PDFCDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+var PDFX={cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true,standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'};   /* 12-01 · 한글 글꼴(CID) 깨짐 고침 · cMap · 표준 글꼴 (pdf.js와 같은 3.11.174) */
+var TK='', BOOK=null, DOC=null, CUR=1, ZOOM=1, LIST=[], DRAW=0;
+/* 12-10 · 원장님 「답지 모음도 서울 저장소에서 빨리」 · 쪽 그림이 서울에 있는 교사용(sl)은 PDF를 기다리지 않고 그림으로 바로 · 못 받으면 예전처럼 PDF */
+var FBC=null, FBT=null;
+function npOf(bk){ return DOC?DOC.numPages:((bk&&bk.np)||1); }
+function fbJs(u){ return new Promise(function(ok,no){ var t=document.createElement('script'); t.src=u; t.onload=ok; t.onerror=no; document.head.appendChild(t); }); }
+function fbTok(){ if(!FBC) return Promise.reject('no cfg'); if(!FBT){ var V='https://www.gstatic.com/firebasejs/10.12.2/';
+    FBT=(window.firebase?Promise.resolve():fbJs(V+'firebase-app-compat.js').then(function(){ return fbJs(V+'firebase-auth-compat.js'); }))
+    .then(function(){ if(!firebase.apps.length) firebase.initializeApp(FBC); var A=firebase.auth(); return A.currentUser||new Promise(function(ok){ var un=A.onAuthStateChanged(function(u){ un(); ok(u); }); }).then(function(u){ return u||A.signInAnonymously().then(function(c){ return c.user; }); });   /* 12-12 · 기기에 남은 로그인부터 씀 (와이파이 등록 한도 아끼기) */ });
+    FBT.catch(function(){ FBT=null; }); }
+  return FBT.then(function(u){ return (u||firebase.auth().currentUser).getIdToken(); }); }
+function rImg(bk,tp){ var p='academies/hd/books/'+bk.f+'/p'+('000'+tp).slice(-4)+'.jpg';
+  return fbTok().then(function(t){ return fetch('https://firebasestorage.googleapis.com/v0/b/heungdeok-prime-seoul/o/'+encodeURIComponent(p)+'?alt=media',{headers:{Authorization:'Firebase '+t}}); })
+  .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.blob(); })
+  .then(function(bl){ return new Promise(function(ok,no){ var u=URL.createObjectURL(bl), im=new Image(); im.onload=function(){ URL.revokeObjectURL(u); ok(im); }; im.onerror=function(){ URL.revokeObjectURL(u); no(new Error('img')); }; im.src=u; }); })
+  .then(function(im){ var w=$('wrap').clientWidth-24, iw=im.naturalWidth, ih=im.naturalHeight, cw=w*ZOOM, ch=cw*ih/iw, dpr=Math.min(3,window.devicePixelRatio||1);
+    if(cw*ch*dpr*dpr>16e6) dpr=Math.max(1,Math.sqrt(16e6/(cw*ch)));
+    var off=document.createElement('canvas'); off.width=Math.round(cw*dpr); off.height=Math.round(ch*dpr); var g=off.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(im,0,0,off.width,off.height);
+    return {k:rKey(bk,tp),c:off,w:cw,h:ch}; }); }
+function docWait(bk){ return DOC?Promise.resolve(DOC):bkDoc(bk).then(function(d){ if(BOOK===bk) DOC=d; return d; }); }
+function mkPage(bk,tp){ if(bk.sl&&!bk.slBad) return rImg(bk,tp).catch(function(){ bk.slBad=1; return docWait(bk).then(function(d){ return rMake(d,bk,tp); }); }); return docWait(bk).then(function(d){ return rMake(d,bk,tp); }); }
+function $(i){ return document.getElementById(i); }
+function msg(s,ms){ var m=$('msg'); m.textContent=s; m.style.display=s?'block':'none'; clearTimeout(msg.h); if(s&&ms) msg.h=setTimeout(function(){ m.style.display='none'; },ms); }
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); }catch(e){ return ''; } }
+function run(fn){ var a=[].slice.call(arguments,1); return new Promise(function(ok,no){ var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){ no(e&&e.message||String(e)); }); r[fn].apply(r,a); }); }
+function js_(u){ return new Promise(function(ok,no){ var s=document.createElement('script'); s.src=u; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+var PDFP=null; function pdfLib(){ if(!PDFP) PDFP=js_(PDFCDN+'pdf.min.js').then(function(){ pdfjsLib.GlobalWorkerOptions.workerSrc=PDFCDN+'pdf.worker.min.js'; return pdfjsLib; }); return PDFP; }
+function lay(){ var h=$('tabs').offsetHeight; $('bar').style.top=h+'px'; h+=$('bar').offsetHeight; $('units').style.top=h+'px'; $('units').style.display=$('units').innerHTML?'flex':'none'; $('main').style.top=(h+($('units').innerHTML?$('units').offsetHeight:0))+'px'; navNames(); }
+/* 열쇠 · 주소의 t → 이 기기 기억 · 없으면 답지뷰(구글 계정 · 메일 승인)를 거쳐 받아 옴 · 주소 붙여 넣기 없음 (11-30) */
+function askKey(why){
+  var h=$('home'); h.style.display='flex';
+  if(D0){ h.innerHTML='<p>'+(why||'열지 못했습니다')+'<br>원장님께 말씀해 주세요.</p>'; return; }
+  var u=DV+'?tv='+encodeURIComponent(BK0||'');
+  /* 12-01 · 앱 화면(구글 틀) 안에서는 누르지 않으면 넘어가지 못함 → 기다리게 하지 않고 단추를 바로 보임 · 이 기기 처음 한 번만 (원장님 「교사용 여는 중이라고 오래 걸리네요」) */
+  h.innerHTML='<a class="t g bk" id="kgo" href="'+u+'" target="_self" style="text-decoration:none;line-height:54px">교사용 열기</a><p>이 기기에서 처음 한 번만 누르시면 됩니다</p>';
+  try{ window.top.location.replace(u); }catch(e){}
+}
+function pickBook(){
+  var h=$('home'); h.style.display='flex';
+  /* 12-01 · 교재마다 「교사용」 「답지」 두 단추 (목차표 답지 파일ID가 있으면) */
+  var A={}; LIST.forEach(function(b){ if(/_답지$/.test(b.k)) A[b.k.replace(/_답지$/,'')]=b; });
+  h.innerHTML='<h1>시중교재</h1>'+LIST.filter(function(b){ return !/_답지$/.test(b.k); }).map(function(b){ var a=A[b.k]; return '<div style="width:100%;max-width:420px;margin:6px auto;text-align:left"><div style="color:#E4C877;font-weight:900;font-size:16px;margin:4px 2px">'+b.nm+'</div><div style="display:flex;gap:8px"><button class="t g" style="flex:1;height:50px;font-size:17px" data-k="'+b.k+'">교사용</button>'+(a?'<button class="t g" style="flex:1;height:50px;font-size:17px" data-k="'+a.k+'">답지</button>':'')+'</div></div>'; }).join('')+(BOOK?'<button class="t bk" id="kc">닫기</button>':'');
+  [].forEach.call(h.querySelectorAll('[data-k]'),function(x){ x.onclick=function(){ h.style.display='none'; openBook(x.getAttribute('data-k')); }; });
+  if($('kc')) $('kc').onclick=function(){ h.style.display='none'; };
+}
+function start(){   /* 12-06 · 올려놓은 자료를 먼저 받아 마지막에 보던 것으로 */
+  msg('여는 중…');
+  run('apiTvPins',TK).then(function(p){ if(p&&p.ok){ PINS=p.pins||[]; PON=p.on||''; } drawTabs();
+    if(!BK0&&PINS.length){ if(!PINS.some(function(x){ return x.k===PON; })) PON=PINS[0].k; BK0=PON; }
+    start0(); }).catch(function(){ drawTabs(); start0(); });
+}
+function start0(){
+  run('apiTvInit',TK,BK0,!ls('tvSeen_'+BK0)).then(function(r){
+    if(!r||!r.ok){ msg(''); if(r&&r.key){ ls('tvK',''); askKey(r.msg); } else msg((r&&r.msg)||'열지 못했습니다'); return; }
+    LIST=r.list||[]; CH=r.ch||CH; FBC=r.cfg||FBC;
+    if(r.book){ bkMeta(r.book); if(r.tail){ var x=b64(r.tail.b64); bkP(r.book)[r.tail.i]=Promise.resolve(x); try{ if(window.caches) caches.open('tv').then(function(c){ c.put(cKey(r.tail.i,r.book),new Response(x)); }); }catch(e){} } useBook(r.book); ls('tvSeen_'+BK0,'1'); }
+    else { msg(''); pickOpen(); }   /* 12-06 · 처음이면 자료 고르기 */
+  }).catch(function(e){ msg('열지 못했습니다 · '+e); });
+}
+/* 12-08 · 원장님 「답지 모음은 너무 느리다」
+   ① 한 번 연 답지는 기기에 정보(쪽 짝·크기)를 적어 두고 탭을 바꿀 때 서버에 묻지 않음 · 뒤에서 조용히 바뀌었는지만 확인
+   ② 연 답지(최근 5개)는 PDF를 열어 둔 채로 · 탭을 오가도 다시 열지 않음
+   ③ 지금 쪽의 앞뒤 쪽을 미리 그려 둠 → 넘기면 바로
+   ④ 옆 탭 답지도 미리 열어 마지막 쪽까지 받아 둠
+   ⑤ 확대는 손 뗀 순간 지금 그림을 키워 보여 주고 또렷한 그림은 잠깐 뒤에 */
+function bkP(b){ return b._p||(b._p={}); }
+function bkMeta(b){ if(!b||!b.k) return; try{ var c={}; for(var x in b) if(x!=='_p') c[x]=b[x]; localStorage.setItem('tvBk_'+b.k,JSON.stringify(c)); }catch(e){} }
+function bkMetaGet(k){ try{ var v=localStorage.getItem('tvBk_'+k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+var BKC={}, BKO=[];   /* 답지 → {b, dp(문서 약속)} · 최근 5개 */
+function bkDoc(b){
+  var c=BKC[b.k]; if(c&&c.b.mod===b.mod&&c.b.size===b.size) { if(c.b!==b){ b._p=c.b._p; c.b=b; } }
+  else { if(c&&c.dp) c.dp.then(function(d){ d.destroy(); }).catch(function(){}); c=BKC[b.k]={b:b,dp:pdfLib().then(function(L){ return openDoc(L,b); })}; c.dp.catch(function(){ if(BKC[b.k]===c) delete BKC[b.k]; }); }
+  BKO=BKO.filter(function(k){ return k!==b.k; }); BKO.push(b.k);
+  while(BKO.length>5){ var o=BKO.shift(), oc=BKC[o]; delete BKC[o]; if(oc&&oc.dp) oc.dp.then(function(d){ d.destroy(); }).catch(function(){}); RC=RC.filter(function(x){ return x.k.indexOf(o+'|')!==0; }); }
+  return c.dp;
+}
+function openBook(k){
+  var m=bkMetaGet(k);
+  if(m){ BK0=k; useBook(m);   /* 기기에 적어 둔 정보로 바로 · 서버 확인은 뒤에서 */
+    run('apiTvInit',TK,k,false).then(function(r){ if(!r||!r.ok||!r.book) return; var b=r.book; bkMeta(b);
+      if(r.cfg) FBC=r.cfg; if(b.mod!==m.mod||b.size!==m.size||!!b.sl!==!!m.sl){ delete BKC[k]; RC=RC.filter(function(x){ return x.k.indexOf(k+'|')!==0; }); if(BOOK&&BOOK.k===k) useBook(b); } }).catch(function(){});
+    return; }
+  msg('여는 중…'); run('apiTvInit',TK,k,true).then(function(r){ if(r&&r.cfg) FBC=r.cfg; if(r&&r.ok&&r.book){ BK0=k; bkMeta(r.book); if(r.tail) bkP(r.book)[r.tail.i]=Promise.resolve(b64(r.tail.b64)); useBook(r.book); } else msg((r&&r.msg)||'교재를 찾지 못했습니다',2500); }).catch(function(e){ msg('열지 못했습니다 · '+e,3000); }); }   /* 12-06 · 탭으로 바꿀 때 끝 토막을 함께 받음 (없으면 큰 교재가 「여는 중」에서 멈춤) */
+/* 옆 탭 미리 열기 · 정보 → PDF → 마지막 본 쪽 받아 두기 (그리지는 않음) */
+function warmTabs(){ var i=PINS.map(function(p){ return p.k; }).indexOf(PON); if(i<0) return;
+  [i+1,i-1].forEach(function(j,n){ var p=PINS[j]; if(!p||BKC[p.k]) return; setTimeout(function(){ if(!BOOK||BKC[p.k]) return;
+    var m=bkMetaGet(p.k), go=function(b){ var keep=BKO.slice(); bkDoc(b).then(function(d){ var lp=+ls('tvP_'+b.k)||1; return d.getPage(Math.min(d.numPages,lp)).then(function(pg){ return pg.getOperatorList(); }); }).catch(function(){}); };
+    if(m) go(m); else run('apiTvInit',TK,p.k,false).then(function(r){ if(r&&r.ok&&r.book){ bkMeta(r.book); go(r.book); } }).catch(function(){}); },1500+n*1500); }); }
+function useBook(b){
+  BOOK=b; DOC=null; $('bn').textContent=b.nm;
+  if(b.k&&!PINS.some(function(x){ return x.k===b.k; })){ PINS.push({k:b.k,nm:b.nm}); pinSave(); } if(b.k&&PON!==b.k){ PON=b.k; } drawTabs();   /* 12-08 · 연 답지는 위 줄 탭으로 */ document.title=b.nm+(b.ans?'':' 교사용');
+  $('units').innerHTML=(b.u||[]).map(function(u,i){ return '<button class="u" data-i="'+i+'">'+(u.no==='00'?u.nm:(u.no+' '+u.nm))+'</button>'; }).join('');
+  [].forEach.call($('units').querySelectorAll('.u'),function(x){ x.onclick=function(){ var u=b.u[+x.getAttribute('data-i')]; if(b.ans){ show(u.a); return; } $('pn').value=u.a; goProb(u.a); }; });
+  lay();
+  var last=+ls('tvP_'+b.k)||0;
+  /* 11-30 · 바로 그림 · 처음이면 1쪽, 전에 본 기기면 마지막 쪽 · 그린 뒤 뒤에서 조용히 전체 받기 */
+  var c0=BKC[b.k]; if(!(c0&&c0.b.mod===b.mod)) msg('여는 중…');
+  if(b.sl&&!b.slBad){ show(last||1); setTimeout(warmTabs,1200); return; }   /* 12-10 · 서울 그림이면 PDF 없이 바로 */
+  loadAll.at=b; setTimeout(function(){ if(BOOK===b) loadAll(true); },300);   /* 12-08 · 큰 교사용은 첫 쪽에도 토막이 많이 필요 → 처음부터 여섯씩 함께 받기 (전엔 하나씩 차례로 · 첫 쪽 그린 뒤에야 전체 받기) */
+  bkDoc(b).then(function(d){ if(BOOK!==b) return; DOC=d; if(!RC.some(function(x){ return x.k.indexOf(b.k+'|')===0; })) msg(''); show(last||1); setTimeout(warmTabs,1200); })
+    .catch(function(e){ if(BOOK===b) msg('교사용을 열지 못했습니다 · '+e); });
+}
+/* 1MB 토막 · 기기 저장(파일ID+수정일) → 없으면 서버 */
+function cKey(i,bk){ bk=bk||BOOK; return 'https://tv.local/'+bk.f+'/'+bk.mod+'/'+i; }
+function b64(s){ var bin=atob(s), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+function part(i,bk){
+  bk=bk||BOOK; var PARTS=bkP(bk);
+  if(PARTS[i]) return PARTS[i];
+  PARTS[i]=(window.caches?caches.open('tv').then(function(c){ return c.match(cKey(i,bk)).then(function(r){ return r?r.arrayBuffer().then(function(a){ return new Uint8Array(a); }):null; }); }).catch(function(){ return null; }):Promise.resolve(null))
+  .then(function(u){
+    if(u) return u;
+    return run('apiTvPart',TK,bk.k,i).then(function(r){
+      if(!r||!r.ok) throw (r&&r.msg)||'받지 못했습니다';
+      var x=b64(r.b64);
+      try{ if(window.caches) caches.open('tv').then(function(c){ c.put(cKey(i,bk),new Response(x)); }); }catch(e){}
+      return x;
+    });
+  });
+  PARTS[i].catch(function(){ delete PARTS[i]; });
+  return PARTS[i];
+}
+function openDoc(lib,bk){
+  bk=bk||BOOK; var size=bk.size, tr=new lib.PDFDataRangeTransport(size,null);
+  tr.requestDataRange=function(begin,end){
+    var a=Math.floor(begin/CH), z=Math.floor((end-1)/CH), ps=[];
+    for(var i=a;i<=z;i++) ps.push(part(i,bk));
+    for(var j=z+1;j<=z+2&&j*CH<size;j++) part(j,bk).catch(function(){});   /* 12-08 · 다음 토막 미리 */
+    Promise.all(ps).then(function(arr){
+      var out=new Uint8Array(end-begin);
+      arr.forEach(function(u,j){ var s=(a+j)*CH, f=Math.max(begin,s), t=Math.min(end,s+u.length); if(t>f) out.set(u.subarray(f-s,t-s),f-begin); });
+      tr.onDataRange(begin,out);
+    }).catch(function(e){ msg('받지 못했습니다 · '+e,3000); });
+  };
+  return lib.getDocument(Object.assign({range:tr,length:size,rangeChunkSize:CH,disableAutoFetch:true,disableStream:true},PDFX)).promise;
+}
+/* 문제집 쪽(원본 쪽) → 교사용 쪽 · 쪽 짝에 없으면 가까운 앞 쪽에서 이어 셈 */
+function toT(n){
+  var m=BOOK.m||{}; if(m[n]) return m[n];
+  var best=0; for(var k in m){ k=+k; if(k<n&&k>best) best=k; }
+  return best?m[best]+(n-best):n;
+}
+function toP(tp){ var m=BOOK.m||{}, r=0; for(var k in m) if(m[k]===tp) r=+k; return r; }
+function goProb(n){ n=Math.round(+n); if(!(n>0)) return; show(toT(n)); }
+var RC=[];   /* 12-08 · 그려 둔 쪽 (답지|쪽|확대|너비) · 최근 5장 */
+function rKey(bk,tp){ return bk.k+'|'+tp+'|'+ZOOM+'|'+$('wrap').clientWidth; }
+function rGet(key){ for(var i=0;i<RC.length;i++) if(RC[i].k===key){ var x=RC[i]; RC.splice(i,1); RC.push(x); return x; } return null; }
+function rPut(x){ RC=RC.filter(function(y){ return y.k!==x.k; }); RC.push(x); while(RC.length>5){ var o=RC.shift(); o.c.width=o.c.height=0; } }
+function rMake(d,bk,tp){   /* 쪽 하나를 화면 크기에 맞춰 그림 */
+  return d.getPage(tp).then(function(pg){
+    var w=$('wrap').clientWidth-24, v1=pg.getViewport({scale:1}), sc=w*ZOOM/v1.width, dpr=Math.min(3,window.devicePixelRatio||1);
+    if(sc*v1.width*sc*v1.height*dpr*dpr>16e6) dpr=Math.max(1,Math.sqrt(16e6/(sc*v1.width*sc*v1.height)));   /* 패드 기억 넘지 않게 */
+    var v=pg.getViewport({scale:sc*dpr}), off=document.createElement('canvas'); off.width=v.width; off.height=v.height;
+    return pg.render({canvasContext:off.getContext('2d'),viewport:v}).promise.then(function(){ return {k:rKey(bk,tp),c:off,w:v.width/dpr,h:v.height/dpr}; });
+  });
+}
+function rPaint(x,tp){ var cv=$('cv'); cv.width=x.c.width; cv.height=x.c.height; cv.getContext('2d').drawImage(x.c,0,0); cv.style.width=x.w+'px'; cv.style.height=x.h+'px';
+  if(PANK){ PX=PANK.x; PY=PANK.y; PANK=null; } else if(PG0!==tp){ PX=null; PY=12; } PG0=tp; panSet(); zLab(); }
+var PRE=null;
+function preNear(my){ if((!DOC&&!(BOOK&&BOOK.sl))||my!==DRAW) return; var d=DOC, bk=BOOK, tp=CUR, NP=npOf(bk);
+  var want=[tp+1,tp-1,tp+2].filter(function(n){ return n>=1&&n<=NP&&!RC.some(function(x){ return x.k===rKey(bk,n); }); });
+  (function next(){ if(!want.length||my!==DRAW||BOOK!==bk) return; var n=want.shift();
+    PRE=mkPage(bk,n).then(function(x){ if(BOOK===bk&&x.k===rKey(bk,n)) rPut(x); else x.c.width=0; }).catch(function(){}).then(function(){ PRE=null; setTimeout(next,60); }); })(); }
+function show(tp){
+  if(!DOC&&!(BOOK&&BOOK.sl&&!BOOK.slBad)) return;
+  tp=Math.max(1,Math.min(npOf(BOOK),Math.round(tp))); CUR=tp; ls('tvP_'+BOOK.k,String(tp));
+  var p=toP(tp); $('lab').textContent=(p?'문제 '+p+'쪽 · ':'')+tp+' / '+npOf(BOOK)+'쪽';
+  if(p) $('pn').value=p;
+  var my=++DRAW, bk=BOOK, hit=rGet(rKey(bk,tp));
+  window.TVT=window.TVT||[]; var t0=performance.now();
+  if(hit){ msg(''); rPaint(hit,tp); TVT.push(['bit',tp,Math.round(performance.now()-t0)]); setTimeout(function(){ preNear(my); },30); after(); return; }
+  msg('여는 중…');
+  (PRE||Promise.resolve()).then(function(){ if(my!==DRAW) return; var h2=rGet(rKey(bk,tp)); if(h2) return h2; return mkPage(bk,tp); }).then(function(x){
+    if(!x||my!==DRAW){ if(x&&my!==DRAW) rPut(x); return; } msg(''); rPut(x); rPaint(x,tp); TVT.push(['draw',tp,Math.round(performance.now()-t0)]);
+    after(); setTimeout(function(){ preNear(my); },30);
+  }).catch(function(e){ if(my===DRAW) msg('쪽을 열지 못했습니다 · '+e,3000); });
+  function after(){ if(BOOK&&BOOK.sl&&!BOOK.slBad) return; if(loadAll.at!==BOOK){ loadAll.at=BOOK; setTimeout(function(){ loadAll(true); },800); } }   /* 12-01 · 첫 쪽이 그려진 뒤에만 뒤에서 전체 받기 */
+}
+/* 전체 불러오기 · 토막을 셋씩 차례로 · 다 받으면 어느 쪽이든 바로 */
+function loadAll(quiet){
+  if(!BOOK) return;
+  if(quiet && (loadAll.busy===BOOK || ls('tvAll_'+BOOK.k+'_'+BOOK.mod))) return;   /* 11-30 · quiet = 열고 나서 뒤에서 조용히 (글 없음) */
+  var bk=BOOK, n=Math.ceil(bk.size/CH), done=0, next=0, bad=0;
+  loadAll.busy=bk; $('all').disabled=true;
+  function one(){ if(next>=n||BOOK!==bk) return Promise.resolve(); var i=next++; return part(i).then(function(){ done++; },function(){ bad++; }).then(function(){ if(!quiet) msg('전체 불러오는 중 '+Math.round(done*100/n)+'%'); return one(); }); }
+  Promise.all([one(),one(),one(),one(),one(),one()]).then(function(){ if(loadAll.busy===bk) loadAll.busy=0; $('all').disabled=false; if(!quiet) msg(bad?'다 받지 못했습니다 · 한 번 더 눌러 주세요':'전체를 받았습니다 · 이 기기에서는 이제 바로 열립니다',3000); if(!bad&&BOOK===bk&&done===n) ls('tvAll_'+bk.k+'_'+bk.mod,'1'); });
+}
+/* 12-06 · ③ 교사용 칸 · 올려놓은 자료 (원장님 「학원 자료 학년별·아이별 · 시중자료 교사용 · 여러 개 선택해서 올려놓고 왔다갔다 · 나갔다 와도 그 세팅 · 지우거나 수정하면 바뀌게」)
+   위 줄 = 올려놓은 자료(누르면 그 자료로) · 「＋ 자료」 = 고르기 · 「고치기」 = ◀ 순서 바꾸기 · ✕ 빼기 · 목록은 선생님마다 서버에 [524] apiTvPins */
+var PINS=[], PON='', CAT=null, EDIT=false, PSEL={};
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function pinSave(){ run('apiTvPinsSave',TK,PINS,PON).catch(function(){}); }
+function drawTabs(){
+  var h=PINS.map(function(p,i){ return '<span class="tg'+(p.k===PON?' on':'')+'" data-i="'+i+'"><b>'+esc(p.nm)+'</b><i data-x="'+i+'" aria-label="이 답지 지우기">×</i></span>'; }).join('');
+  if(!PINS.length) h='<span class="nt">열린 답지가 없습니다 · 「＋ 자료」로 찾거나 QR을 찍으세요</span>';
+  h+='<span class="tsp"></span><span class="ta add" data-a="1">＋ 자료</span><span class="ta qr" data-q="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E4C877" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM20 14v7M14 20h3"></path></svg>QR · 사진</span>'+(PINS.length?'<span class="ta clr" data-c="1">'+(CLRS?'한 번 더 누르면 모두 지움':'모두 지우기')+'</span>':'');
+  $('tabs').innerHTML=h; lay();
+  var i=PINS.map(function(p){ return p.k; }).indexOf(PON); $('pos').textContent=PINS.length&&i>=0?(i+1)+' / '+PINS.length:'';
+  $('mvL').disabled=!(i>0); $('mvR').disabled=!(i>=0&&i<PINS.length-1);
+  var on=$('tabs').querySelector('.tg.on'); if(on&&on.scrollIntoView) try{ on.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){}
+}
+var CLRS=0;
+function pinGo(i){ var p=PINS[i]; if(!p) return; if(p.k!==PON){ PON=p.k; drawTabs(); pinSave(); openBook(p.k); } }
+function navNames(){ var i=PINS.map(function(p){ return p.k; }).indexOf(PON);
+  $('pTn').textContent=i>0?PINS[i-1].nm:'처음'; $('nTn').textContent=(i>=0&&i<PINS.length-1)?PINS[i+1].nm:'끝';
+  $('pT').disabled=!(i>0); $('nT').disabled=!(i>=0&&i<PINS.length-1); }
+$('tabs').onclick=function(e){
+  var T=e.target, x=T.closest('[data-x]'), t=T.closest('[data-i]');
+  if(T.closest('[data-a]')){ pickOpen(); return; }
+  if(T.closest('[data-q]')){ $('qrin').value=''; $('qrin').click(); return; }
+  if(T.closest('[data-c]')){ if(!CLRS){ CLRS=1; drawTabs(); setTimeout(function(){ CLRS=0; drawTabs(); },3000); return; } CLRS=0; PINS=[]; PON=''; drawTabs(); pinSave(); return; }
+  if(x){ var i=+x.getAttribute('data-x'), gone=PINS.splice(i,1)[0]; if(gone&&gone.k===PON){ var nx=PINS[Math.min(i,PINS.length-1)]; PON=nx?nx.k:''; if(PON) openBook(PON); } drawTabs(); pinSave(); return; }
+};
+/* 12-08 · 탭 끌어 옮기기 (원장님 「메뉴 드래그해서 옮기기 기능과 없애기」) · 탭을 0.25초 누르고 있으면 들려서 옆으로 끌면 순서가 바뀜 · 바로 밀면 줄이 옆으로 넘어감 · 톡 = 그 답지 · × = 지우기 */
+var TD=null;
+$('tabs').addEventListener('pointerdown',function(e){ var t=e.target.closest('.tg'); if(!t||e.target.closest('[data-x]')) return;
+  TD={t:t,x:e.clientX,y:e.clientY,sl:$('tabs').scrollLeft,mv:0,drag:0,id:e.pointerId,i:t?+t.getAttribute('data-i'):-1};
+  try{ $('tabs').setPointerCapture(e.pointerId); }catch(x){}
+  if(t) TD.tm=setTimeout(function(){ if(TD&&!TD.mv){ TD.drag=1; t.classList.add('drag'); } },250); });
+$('tabs').addEventListener('pointermove',function(e){ if(!TD||e.pointerId!==TD.id) return; var dx=e.clientX-TD.x;
+  if(TD.drag){ e.preventDefault(); TD.t.style.transform='translateX('+dx+'px) scale(1.06)';
+    var L=[].slice.call($('tabs').querySelectorAll('.tg')), cx=e.clientX, to=TD.i;
+    L.forEach(function(el,j){ var r=el.getBoundingClientRect(); if(el!==TD.t&&cx>r.left&&cx<r.right) to=j; }); TD.to=to; return; }
+  if(Math.abs(dx)>8||Math.abs(e.clientY-TD.y)>8){ TD.mv=1; clearTimeout(TD.tm); $('tabs').scrollLeft=TD.sl-dx; } });
+function tdEnd(e){ if(!TD||(e&&e.pointerId!==TD.id)) return; var d=TD; TD=null; clearTimeout(d.tm);
+  if(d.drag){ d.t.classList.remove('drag'); d.t.style.transform=''; if(d.to!=null&&d.to!==d.i){ var a=PINS.splice(d.i,1)[0]; PINS.splice(d.to,0,a); drawTabs(); pinSave(); } return; }
+  if(!d.mv&&d.t&&e&&e.type==='pointerup') pinGo(d.i); }
+$('tabs').addEventListener('pointerup',tdEnd); $('tabs').addEventListener('pointercancel',tdEnd);
+/* 12-12 · 원장님 「위 자료 띠가 앞뒤로 움직이게」 · 관리패드 칸 안에선 손가락을 브라우저가 가져가 끌기가 끊김 → 띠 위 움직임은 이 화면이 씀 · 꾹 눌러도 글자 고르기 안 뜸 */
+$('tabs').addEventListener('touchmove',function(e){ e.preventDefault(); },{passive:false});
+$('tabs').addEventListener('wheel',function(e){ $('tabs').scrollLeft+=e.deltaX||e.deltaY; },{passive:true});
+function pinMove(d){ var i=PINS.map(function(p){ return p.k; }).indexOf(PON), j=i+d; if(i<0||j<0||j>=PINS.length) return; var a=PINS[i]; PINS[i]=PINS[j]; PINS[j]=a; drawTabs(); pinSave(); }
+$('mvL').onclick=function(){ pinMove(-1); }; $('mvR').onclick=function(){ pinMove(1); };
+$('pT').onclick=function(){ var i=PINS.map(function(p){ return p.k; }).indexOf(PON); if(i>0) pinGo(i-1); };
+$('nT').onclick=function(){ var i=PINS.map(function(p){ return p.k; }).indexOf(PON); if(i>=0&&i<PINS.length-1) pinGo(i+1); };
+/* QR · 사진 · 카메라로 찍으면 사진 속 QR을 읽어 학원 앱 주소면 이 화면 위에 엶 (나가지 않음) */
+var QRL=null; function qrLib(){ if(window.BarcodeDetector) return Promise.resolve(); if(!QRL) QRL=js_('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'); return QRL; }
+$('qrin').onchange=function(){ var f=this.files&&this.files[0]; if(!f) return; msg('QR을 읽는 중…');
+  var im=new Image(), u=URL.createObjectURL(f);
+  im.onload=function(){ qrLib().then(function(){ var k=Math.min(1,1400/Math.max(im.width,im.height)), w=Math.round(im.width*k), h=Math.round(im.height*k), c=document.createElement('canvas'); c.width=w; c.height=h; var x=c.getContext('2d'); x.drawImage(im,0,0,w,h);
+      var done=function(t){ URL.revokeObjectURL(u); t=String(t||'').trim(); if(!t){ msg('사진에서 QR을 찾지 못했습니다 · QR이 크게 나오게 다시 찍어 주세요',3500); return; }
+        if(/^https:[/][/](script[.]google[.]com|[^/]*googleusercontent[.]com)[/]/i.test(t)){ msg(''); $('qri').src=t+(t.indexOf('?')<0?'?':'&')+'in=1'; $('qrf').style.display='block'; return; }
+        msg('학원 자료 QR이 아닙니다 · '+t.slice(0,60),4000); };
+      if(window.BarcodeDetector){ try{ new BarcodeDetector({formats:['qr_code']}).detect(c).then(function(a){ done(a&&a[0]?a[0].rawValue:''); }).catch(function(){ done(''); }); return; }catch(e){} }
+      var r=null; try{ r=jsQR(x.getImageData(0,0,w,h).data,w,h); }catch(e){} done(r?r.data:''); }).catch(function(){ msg('QR 읽기를 받지 못했습니다',3000); }); };
+  im.onerror=function(){ msg('사진을 열지 못했습니다',3000); }; im.src=u; };
+$('qrx').onclick=function(){ $('qrf').style.display='none'; $('qri').src='about:blank'; };
+function gName(g){ g=+g; return (g>=7&&g<=9)?'중'+(g-6):((g>=10&&g<=12)?'고'+(g-9):((g>=1&&g<=6)?'초'+g:'기타')); }
+function pickOpen(keep){
+  if(!keep) PSEL={};
+  var P=$('pick'); P.style.display='block'; P.scrollTop=0;
+  P.innerHTML='<h2>자료 올려놓기</h2><div style="color:#cfd3e0;font-size:14px;margin-bottom:8px;line-height:1.6">여러 개 골라 올려놓으면 위 줄에서 눌러 왔다 갔다 합니다<br>다음에 들어와도 그대로 있습니다 · 빼거나 순서를 바꾸려면 위 줄 「고치기」</div>'+
+    '<input class="q" id="pqa" placeholder="찾기 · 아이 이름 · 자료 이름 · 교재 이름" style="height:48px;font-size:17px"><div id="pra"></div>'+
+    '<button class="big" data-c="tb">시중 교재 교사용</button><button class="big" data-c="ac">학원 자료 · 학년별</button><button class="big" data-c="kd">아이별 · 공책 답지</button>'+
+    '<div class="ft"><button data-close="1">닫기</button>'+(Object.keys(PSEL).length?'<button class="g" data-ok="1">올려놓기 ('+Object.keys(PSEL).length+')</button>':'')+'</div>';
+  P.onchange=null;
+  /* 12-06 · 한 칸에서 다 찾기 (원장님 「학생 · 자료 이름 뭐든 다 되게 바로바로 · 누르는 대로 바로 가게」) · 누르면 바로 올려놓고 엶 */
+  $('pqa').oninput=function(){ var q=this.value; if(!CAT){ $('pra').innerHTML='<div style="color:#cfd3e0;padding:8px">목록을 받는 중입니다…</div>'; catGet(function(){ if($('pqa')) $('pqa').oninput.call($('pqa')); }); return; } pickFind(q); };
+  P.onclick=function(e){ var f=e.target.closest('[data-fk]'); if(f){ pickGo(f.getAttribute('data-fk'),f.getAttribute('data-fn')); return; } var c=e.target.closest('[data-c]'); if(c){ pickList(c.getAttribute('data-c'),''); return; } if(e.target.closest('[data-ok]')){ pickDone(); return; } if(e.target.closest('[data-close]')){ PSEL={}; P.style.display='none'; } };
+}
+function pickList(c,grp){
+  var P=$('pick');
+  if(!CAT){ P.innerHTML='<h2>목록을 받는 중입니다…</h2>';
+    run('apiTvCat',TK).then(function(r){ if(!r||!r.ok){ P.innerHTML='<h2>'+esc((r&&r.msg)||'목록을 받지 못했습니다')+'</h2><div class="ft"><button data-close="1">닫기</button></div>'; P.onclick=function(e){ if(e.target.closest('[data-close]')) P.style.display='none'; }; return; } CAT=r; pickList(c,grp); })
+    .catch(function(){ P.innerHTML='<h2>목록을 받지 못했습니다 · 다시 눌러 주세요</h2><div class="ft"><button data-close="1">닫기</button></div>'; P.onclick=function(e){ if(e.target.closest('[data-close]')) P.style.display='none'; }; });
+    return; }
+  var L=c==='tb'?CAT.tb:(c==='ac'?CAT.acad:CAT.kids);
+  var keyOf=c==='kd'?function(x){ return x.kid; }:(c==='ac'?function(x){ return gName(x.g); }:null);
+  var groups=[]; if(keyOf){ L.forEach(function(x){ var k=keyOf(x); if(groups.indexOf(k)<0) groups.push(k); }); groups.sort(function(a,b){ var o=['중1','중2','중3','고1','고2','고3']; var ia=o.indexOf(a), ib=o.indexOf(b); if(ia>=0||ib>=0) return (ia<0?99:ia)-(ib<0?99:ib); return String(a).localeCompare(String(b),'ko'); }); if(!grp) grp=groups[0]||''; }
+  var have={}; PINS.forEach(function(p){ have[p.k]=1; });
+  var items=keyOf?L.filter(function(x){ return keyOf(x)===grp; }):L;
+  var h='<h2>'+(c==='tb'?'시중 교재 교사용':(c==='ac'?'학원 자료 · 학년별':'아이별 · 공책 답지'))+'</h2>';
+  if(keyOf) h+='<div class="ch">'+groups.map(function(g){ return '<button data-g="'+esc(g)+'" class="'+(g===grp?'on':'')+'">'+esc(g)+'</button>'; }).join('')+'</div>';
+  if(!L.length) h+='<div style="color:#cfd3e0;padding:20px 4px">'+(c==='kd'?'볼 수 있는 아이 자료가 없습니다':'자료가 없습니다')+'</div>';
+  else h+='<input class="q" id="pq" placeholder="이름으로 찾기">';
+  h+='<div id="pl">'+items.map(function(x){ var on=have[x.k]||PSEL[x.k]; return '<label class="'+(have[x.k]?'had':'')+'" data-n="'+esc(String(x.nm).toLowerCase())+'"><input type="checkbox" data-k="'+esc(x.k)+'" data-nm="'+esc(x.nm)+'"'+(on?' checked':'')+(have[x.k]?' disabled':'')+'>'+esc(x.nm)+(have[x.k]?' · 올려놓음':'')+'</label>'; }).join('')+'</div>';
+  h+='<div class="ft"><button data-back="1">뒤로</button><button class="g" data-ok="1">올려놓기 (<span id="pn2">'+Object.keys(PSEL).length+'</span>)</button></div>';
+  P.innerHTML=h; P.scrollTop=0;
+  if($('pq')) $('pq').oninput=function(){ var q=this.value.trim().toLowerCase(); [].forEach.call($('pl').children,function(l){ l.style.display=(!q||l.getAttribute('data-n').indexOf(q)>=0)?'':'none'; }); };
+  P.onclick=function(e){
+    var g=e.target.closest('[data-g]'); if(g){ pickList(c,g.getAttribute('data-g')); return; }
+    if(e.target.closest('[data-back]')){ pickOpen(true); return; }
+    if(e.target.closest('[data-ok]')){ pickDone(); return; }
+  };
+  P.onchange=function(e){ var i=e.target; if(!i||!i.getAttribute||!i.getAttribute('data-k')) return; var k=i.getAttribute('data-k'); if(i.checked) PSEL[k]=i.getAttribute('data-nm'); else delete PSEL[k]; if($('pn2')) $('pn2').textContent=Object.keys(PSEL).length; };
+}
+function catGet(cb){ if(CAT){ cb(); return; } if(catGet.busy) return; catGet.busy=1; run('apiTvCat',TK).then(function(r){ catGet.busy=0; if(r&&r.ok){ CAT=r; cb(); } }).catch(function(){ catGet.busy=0; }); }
+function nz(t){ return String(t||'').toLowerCase().replace(/[\s_·.\-]/g,''); }
+function pickFind(q){
+  var z=nz(q), box=$('pra'); if(!box) return; if(!z){ box.innerHTML=''; return; }
+  var all=[]; CAT.tb.forEach(function(x){ all.push({k:x.k,nm:x.nm,tag:'시중 교사용'}); }); CAT.acad.forEach(function(x){ all.push({k:x.k,nm:x.nm,tag:gName(x.g)}); }); CAT.kids.forEach(function(x){ all.push({k:x.k,nm:x.nm,tag:x.kid}); });
+  var hit=all.filter(function(x){ return nz(x.nm+x.tag).indexOf(z)>=0; }).slice(0,40);
+  box.innerHTML=hit.length?hit.map(function(x){ return '<label data-fk="'+esc(x.k)+'" data-fn="'+esc(x.nm)+'"><span style="color:#E4C877;font-weight:800;flex-shrink:0">'+esc(x.tag)+'</span>'+esc(x.nm)+'</label>'; }).join(''):'<div style="color:#cfd3e0;padding:8px">찾는 자료가 없습니다</div>';
+}
+function pickGo(k,nm){ $('pick').style.display='none'; PSEL={}; if(!PINS.some(function(p){ return p.k===k; })) PINS.push({k:k,nm:nm}); PON=k; drawTabs(); pinSave(); openBook(k); }
+function pickDone(){
+  var ks=Object.keys(PSEL); $('pick').style.display='none'; if(!ks.length) return;
+  ks.forEach(function(k){ if(!PINS.some(function(p){ return p.k===k; })) PINS.push({k:k,nm:PSEL[k]}); });
+  PSEL={}; PON=ks[0]; drawTabs(); pinSave(); openBook(PON);
+}
+$('go').onclick=function(){ goProb($('pn').value); };
+$('pn').onkeydown=function(e){ if(e.key==='Enter'){ goProb($('pn').value); $('pn').blur(); } };
+$('pv').onclick=function(){ show(CUR-1); };
+$('nx').onclick=function(){ show(CUR+1); };
+/* 12-08 · 확대 · 옮기기 (시안) · −/+ · 「%」 누르면 한 쪽 맞춤 · 두 손가락 벌리기 = 확대(손가락 따라 바로) · 한 손가락 끌기 = 옮기기(스크롤 아님) · 두 번 톡 = 맞춤 · 맞춤일 때 옆으로 쓸면 쪽 넘김 */
+var PX=null, PY=12, PG0=0, PANK=null, PT={}, PINCH=null, DRG=null, TAP0=0;
+function zLab(){ $('zm').textContent=Math.round(ZOOM*100)+'%'; }
+function panSet(){ var cv=$('cv'), W2=$('wrap').clientWidth, H2=$('wrap').clientHeight, cw=parseFloat(cv.style.width)||0, ch=parseFloat(cv.style.height)||0;
+  if(PX==null||cw<=W2) PX=cw<=W2?(W2-cw)/2:Math.min(12,Math.max(W2-cw-12,PX)); else PX=Math.min(12,Math.max(W2-cw-12,PX));
+  PY=ch<=H2-24?12:Math.min(12,Math.max(H2-ch-12,PY)); cv.style.transform='translate('+PX+'px,'+PY+'px)'; }
+/* 12-08 · 원장님 「너무 버벅거리고 섬세하다」 → 확대는 맞춤·1.5·2·3배 딱딱 · 작은 손떨림엔 안 움직임 */
+var ZST=[1,1.5,2,3];
+function zStep(d){ var i=0; for(var j=0;j<ZST.length;j++) if(ZOOM>=ZST[j]-0.01) i=j; i=Math.max(0,Math.min(ZST.length-1,i+d)); return ZST[i]; }
+function zSnap(k){ var b=ZST[0]; ZST.forEach(function(v){ if(Math.abs(v-k)<Math.abs(b-k)) b=v; }); return b; }
+function zTo(k,cx,cy){ k=zSnap(k); if((!DOC&&!(BOOK&&BOOK.sl&&!BOOK.slBad))||Math.abs(k-ZOOM)<0.01) return;   /* 12-11 · 서울 그림(sl)일 땐 PDF(DOC)가 없어도 확대 (원장님 「확대축소가 잘 안돼요」) */ var W2=$('wrap').clientWidth, H2=$('wrap').clientHeight; if(cx==null){ cx=W2/2; cy=H2/2; }
+  var r=k/ZOOM; PANK={x:cx-(cx-PX)*r,y:cy-(cy-PY)*r}; ZOOM=k; zLab(); zPrev(r); }
+/* 12-08 · 지금 그림을 바로 키워 보여 주고 · 또렷한 그림은 손을 멈추면 */
+function zPrev(r){ var cv=$('cv'), cw=parseFloat(cv.style.width)||0, ch=parseFloat(cv.style.height)||0; ++DRAW;
+  if(cw&&PANK){ cv.style.width=(cw*r)+'px'; cv.style.height=(ch*r)+'px'; PX=PANK.x; PY=PANK.y; cv.style.transform='translate('+PX+'px,'+PY+'px)'; }
+  clearTimeout(zPrev.h); zPrev.h=setTimeout(function(){ PANK={x:PX,y:PY}; show(CUR); },220); }
+$('zm').onclick=function(){ ZOOM=1; PX=null; PY=12; PANK=null; zLab(); show(CUR); };   /* 맞춤은 그려 둔 그림이 있으면 바로 */
+$('zi').onclick=function(){ zTo(zStep(1)); }; $('zo').onclick=function(){ if(zStep(-1)===1) $('zm').onclick(); else zTo(zStep(-1)); };
+['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ e.preventDefault(); },{passive:false}); });
+var WR=$('wrap');
+function wp(e){ var r=WR.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+var TMODE=('ontouchstart' in window)?1:0; function pdn(e){ if(TMODE&&e.pointerType==='touch') return; e.preventDefault(); try{ WR.setPointerCapture(e.pointerId); }catch(x){} PT[e.pointerId]=wp(e); var ks=Object.keys(PT);
+  if(ks.length===2){ var a=PT[ks[0]], b=PT[ks[1]]; DRG=null; PINCH={d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,k:1}; return; }
+  if(ks.length===1){ var now=Date.now(), p=PT[ks[0]]; if(now-TAP0<320&&TAP0p&&Math.hypot(p.x-TAP0p.x,p.y-TAP0p.y)<30){ TAP0=0; DRG=null; if(ZOOM>1.05) $('zm').onclick(); else zTo(2,p.x,p.y); return; } TAP0=now; TAP0p=p; DRG={x:p.x,y:p.y,px:PX,py:PY,sx:p.x,sy:p.y}; } }
+WR.addEventListener('pointerdown',pdn);
+var TAP0p=null;
+function pmv(e){ if(TMODE&&e.pointerType==='touch') return; if(!PT[e.pointerId]) return; PT[e.pointerId]=wp(e); var ks=Object.keys(PT), cv=$('cv');
+  if(PINCH&&ks.length>=2){ var a=PT[ks[0]], b=PT[ks[1]], k=Math.max(1/ZOOM,Math.min(3/ZOOM,Math.hypot(a.x-b.x,a.y-b.y)/PINCH.d)); if(Math.abs(k-1)<0.08) k=1; PINCH.k=k;
+    var mx=(a.x+b.x)/2, my=(a.y+b.y)/2; if(PINCH.ox==null){ PINCH.ox=mx; PINCH.oy=my; } PX=PINCH.px0==null?(PINCH.px0=PX):PINCH.px0; PY=PINCH.py0==null?(PINCH.py0=PY):PINCH.py0;
+    var ddx=mx-PINCH.ox, ddy=my-PINCH.oy; PINCH.cx2=PINCH.cx; PINCH.k=k;
+    cv.style.transform='translate('+(PINCH.cx-(PINCH.cx-PX)*k+ddx)+'px,'+(PINCH.cy-(PINCH.cy-PY)*k+ddy)+'px) scale('+k+')'; PINCH.ddx=ddx; PINCH.ddy=ddy; return; }
+  if(DRG){ var mx0=PT[ks[0]].x-DRG.x, my0=PT[ks[0]].y-DRG.y; if(!DRG.mv&&Math.hypot(mx0,my0)<12) return; DRG.mv=1;   /* 12-08 · 12px 안 손떨림은 무시 */
+    PX=DRG.px+mx0; PY=DRG.py+my0; cv.style.transform='translate('+PX+'px,'+PY+'px)'; } }
+WR.addEventListener('pointermove',pmv);
+function pend(e){ if(TMODE&&e.pointerType==='touch') return; if(!PT[e.pointerId]) return; var p=PT[e.pointerId]; delete PT[e.pointerId];
+  if(PINCH){ if(Object.keys(PT).length<2){ var P2=PINCH; PINCH=null; DRG=null; PT={}; if(Math.abs(P2.k-1)>0.03||Math.abs(P2.ddx||0)+Math.abs(P2.ddy||0)>4){ var mx=P2.cx-(P2.cx-PX)*P2.k+(P2.ddx||0), my=P2.cy-(P2.cy-PY)*P2.k+(P2.ddy||0); var k2=zSnap(ZOOM*P2.k), r2=k2/ZOOM; if(k2===1&&ZOOM!==1){ $('zm').onclick(); return; } if(Math.abs(r2-1)<0.01){ PX+=(P2.ddx||0); PY+=(P2.ddy||0); panSet(); return; } PANK={x:mx,y:my}; ZOOM=k2; zLab(); zPrev(r2); } else panSet(); } return; }
+  if(DRG){ var d=DRG; DRG=null; var dx=p.x-d.sx, dy=p.y-d.sy, cw=parseFloat($('cv').style.width)||0;
+    if(cw<=WR.clientWidth+2&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){ PX=null; show(CUR+(dx<0?1:-1)); return; }
+    /* 12-12 · 원장님 「확대한 채 옆으로 넘기기」(관리패드 답지) · 확대해 끝까지 본 뒤 한 번 더 밀면 확대 그대로 다음·앞 쪽 · 다음 쪽은 왼쪽 위부터, 앞 쪽은 오른쪽 위부터 */
+    if(cw>WR.clientWidth+2&&Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.5){ var rEdge=WR.clientWidth-cw-12; if(dx<0&&d.px<=rEdge+3&&CUR<npOf(BOOK)){ PANK={x:12,y:12}; show(CUR+1); return; } if(dx>0&&d.px>=12-3&&CUR>1){ PANK={x:-1e7,y:12}; show(CUR-1); return; } }
+    panSet(); } }
+WR.addEventListener('pointerup',pend); WR.addEventListener('pointercancel',pend);
+/* 12-12 · 원장님 「자료 확대 축소가 안 돼요」(관리패드 안) · 패드 안 칸에선 두 손가락을 브라우저가 가져가 버림 → 그림 위 손가락 움직임은 이 화면이 씀 */
+/* 12-12 · 원장님 「자료실 답지 확대 축소가 안 돼요」(v505 뒤에도) · 관리패드 안 칸에선 아이패드가 두 손가락 포인터를 끊음 → 손가락(터치)으로 직접 받음 · 공책 왼쪽 답지 칸과 같은 방법 */
+function tfk(t){ return {pointerId:'t'+t.identifier,clientX:t.clientX,clientY:t.clientY,pointerType:'tt',preventDefault:function(){}}; }
+WR.addEventListener('touchstart',function(e){ TMODE=1; e.preventDefault(); [].forEach.call(e.changedTouches,function(t){ pdn(tfk(t)); }); },{passive:false});
+WR.addEventListener('touchmove',function(e){ e.preventDefault(); [].forEach.call(e.changedTouches,function(t){ pmv(tfk(t)); }); },{passive:false});
+WR.addEventListener('touchend',function(e){ [].forEach.call(e.changedTouches,function(t){ pend(tfk(t)); }); },{passive:false});
+WR.addEventListener('touchcancel',function(e){ [].forEach.call(e.changedTouches,function(t){ pend(tfk(t)); }); },{passive:false});
+WR.addEventListener('wheel',function(e){ e.preventDefault(); if(e.ctrlKey){ var q=wp(e); clearTimeout(zTo.w); zTo.w=setTimeout(function(){ var k=zStep(e.deltaY<0?1:-1); if(k===1) $('zm').onclick(); else zTo(k,q.x,q.y); },60); return; } PX-=e.deltaX; PY-=e.deltaY; panSet(); },{passive:false});
+$('all').onclick=function(){ loadAll(false); };
+$('bks').onclick=pickBook;
+window.addEventListener('resize',function(){ lay(); if(DOC||(BOOK&&BOOK.sl)) show(CUR); });
+lay();
+(function boot(){ if(!T0&&HPQ.gt){ var g=HPQ.gt, ck='tvT_'+g, c=null; HPQ.gt=''; try{ c=JSON.parse(localStorage.getItem(ck)||'null'); }catch(e){} if(c&&c.t){ T0=c.t; DV=c.dv||''; boot(); return; } google.script.run.withSuccessHandler(function(r){ T0=(r&&r.t)||''; DV=(r&&r.dv)||''; try{ if(T0){ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(k&&k.indexOf('tvT_')===0) localStorage.removeItem(k); } localStorage.setItem(ck,JSON.stringify({t:T0,dv:DV})); } }catch(e){} boot(); }).withFailureHandler(function(){ boot(); }).apiTvBootG(g); return; }
+TK=T0||ls('tvK'); if(T0) ls('tvK',T0);
+if(!TK) askKey(); else start(); })();
+</script></body></html>

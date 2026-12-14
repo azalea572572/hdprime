@@ -56,7 +56,24 @@ p{font-size:17px;color:#cfd3e0;line-height:1.6;margin:6px 0}
   var B='https://script.google.com/macros/s/'+a+'/exec', DK=ls('hp_dk_'+a);
   function api(m,cb){ var u=B+'?qrx='+encodeURIComponent(tk)+'&m='+m+(DK?'&dk='+DK:'')+'&ua='+encodeURIComponent((sa?'sa ':'')+ua.slice(0,110));
     fetch(u,{redirect:'follow'}).then(function(r){ return r.json(); }).then(cb).catch(function(){ cb({t1:'연결이 잠깐 끊겼습니다',t2:'와이파이를 확인하고 다시 열어 주세요'}); }); }
-  function open(dk){ $('w').style.display='none'; var f=$('f'); f.style.display='block'; f.src='frame.html#'+encodeURIComponent(B+'?d='+dk+'&in=1');  $('tb').style.display='flex'; }
+  function openOld(dk){ $('w').style.display='none'; var f=$('f'); f.style.display='block'; f.src='frame.html#'+encodeURIComponent(B+'?d='+dk+'&in=1');  $('tb').style.display='flex'; }
+  /* 12-14 · 깃허브 새 길 (원장님 「시중 앱처럼 1~2초」) · 서버에 「이 기기는 어느 화면?」을 한 번 묻고 기억 → 다음부터는 묻지 않고 바로 깃허브 화면
+     서버 스위치(GH_ON)가 꺼져 있거나 아직 안 옮긴 앱이면 옛 길 · 이 기기만 옛 길: 주소 끝에 ?gh=0 (다시 켜기 ?gh=1) */
+  var GHQ=Q.get('gh'); if(GHQ==='0'||GHQ==='1') ls('hp_gh',GHQ==='0'?'0':null);
+  function ghGo(c){ $('w').style.display='none'; var f=$('f'); f.style.display='block'; var qs=new URLSearchParams(c.q||{}).toString(); f.src='app/'+c.p+'.html'+(qs?'?'+qs:''); $('tb').style.display='flex'; }
+  function ghAsk(dk,cb){ fetch(B,{method:'POST',body:JSON.stringify({f:'apiQrRoute',a:[dk]}),redirect:'follow'}).then(function(r){ return r.json(); }).then(function(o){ cb(o&&o.r); }).catch(function(){ cb(null); }); }
+  function ghTtl(c){ return c.p==='tpad'?5*3600000:(c.q&&c.q.kt?2.5*3600000:30*86400000); }
+  function open(dk){
+    if(ls('hp_gh')==='0'){ openOld(dk); return; }
+    var c=null; try{ c=JSON.parse(ls('hp_rt_'+dk)||'null'); }catch(e){}
+    if(c&&c.p&&Date.now()-c.at<ghTtl(c)){ ghGo(c);
+      /* 뒤에서 한 번 확인 · 끊긴 기기·스위치 꺼짐이면 기억을 지우고 옛 길로 */
+      setTimeout(function(){ ghAsk(dk,function(r){ if(r===null) return; if(!r||!r.ok){ ls('hp_rt_'+dk,null); openOld(dk); } }); },4000);
+      return; }
+    ghAsk(dk,function(r){ if(r&&r.ok&&r.p&&/^(tpad|nb|tgate|kgate)$/.test(r.p)){ var o={p:r.p,q:r.q||{},at:Date.now()}; ls('hp_rt_'+dk,JSON.stringify(o)); ghGo(o); } else { ls('hp_rt_'+dk,null); openOld(dk); } });
+  }
+  /* 안쪽 화면이 「기억한 길이 낡았다」고 하면 한 번만 새로 묻기 */
+  window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='hp_rt_bad'||!DK||open.re) return; open.re=1; ls('hp_rt_'+DK,null); open(DK); });
   /* 12-09 · 원장님 「먹통이 될 때 새로고침 키가 필요」 · 왼쪽 아래 금색 ↻ · 필기는 공책 서버에 바로 저장되어 그대로 */
   document.getElementById('rf').onclick=function(){ location.reload(); };
   /* 12-09 · 원장님 「앱을 통째로 키우는 기능」 · 앱 칸을 작게 만들어 그만큼 키워 보임(앱이 작은 화면에 맞춰 다시 배치 → 끌어 옮길 필요 없음 · 필기 손동작과 안 부딪힘) · 100 → 115 → 130% · 이 기기에 기억 */

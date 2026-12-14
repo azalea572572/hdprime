@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>학생용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T01:52"><script src="gs.js?202612140152"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;min-height:100%;background:#141A33;color:#E4C877;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#w{max-width:440px;margin:0 auto;padding:40px 20px 30px;text-align:center}
+.ac{font-size:15px;color:#C8A84B;font-weight:800;letter-spacing:.08em}
+h1{font-size:32px;margin:8px 0 6px;font-weight:900;color:#E4C877}
+.s{color:#cfd3e0;font-size:16px;margin:0 0 22px}
+#disp{font-size:40px;font-weight:900;letter-spacing:14px;min-height:56px;border-bottom:3px solid #C8A84B;margin:0 40px 22px;color:#fff}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 6px}
+#pad button{border:1.5px solid #C8A84B;background:#1B2A6B;color:#E4C877;border-radius:16px;font-size:30px;font-weight:800;padding:18px 0}
+#pad button:active{background:#C8A84B;color:#141A33}
+#pad button.f{font-size:18px}
+#m{min-height:26px;margin-top:16px;font-size:17px;color:#ffd27a;font-weight:700}
+#ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#141A33;text-align:center;padding:24px;z-index:20}
+#ov .t1{font-size:34px;font-weight:900;color:#fff;line-height:1.4}
+#ov .t2{font-size:18px;color:#cfd3e0;margin-top:10px;min-height:24px}
+#ci{margin-top:30px;border:0;background:#C8A84B;color:#141A33;border-radius:20px;font-size:32px;font-weight:900;padding:24px 46px;box-shadow:0 8px 24px rgba(200,168,75,.35);display:none}
+#ob{margin-top:22px;border:1.5px solid #C8A84B;background:#1B2A6B;color:#E4C877;border-radius:14px;font-size:20px;font-weight:900;padding:12px 28px;display:none}
+#bx{margin-top:26px;border:0;background:none;color:#98A2C8;font-size:16px;text-decoration:underline}
+#pick button{display:block;width:100%;margin:10px 0;border:1.5px solid #C8A84B;background:#1B2A6B;color:#E4C877;border-radius:14px;font-size:24px;font-weight:900;padding:14px}
+</style></head><body><div id="w">
+<div class="ac">흥덕프라임학원</div>
+<h1 id="ti">학생용앱</h1>
+<p class="s" id="sub">출석 번호를 누르면 내 공책이 열려요</p>
+<div id="disp"></div>
+<div id="pad"></div>
+<div id="m"></div>
+</div>
+<div id="ov"><div class="t1" id="o1"></div><div class="t2" id="o2"></div><div id="pick"></div>
+<button id="ci">출석체크하기</button><button id="ob">공책 열기</button><button id="bx">처음으로</button></div>
+<script>
+/* 12-06 · 아이 입구 (원장님 「두 개 코드로 만들어 주세요」) · 현관과 같은 출결번호 → 오늘 출석했으면 내 공책 · 아니면 「출석체크하기」(현관과 같은 apiCheckIn) · 서버 [524] */
+(function(){
+function $(i){ return document.getElementById(i); }
+var V='', BUSY=false, CUR=null, BACK=0;
+function draw(){ var s=''; for(var i=0;i<V.length;i++) s+='●'; $('disp').textContent=s||' '; }
+
+/* 12-06 · 학원 패드 등록 (원장님 「학원용은 학원에서만」) · 이 기기에 열쇠가 없으면 원장님 비번 6자리로 한 번 등록 */
+var DEV=''; try{ DEV=localStorage.getItem('hp_gate')||''; }catch(e){}
+var REG=false, T0=$('ti').textContent, S0=$('sub').textContent;
+function regMode(on){ REG=on; V=''; draw(); $('ti').textContent=on?'학원 패드 등록':T0; $('sub').textContent=on?'이 패드에서 한 번만 · 원장님 비번 6자리를 눌러 주세요':S0; }
+function regSend(){ BUSY=true; $('m').textContent='등록하는 중입니다';
+  google.script.run.withSuccessHandler(function(r){ BUSY=false;
+    if(!r||!r.ok||!r.tok){ $('m').textContent=(r&&r.msg)||'등록하지 못했습니다'; V=''; draw(); return; }
+    try{ localStorage.setItem('hp_gate',r.tok); }catch(e){} DEV=r.tok; regMode(false); $('m').textContent='학원 패드로 등록되었습니다'; })
+  .withFailureHandler(function(){ BUSY=false; $('m').textContent='연결이 잠깐 끊겼습니다 · 다시 눌러 주세요'; V=''; draw(); }).apiGateReg(V,'k'); }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function hm(t){ var a=String(t||'').split(':'), h=+a[0], m=a[1]||'00'; if(isNaN(h)) return String(t||''); return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+m; }
+function go(u){ var l=document.createElement('a'); l.href=u; l.target='_self'; l.style.display='none'; document.body.appendChild(l); l.click();   /* 12-06 · 안쪽 칸 바꾸기는 흰 화면(원장님) → 맨 위로 · 공책 주소엔 열쇠 없이 표만(학원 패드에서만 풀림) */
+  setTimeout(function(){ $('ob').style.display='inline-block'; $('ob').onclick=function(){ go(u); }; },2500); }
+function reset(){ clearTimeout(BACK); CUR=null; V=''; draw(); BUSY=false; $('ov').style.display='none'; $('ci').style.display='none'; $('ob').style.display='none'; $('pick').innerHTML=''; $('m').textContent=''; }
+function ov(t1,t2){ $('o1').innerHTML=t1; $('o2').textContent=t2||''; $('ov').style.display='flex'; clearTimeout(BACK); BACK=setTimeout(reset,60000); }
+var h=''; ['1','2','3','4','5','6','7','8','9','지움','0','←'].forEach(function(k){ h+='<button data-k="'+k+'"'+(k.length>1?' class="f"':'')+'>'+k+'</button>'; }); $('pad').innerHTML=h;
+$('pad').onclick=function(e){ var k=e.target&&e.target.getAttribute('data-k'); if(!k||BUSY) return; $('m').textContent='';
+  if(k==='지움') V=''; else if(k==='←') V=V.slice(0,-1); else if(V.length<(REG?6:4)) V+=k; draw();
+  if(REG){ if(V.length===6) regSend(); return; }
+  if(V.length===4) send(); };
+function run(fn,args,cb){ var r=google.script.run.withSuccessHandler(cb).withFailureHandler(function(){ cb({ok:false,msg:'연결이 잠깐 끊겼어요 · 다시 눌러 주세요'}); }); r[fn].apply(r,args); }
+function send(){ BUSY=true; $('m').textContent='찾는 중이에요';
+  run('apiKgEnter',[V,DEV],function(r){ BUSY=false;
+    if(r&&r.reg){ try{ localStorage.removeItem('hp_gate'); }catch(e){} DEV=''; regMode(true); $('m').textContent=r.msg||''; return; }
+    if(!r||!r.ok||!r.list||!r.list.length){ $('m').textContent=(r&&r.msg)||'번호를 다시 확인해 주세요'; V=''; draw(); return; }
+    $('m').textContent='';
+    if(r.list.length===1){ pick(r.list[0]); return; }
+    ov('누구인가요?',''); var p=$('pick'); p.innerHTML='';
+    r.list.forEach(function(x){ var b=document.createElement('button'); b.textContent=x.name; b.onclick=function(){ p.innerHTML=''; pick(x); }; p.appendChild(b); }); }); }
+function pick(x){ CUR=x;
+  if(x.att){ ov(esc(x.name)+'<br>공책을 여는 중이에요','출석 '+hm(x.tin)); go(x.url); return; }
+  ov(esc(x.name)+', 아직 출석을 안 했어요','출석을 먼저 찍고 공책을 열어요'); $('ci').style.display='inline-block'; }
+$('ci').onclick=function(){ if(!CUR||BUSY) return; BUSY=true; var b=this; b.style.display='none'; $('o2').textContent='출석을 찍는 중이에요';
+  run('apiKgIn',[CUR.tk],function(r){ BUSY=false;
+    if(!r||!r.ok){ $('o2').textContent=(r&&r.msg)||'출석을 찍지 못했어요'; b.style.display='inline-block'; return; }
+    if(r.page&&r.key){ try{ google.script.run.apiCheckInAnswers(r.page, true, '', '', r.key); }catch(e){} }   /* 학부모 등원 톡 · 현관과 같이 화면이 바로 · 못 하면 5분 일꾼 */
+    ov(esc(r.name)+'<br>출석했어요!<div style="font-size:22px;color:#E4C877;margin-top:14px">입구 키오스크는 안 눌러도 됩니다</div>',(r.tin?hm(r.tin)+' · ':'')+'공책을 여는 중이에요');
+    setTimeout(function(){ go(r.url||CUR.url); },2200); }); };
+$('bx').onclick=reset;
+draw(); if(REG) regMode(true);
+})();
+</script></body></html>

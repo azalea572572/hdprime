@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T01:52"><script src="gs.js?202612140152"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+#top{position:fixed;left:0;right:0;top:0;height:40px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#1B2A6B;border-bottom:1px solid #2E3D80;z-index:5}
+#top .ac{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#top .ac i{font-style:normal;font-size:10px;color:#C8A84B;font-weight:800;margin-right:6px}
+#top .sp{flex:1}
+#who{font-size:12px;color:#CFD3E0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ly,.tb{height:30px;min-width:30px;border-radius:8px;font-size:14px;font-weight:900;background:#141A33;color:#E4C877;border:1.5px solid #C8A84B;padding:0 6px}
+.ly.on{background:#C8A84B;color:#141A33;border:0}
+#out{height:30px;border-radius:8px;border:1px solid #C8A84B;background:transparent;color:#E4C877;font-size:13px;font-weight:800;padding:0 10px;white-space:nowrap}
+.pn .h button[data-f]{display:none!important}   /* 12-08 · 원장님 「좌우를 누를 필요 없다」 · 왼쪽 답지 · 오른쪽 아이 공책 고정 */
+#out.on{background:#C8A84B;color:#141A33}
+/* 12-08 · 업무관리 작은 창 */
+#wk{display:none;position:fixed;z-index:60;right:8px;width:250px;background:#fff;color:#141A33;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:14px;font-size:15px}
+#wk h4{margin:0 0 10px;font-size:14px;color:#1B2A6B}
+#wk .tin{font-size:22px;font-weight:900;color:#1B2A6B;margin-bottom:12px}
+#wk .tin small{display:block;font-size:12px;font-weight:700;color:#6B7390;margin-bottom:2px}
+#wk button{height:44px;border-radius:10px;font-size:16px;font-weight:800;border:0;cursor:pointer}
+#wk .go{width:100%;background:#1B2A6B;color:#fff}
+#wk .q{font-weight:800;margin-bottom:10px;text-align:center}
+#wk .yn{display:flex;gap:8px}#wk .yn button{flex:1}
+#wk .y{background:#C8A84B;color:#141A33}#wk .n{background:#EEF0F6;color:#1B2A6B}
+#main{position:fixed;left:0;right:0;top:40px;bottom:0;display:flex;padding:3px;gap:0}
+#lc{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:0}
+.pn{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:#141A33;border:1px solid #2E3D80;border-radius:8px;overflow:hidden;flex:1}
+.pn .h{flex-shrink:0;height:24px;display:flex;align-items:center;gap:5px;padding:0 8px;background:#10162C;border-bottom:1px solid #232D55;font-size:12px;font-weight:800}
+.pn .h .n{font-weight:900}
+#p3 .h{display:none!important}   /* 12-12 · 원장님 「메뉴가 반 넘게」 · 위 탭과 같은 이름 줄은 뺌 */
+.pn .h button.sw{height:20px;min-width:64px;font-size:12px;border-color:#2E3D80;color:#9AA3C0}
+.pn .h button.sw.on{background:#C8A84B;color:#141A33;border-color:#C8A84B}
+.pn .h .sp{flex:1}
+.pn .h button{height:20px;border-radius:6px;border:1px solid #C8A84B;background:#141A33;color:#E4C877;font-size:11px;font-weight:800;padding:0 8px}
+.pn iframe{position:relative;z-index:1;flex:1;width:100%;border:0;background:transparent;min-height:0}
+.pn .ld{position:absolute;left:0;right:0;top:24px;bottom:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#9AA3C0;z-index:0;text-align:center;padding:10px}
+#sp{width:20px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#sp button{width:18px;height:40px;border-radius:6px;border:1px solid #2E3D80;background:#1B2A6B;color:#E4C877;font-size:11px;padding:0}
+#sp span{width:3px;height:50px;border-radius:2px;background:#C8A84B}
+/* 세로로 든 패드 · 위 = 교사용·답지(옆으로 나란히) · 아래 = 선생님 공책 */
+body.port #main{flex-direction:column}
+body.port #lc{flex-direction:row}
+body.port #sp{width:auto;height:20px;flex-direction:row}
+body.port #sp button{width:40px;height:18px}
+body.port #sp span{width:50px;height:3px}
+#ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#1B2A6B;color:#fff;text-align:center;padding:20px;z-index:20}
+#ov .t1{font-size:30px;font-weight:900}
+#ov .t2{font-size:56px;font-weight:900;color:#E4C877;margin-top:12px}
+#ov .t3{font-size:22px;color:#cfd3e0;margin-top:12px}
+#ov button{margin-top:28px;border:0;background:#C8A84B;color:#141A33;border-radius:14px;font-size:20px;font-weight:900;padding:14px 30px;display:none}
+.off{display:none!important}
+/* 12-06 · 칸은 절대 숨기지 않고 겹쳐서 위에 올린 것만 보이게 (숨기면 칸 안 화면이 빈 칸으로 남음 · 맥에서 확인) */
+#main{position:fixed}
+#lc{position:relative}
+#lc .pn{position:absolute;left:0;right:0;top:0;bottom:0;z-index:1}
+#lc .pn.top{z-index:2}
+#lc.big,.pn.big{position:absolute!important;left:3px;right:3px;top:3px;bottom:3px;z-index:4;flex:none!important;width:auto!important}
+/* 12-08 · 위 탭 「수학 공책」「답지 모음」 · 요청 줄 · 연습장(스프링 노트) */
+.tab{height:30px;border-radius:8px;font-size:14px;font-weight:900;background:#141A33;color:#9AA3C0;border:1.5px solid #2E3D80;padding:0 10px;white-space:nowrap}
+.tab.on{background:#C8A84B;color:#141A33;border-color:#C8A84B}
+#rq{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+#rq::-webkit-scrollbar{display:none}
+#rq button{flex-shrink:0;height:28px;border-radius:14px;border:0;font-size:13px;font-weight:900;padding:0 11px}
+#rq .hw{background:#2ECC71;color:#0D2A18}
+#rq .q{background:#CCFF00;color:#141A33}
+#rq .ts{background:#7EA8E8;color:#0D1A33}
+#rq .an{background:#FFF4CC;color:#141A33}
+#spb.on{background:#C8A84B;color:#141A33}
+#spr{position:fixed;z-index:12;display:none;flex-direction:column;background:#FFFDF6;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);border:1px solid #C9C2A8}
+#spr.on{display:flex}
+#sph{flex-shrink:0;touch-action:none;cursor:move}
+#sph .rings{height:22px;margin:0 10px;background:radial-gradient(circle at 50% 70%,#141A33 0 4px,transparent 4.5px) 0 0/22px 22px repeat-x,linear-gradient(#8A8F9E,#8A8F9E) 0 8px/100% 3px no-repeat;position:relative;top:-9px}
+#sph .bar{display:flex;align-items:center;gap:4px;padding:0 6px 4px;margin-top:-6px}
+#sph .bar .sp{flex:1}
+#sph button{height:26px;min-width:26px;border-radius:7px;border:1px solid #C9C2A8;background:#fff;color:#1B2A6B;font-size:12px;font-weight:800;padding:0 7px}
+#sph button.on{background:#1B2A6B;color:#fff;border-color:#1B2A6B}
+#spn{font-size:12px;font-weight:800;color:#1B2A6B;min-width:34px;text-align:center}
+#spw{flex:1;min-height:0;position:relative;overflow:hidden;border-top:1px solid #E4DDC4}
+#spcv{position:absolute;left:0;top:0;touch-action:none}
+/* 12-10 · 원장님 「연습장 맨 왼쪽에 동그라미 · 잡으면 연습장을 옮기게 · 이 페이지 삭제 메뉴는 아래에」 */
+#spm{position:absolute;left:-19px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;background:#C8A84B;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);touch-action:none;cursor:move;z-index:2}
+#spm::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#1B2A6B}
+#spf{flex-shrink:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:4px 34px 4px 8px;border-top:1px solid #E4DDC4}
+#spf button{height:26px;border-radius:7px;border:1px solid #E0A0A0;background:#fff;color:#C00000;font-size:12px;font-weight:800;padding:0 9px}
+#spf button.sure{background:#C00000;color:#fff;border-color:#C00000}
+/* 12-14 · 원장님 「연습장에 엑스 표시 · 누르면 사라지게」 */
+#spq{position:absolute;right:-14px;top:-14px;width:36px;height:36px;border-radius:50%;background:#C8A84B;border:3px solid #fff;color:#141A33;font-size:20px;font-weight:900;line-height:28px;text-align:center;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.35);z-index:3}
+#spz{position:absolute;right:0;bottom:0;width:30px;height:30px;touch-action:none;background:linear-gradient(135deg,transparent 55%,#C8A84B 55%,#C8A84B 62%,transparent 62%,transparent 72%,#C8A84B 72%,#C8A84B 79%,transparent 79%);border-bottom-right-radius:10px}
+/* 12-08 · 원장님 「일단은 전체 화면에 꽉차게」 · 바깥 여백·둥근 모서리 없이 화면 끝까지 */
+#main{padding:0!important}
+.pn{border-radius:0!important;border-width:0 1px!important}
+#lc.big,.pn.big{left:0!important;right:0!important;top:0!important;bottom:0!important}
+#fs1{position:fixed;inset:0;z-index:15;display:none;background:rgba(0,0,0,0)}
+#fs1 span{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:#C8A84B;color:#141A33;font-weight:900;font-size:15px;padding:10px 18px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap}
+</style></head><body>
+<div id="top">
+<span class="ac"><i>흥덕프라임</i><span id="nm">교사용앱</span></span>
+<button class="tab on" data-t="nb">수학 공책</button><button class="tab" data-t="tv">자료실 (답지)</button><button class="tab" data-t="lib">학습자료실</button>
+<div id="rq"></div>
+<span id="who"></span>
+<button class="tb" id="rub">수업 원칙</button>
+<button class="tb" id="spb">연습장</button>
+<button class="tb" id="fs" aria-label="전체 화면">⛶</button>
+<button id="out">나가기</button>
+<div id="wk"></div>
+</div>
+<div id="main">
+<div id="lc">
+<div class="pn" id="p3"><div class="h"><span class="n" id="p3n" style="color:#E4C877">자료실 (답지)</span><span class="sp"></span></div><div class="ld">칸을 여는 중입니다</div><iframe id="f3" title="교사용 보기"></iframe></div>
+<div class="pn" id="p1"><div class="h"><span class="n" style="color:#E4C877">답지</span><span style="color:#9AA3C0">· 아이 공책을 따라갑니다</span><span class="sp"></span><button data-f="p1">크게</button></div><div class="ld">칸을 여는 중입니다</div><iframe id="f1" title="답지 따라가기"></iframe></div>
+</div>
+<div id="sp"><button id="nl" aria-label="앞 칸 줄이기">◀</button><span></span><button id="wl" aria-label="앞 칸 키우기">▶</button></div>
+<div class="pn" id="p2"><div class="h"><span class="n" style="color:#E4C877">아이 공책</span><span style="color:#9AA3C0">· 같이 봅니다 · 같이 씁니다</span><span class="sp"></span><button data-f="p2">크게</button></div><div class="ld">칸을 여는 중입니다</div><iframe id="f2" title="선생님 공책"></iframe></div>
+</div>
+<div id="spr"><div id="sph"><div class="rings"></div><div class="bar"><button id="spv">◀</button><span id="spn">1/1</span><button id="spx">▶</button><button id="spa">+쪽</button><span class="sp"></span><button id="spp" class="on">펜</button><button id="spe">지우개</button><button id="spc">닫기</button></div></div><div id="spw"><canvas id="spcv"></canvas></div><div id="spf"><button id="spd">이 페이지 삭제</button></div><div id="spm" aria-label="연습장 옮기기"></div><div id="spz" aria-label="크기"></div><button id="spq" aria-label="연습장 닫기">×</button></div>
+<div id="rul" style="position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:40;display:none;width:min(560px,92vw);background:#FFFDF6;color:#141A33;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.5);padding:18px 20px;font-size:15px;line-height:1.7"><div style="display:flex;align-items:center"><b style="flex:1;font-size:17px;color:#1B2A6B">흥덕프라임 수업 원칙 · 설명은 최소로, 아이가 스스로 알아챌 때까지</b><button id="rulx" style="height:30px;border-radius:8px;border:1px solid #C8A84B;background:#1B2A6B;color:#E4C877;font-weight:800;padding:0 12px">접기</button></div><ol style="margin:10px 0 8px;padding-left:22px"><li>개념은 아이가 먼저 읽습니다.</li><li>풀기 전에 무엇을 구하는 문제인지 아이가 말하게 합니다.</li><li>설명은 줄이되, 아이가 푸는 과정은 계속 지켜봅니다. 잘못된 곳이 보이면 바로 알려 주지 말고 「틀린 곳이 있으니 찾아보자」고 해서 아이가 스스로 찾게 합니다. 그래도 못 찾으면 힌트를 조금 줍니다. 오래 걸려도 괜찮습니다. 습관이 되면 점점 빨라지고 실력이 늡니다.</li><li>설명했다면 지우고, 그 부분부터 아이가 직접 쓰며 풀게 합니다.</li><li>설명이 들어갔거나 틀린 문제는 고치게 하고 번호 앞에 꼭 별표를 칩니다. 중요한 문제는 별표를 여러 개 칩니다. 별표 문제는 다음 시간에 다시 풉니다.</li><li>모든 문제는 아이가 끝까지 풀어 냅니다.</li><li>교재를 혼자 이해하지 못해 들어가지 못하면 원장님께 알립니다(교재 변경·학습지로 새로 설계).</li></ol><div style="color:#8A6D1E;font-weight:800">선생님은 가르치는 사람이 아니라, 아이가 스스로 알아챌 때까지 곁에서 돕는 사람입니다.</div></div>
+<div id="fs1"><span>화면을 한 번 누르면 전체 화면이 됩니다</span></div>
+<div id="ov"><div class="t1" id="o1"></div><div class="t2" id="o2"></div><div class="t3" id="o3"></div><button id="ob">입구로</button></div>
+<script>
+/* 12-06 · 선생님용 관리패드 세 칸 (원장님 「세칸 화면 만들어서 띄워주세요」)
+   ① 답지 따라가기(공책 &af=1) · ② 선생님 공책 · ③ 교사용 보기(?tv) 를 한 화면에 · 배치 1/2/3 · 칸 넓히기 · 「업무 종료」
+   12-06 저녁 · 원장님 「화면이 너무 작아요 · 전체 화면 · 키우는 것은 각각 · 세로 버전」
+   → 윗줄 하나로 줄임(아래 줄 없앰) · 처음 누를 때 전체 화면(⛶ 로 켜고 끔) · 두 손가락 확대는 칸 안에서만(바깥 화면은 안 커짐) · 패드를 세우면 위아래 배치
+   세 칸 모두 열쇠 없는 주소 + 입구 표(gt) · 표는 등록된 학원 패드에서만 풀림 · 서버 [524] */
+(function(){
+function $(i){ return document.getElementById(i); }
+var GT=(HPQ.gt||''), BASE='', GATE=HPG('tgate');
+var DEV=''; try{ DEV=localStorage.getItem('hp_gate')||''; }catch(e){}
+var SIDE='p1', SPL=46, SPLV=42, FULL='', TZOOM=false;   /* 12-13 · 원장님 「채점할 때는 좌우 크기가 똑같으면 · 설명할 때(확대)는 오른쪽이 커지게」 · 처음 왼쪽 46% · 확대하면 한 칸(7) 더 작게 */
+try{ SIDE=localStorage.getItem('hp_tpad_side')==='p3'?'p3':'p1'; SPL=+(localStorage.getItem('hp_tpad_spl2')||46)||46; SPLV=+(localStorage.getItem('hp_tpad_splv')||42)||42; }catch(e){}
+function port(){ return window.innerHeight>window.innerWidth; }
+function hm(t){ var a=String(t||'').split(':'), h=+a[0], m=a[1]||'00'; if(isNaN(h)) return String(t||''); return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+m; }
+/* 12-10 · 원장님 「시범 선생님이 퇴근을 누르니 오류」 · 구글 사이트 안에서는 맨 위 창 이동이 막혀 오류 화면 → 공책과 같은 방식으로 이 화면 안에서 입구를 엶 */
+function topGo(u){ var nest=false; try{ nest=(window.top!==window.parent.parent); }catch(e){ nest=true; } if(nest&&u){ document.body.innerHTML=''; document.body.style.cssText='margin:0;overflow:hidden;background:#141A33'; var f=document.createElement('iframe'); f.src=u; f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0'; document.body.appendChild(f); return; } var l=document.createElement('a'); l.href=u; l.target='_self'; l.style.display='none'; document.body.appendChild(l); l.click(); setTimeout(function(){ $('ob').style.display='inline-block'; },2500); }
+function show(t1,t2,t3){ $('o1').textContent=t1; $('o2').textContent=t2||''; $('o3').textContent=t3||''; $('ov').style.display='flex'; $('ob').onclick=function(){ topGo(GATE); }; }
+/* 12-08 · 위 탭 (원장님 「위에 수학 공책과 답지모음 두개」) · 수학 공책 = 왼쪽 답지 + 오른쪽 아이 공책 · 답지 모음 = 화면 가득 */
+var TAB='nb'; try{ TAB=localStorage.getItem('hp_tpad_tab')==='tv'?'tv':'nb'; }catch(e){}
+function draw(){
+  if(TAB==='tv'||TAB==='lib') FULL='p3'; else if(FULL==='p3') FULL='';
+  SIDE='p1';
+  [].forEach.call(document.querySelectorAll('.tab'),function(b){ b.classList.toggle('on',b.getAttribute('data-t')===TAB); });
+  var f=FULL, P=port();
+  document.body.classList.toggle('port',P);
+  var s=P?SPLV:SPL; if(!P&&TZOOM&&!f) s=Math.max(25,s-15);   /* 12-13 · 원장님 캡처(IMG_1240) 「보통 확대하면 이 정도 크기」 = 왼쪽 약 31% */   /* 12-13 · 원장님 「기본은 오른쪽이 살짝 크게 · 오른쪽을 확대하면 왼쪽이 한 칸 더 작아지게」 · 한 칸 = ◀ 한 번(7) */ var side=(f==='p1'||f==='p3')?f:SIDE;
+  ['p1','p3'].forEach(function(k){ $(k).classList.toggle('top',k===side); });
+  $('lc').classList.toggle('big',f==='p1'||f==='p3');
+  $('p2').classList.toggle('big',f==='p2');
+  $('sp').classList.toggle('off',!!f);
+  $('lc').style.flex='0 0 calc('+s+'% - 10px)';
+  $('nl').textContent=P?'▲':'◀'; $('wl').textContent=P?'▼':'▶';
+  [].forEach.call(document.querySelectorAll('.pn .h button[data-f]'),function(b){ b.textContent=(FULL===b.getAttribute('data-f'))?'나란히':'크게'; });
+}
+function setSpl(d){ if(port()){ SPLV=Math.max(20,Math.min(75,SPLV+d)); try{ localStorage.setItem('hp_tpad_splv',SPLV); }catch(e){} }
+  else { SPL=Math.max(25,Math.min(72,SPL+d)); try{ localStorage.setItem('hp_tpad_spl2',SPL); }catch(e){} } draw(); }
+[].forEach.call(document.querySelectorAll('.tab'),function(b){ b.onclick=function(){ TAB=b.getAttribute('data-t'); FULL=''; try{ localStorage.setItem('hp_tpad_tab',TAB==='lib'?'tv':TAB); }catch(e){} libSwap(TAB); draw(); }; });
+[].forEach.call(document.querySelectorAll('.pn .h button[data-f]'),function(b){ b.onclick=function(){ var k=b.getAttribute('data-f'); FULL=(FULL===k)?'':k; draw(); }; });
+$('nl').onclick=function(){ setSpl(-7); };
+$('wl').onclick=function(){ setSpl(7); };
+window.addEventListener('resize',draw);
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='tzoom') return; var on=!!d.on; if(on!==TZOOM){ TZOOM=on; draw(); } });   /* 12-13 · 선생님 공책 확대·맞춤 */
+window.addEventListener('orientationchange',function(){ setTimeout(draw,300); });
+
+/* 전체 화면 · 패드는 사람이 한 번 눌러야 켜짐 → 윗줄을 처음 누를 때 · ⛶ 로 켜고 끄기 */
+var R=document.documentElement;
+function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+function fsGo(){ try{ var f=R.requestFullscreen||R.webkitRequestFullscreen; if(f&&!fsOn()){ var p=f.call(R); if(p&&p.catch) p.catch(function(){}); } }catch(e){} }
+function fsOff(){ try{ var f=document.exitFullscreen||document.webkitExitFullscreen; if(f&&fsOn()) f.call(document); }catch(e){} }
+/* 12-06 · 원장님 「처음부터 전체가 뜨게」 · 패드는 사람이 한 번 눌러야만 전체 화면을 허락함 → 처음 화면 위에 투명한 막을 덮어 어디를 눌러도 전체 화면 · 전체 화면에서 빠지면 다시 막 */
+var FSOK=!!(R.requestFullscreen||R.webkitRequestFullscreen)&&!fsSA(), FSOFF=false;
+function fs1(){ $('fs1').style.display=(FSOK&&!FSOFF&&!fsOn())?'block':'none'; }
+/* 전체 화면이 안 되는 기기면(1.5초 뒤에도 아님) 막을 다시 덮지 않음 · 손길을 계속 먹지 않게 */
+function fsTap(){ fsGo(); $('fs1').style.display='none'; setTimeout(function(){ if(!fsOn()){ FSOFF=true; fsHelp(); } },1500); }
+/* 12-08 · 원장님 「선생님 태블릿이 최대화면으로 안되요」 · 앱스 스크립트는 화면을 구글 틀 두 겹 안에 띄워서 패드 사파리가 「전체 화면」을 막을 때가 있음
+   → 막히면 안내: 사파리 공유 → 홈 화면에 추가 → 아이콘으로 열면 주소창 없이 꽉 찬 화면 (홈 화면 앱이면 안내 안 함) */
+function fsSA(){ try{ return !!(window.navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches); }catch(e){ return false; } }
+function fsHelp(){ if(fsSA()||$('fsh')) return; var d=document.createElement('div'); d.id='fsh';
+  d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:16;background:#C8A84B;color:#141A33;font-weight:800;font-size:15px;line-height:1.5;padding:12px 16px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:94%;text-align:center';
+  d.innerHTML='이 패드는 전체 화면이 막혀 있습니다<br>사파리 <b>공유 단추</b> → <b>홈 화면에 추가</b> → 홈 화면 <b>아이콘으로 열면</b> 주소창 없이 꽉 찬 화면이 됩니다<br><button style="margin-top:6px;border:0;border-radius:10px;background:#141A33;color:#E4C877;font-weight:900;font-size:14px;padding:6px 14px">닫기</button>';
+  d.querySelector('button').onclick=function(){ d.remove(); }; document.body.appendChild(d); }
+$('fs1').addEventListener('touchend',function(e){ e.preventDefault(); fsTap(); },{passive:false});
+$('fs1').addEventListener('click',fsTap);
+['fullscreenchange','webkitfullscreenchange'].forEach(function(t){ document.addEventListener(t,function(){ setTimeout(fs1,300); }); });
+$('fs').onclick=function(){ if(fsOn()){ FSOFF=true; fsOff(); } else { FSOFF=false; fsGo(); setTimeout(function(){ if(!fsOn()) fsHelp(); },1500); } };
+fs1(); if(!R.requestFullscreen&&!R.webkitRequestFullscreen) setTimeout(fsHelp,1500);
+
+/* 두 손가락 확대는 칸 안에서만 · 바깥(윗줄·칸 머리)에서 벌려도 화면 전체가 커지지 않게 */
+['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ e.preventDefault(); },{passive:false}); });
+document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
+
+function load(){
+  var q='&gt='+encodeURIComponent(GT)+'&in=1';
+  $('f2').src='nb.html?action=nbg&g=t'+q;
+  $('f1').src='nb.html?action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?tv=&in=1&gt='+encodeURIComponent(GT);
+}
+/* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
+var LIBON=false, LIBU='';
+function libSwap(t){
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t!=='lib'||LIBON) return;
+  if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
+  run('apiTpadLib',[GT,DEV],function(r){
+    if(!r||!r.ok||!r.url){ alert((r&&r.msg)||'학습자료실을 열지 못했습니다'); if(TAB==='lib'){ TAB='tv'; draw(); } return; }
+    LIBU=r.url; if(TAB!=='lib') return; LIBON=true; $('f3').src=LIBU;
+  });
+}
+function run(fn,args,cb){ var r=google.script.run.withSuccessHandler(cb).withFailureHandler(function(){ cb({ok:false,msg:'연결이 잠깐 끊겼습니다 · 다시 눌러 주세요'}); }); r[fn].apply(r,args); }
+load();   /* 세 칸은 바로 받기 시작 (칸마다 학원 패드인지 따로 확인) */
+run('apiTpadInfo',[GT,DEV],function(r){
+  if(!r||!r.ok){ try{ window.top.postMessage({note:'hp_rt_bad'},'*'); }catch(e){}   /* 12-14 · 홈 아이콘이 기억한 길이 낡았으면 새로 받게 */
+    $('who').innerHTML='<b style="color:#FF8A80">'+((r&&r.msg)||'열 수 없습니다')+' · 입구에서 다시 번호를 눌러 주세요</b>'; return; }
+  $('nm').textContent=r.name+' 선생님'; if(r.cfg&&r.spring){ SPC=r.cfg; SPROOM=r.spring; if(SPOPEN) spStart(); }
+  TIN=r.tin||0; TDEMO=!!r.demo; $('who').textContent=r.tin?('출근 '+hm(r.tin)):(r.demo?'출퇴근 안 찍음':'');
+});
+/* 표가 6시간에 끝나지 않게 30분마다 늘림 */
+setInterval(function(){ run('apiTpadInfo',[GT,DEV],function(){}); },1800000);
+/* 12-08 · 원장님 「업무 종료 단추가 생뚱맞다」 → 「업무관리」 · 누르면 작은 창: 출근 ○시 ○분 · 「퇴근」 → 「퇴근하시겠습니까?」 예/아니요 */
+var TIN=0, TDEMO=0;
+function wkClose(){ $('wk').style.display='none'; $('out').classList.remove('on'); }
+function wkMain(){ var w=$('wk');
+/* 12-10 · 원장님 「업무관리 누르면 퇴근이 크게 찍히는데 나가기라고 · 출근 시간 써 있고 퇴근 누를지 원래로 돌아갈지」 → 단추 이름 「나가기」 · 창: 출근 시각 + 「돌아가기」「퇴근하기」 둘 중 하나 */
+  w.innerHTML='<h4>나가기</h4><div class="tin"><small>출근</small>'+(TIN?hm(TIN):(TDEMO?'출퇴근 안 찍음':'기록 없음'))+'</div><div class="yn"><button class="n" id="wkN">돌아가기</button><button class="y" id="wkY">퇴근하기</button></div>';
+  $('wkN').onclick=wkClose; $('wkY').onclick=doOut; }
+$('out').onclick=function(e){ e.stopPropagation(); var w=$('wk'); if(w.style.display==='block'){ wkClose(); return; }
+  var r=this.getBoundingClientRect(); w.style.top=(r.bottom+6)+'px'; wkMain(); w.style.display='block'; this.classList.add('on'); };
+$('wk').addEventListener('click',function(e){ e.stopPropagation(); });
+document.addEventListener('click',function(){ if($('wk').style.display==='block') wkClose(); });
+function doOut(){ var b=$('out'); wkClose(); if(b.disabled) return; b.disabled=true; b.textContent='찍는 중';
+  run('apiTgOutT',[GT,DEV],function(r){ b.disabled=false; b.textContent='나가기'; if(r&&r.gate) GATE=r.gate; fsOff();
+    if(r&&r.ok&&r.owner){ show('퇴근','','시범 선생님 · 출퇴근은 찍지 않았습니다'); setTimeout(function(){ topGo(GATE); },2600); return; }
+    if(!r||!r.ok){ show(r&&r.msg||'퇴근을 찍지 못했습니다','',''); $('ob').style.display='inline-block'; return; }
+    show('퇴근 시간이 기록되었습니다',hm(r.tout),'수고하셨습니다 · 입구 태블릿에는 안 찍고 나가셔도 됩니다'); setTimeout(function(){ topGo(GATE); },3200); }); }
+
+/* ===== 12-08 · 맨 위 요청 줄 (원장님 「제일 위칸에 숙제 승인이랑 질문 테스트 들은 위에 올라와야」)
+   아이 공책 칸(②)이 아이들 요청을 모아 위로 보냄(note hp_rq) → 여기 동그란 단추 · 누르면 그 아이 공책으로(note hp_go) */
+function bc(w,m){ try{ w.postMessage(m,'*'); }catch(e){} try{ for(var i=0;i<w.frames.length;i++) bc(w.frames[i],m); }catch(e){} }
+var RQ=[], RQN={hw:'숙제 승인',q:'질문',ts:'테스트',an:'답지 승인'};
+function rqDraw(){
+  $('rq').innerHTML=RQ.map(function(x,i){ return '<button class="'+x.k+'" data-i="'+i+'">'+(x.no?x.no+'. ':'')+String(x.name||'').replace(/[<&"]/g,'')+' · '+RQN[x.k]+(x.n>1?' '+x.n:'')+'</button>'; }).join('');
+}
+$('rq').onclick=function(e){ var b=e.target.closest('[data-i]'); if(!b) return; var x=RQ[+b.getAttribute('data-i')]; if(!x) return;
+  if(TAB!=='nb'){ TAB='nb'; FULL=''; draw(); }
+  if(FULL==='p1'){ FULL=''; draw(); }
+  bc($('f2').contentWindow,{note:'hp_go',key:x.key,kind:x.k,qid:x.qid||''}); };
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='hp_rq'&&d.list){ RQ=d.list; rqDraw(); } });
+/* 12-09 · 두 칸 걸친 두 손가락 = 관리패드 전체 키우기·옮기기 (원장님) · 한 칸 안 두 손가락은 그 칸 확대 그대로 */
+var TZ={f1:{},f2:{}}, ZG=null, VZ={k:1,x:0,y:0};
+function tzFr(src){ var a=document.getElementById('f1'), b=document.getElementById('f2'); if(a&&a.contentWindow===src) return 'f1'; if(b&&b.contentWindow===src) return 'f2'; return ''; }
+function tzPts(){ var o=[]; ['f1','f2'].forEach(function(f){ var k=Object.keys(TZ[f]); if(k.length) o.push(TZ[f][k[0]]); }); return o; }
+function tzApply(){ var m=document.getElementById('main'); m.style.transformOrigin='0 0'; m.style.transform=VZ.k>1.001?'translate('+VZ.x+'px,'+VZ.y+'px) scale('+VZ.k+')':''; }
+function tzDeep(w,m,d){ try{ w.postMessage(m,'*'); }catch(x){} if(d>3) return; try{ for(var i=0;i<w.frames.length;i++) tzDeep(w.frames[i],m,d+1); }catch(x){} }
+function tzSend(n){ ['f1','f2'].forEach(function(f){ var el=document.getElementById(f); if(el&&el.contentWindow) tzDeep(el.contentWindow,{note:n},0); }); }
+var TZL={}, TZLT=0; function tzLog(k){ TZL[k]=(TZL[k]||0)+1; if(Date.now()-TZLT<4000) return; TZLT=Date.now(); var s=JSON.stringify(TZL); TZL={}; try{ google.script.run.apiQrDbg('tz '+s+' k='+VZ.k.toFixed(2)); }catch(x){} }   /* 12-09 · 임시 기록 · 두 칸 확대 원인 찾기 */
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='tz') return; var f=(d.fr==='f1'||d.fr==='f2')?d.fr:tzFr(e.source); tzLog((f||'?')+'_'+String(d.ph).replace('pointer','')); if(!f) return;
+  var el=document.getElementById(f), r=el.getBoundingClientRect(), sc=el.clientWidth?r.width/el.clientWidth:1, P={x:r.left+d.x*sc,y:r.top+d.y*sc};
+  if(d.ph==='pointerdown'||d.ph==='pointermove'){ if(d.ph==='pointermove'&&!TZ[f][d.id]) return; TZ[f][d.id]=P; } else delete TZ[f][d.id];
+  var p=tzPts();
+  if(!ZG&&p.length===2&&Object.keys(TZ.f1).length&&Object.keys(TZ.f2).length){ tzLog('START'); ZG={d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,m0:{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2},k0:VZ.k,x0:VZ.x,y0:VZ.y}; tzSend('tzg'); return; }
+  if(ZG&&p.length===2){ var dd=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y), m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2}, k=Math.max(1,Math.min(3,ZG.k0*dd/ZG.d0));
+    var M=document.getElementById('main'), W0=M.offsetWidth, H0=M.offsetHeight, x=m.x-(ZG.m0.x-ZG.x0)*k/ZG.k0, y=m.y-(ZG.m0.y-ZG.y0)*k/ZG.k0;
+    x=Math.min(0,Math.max(W0-W0*k,x)); y=Math.min(0,Math.max(H0-H0*k,y)); if(k<1.03){ k=1; x=0; y=0; } VZ={k:k,x:x,y:y}; tzApply(); return; }
+  if(ZG&&!Object.keys(TZ.f1).length&&!Object.keys(TZ.f2).length){ ZG=null; tzSend('tzend'); }
+});
+
+/* ===== 12-08 · 선생님 연습장 · 스프링 노트 (원장님 「작은 스프링 수첩 · 넘길 수 있게 · 아이들은 못 봄 · 선생님이 가지고 다니는 공책 · 여기저기 · 크기도」)
+   글씨는 파이어베이스 선생님 방(서버가 선생님마다 만든 비밀 방 · 아이 공책과 따로)에 · 어느 학원 패드에서 열어도 같은 연습장
+   펜 하나 · 지우개 하나 · 쪽 넘기기 · +쪽 · 스프링(윗부분)을 잡고 옮기기 · 오른쪽 아래 모서리로 크기 */
+var SPWANT='', SPC=null, SPROOM='', SPOPEN=false, SPDB=null, SPR=null, SPP=[], SPI=0, SPS={}, SPREF=null, SPER=false, SPCUR=null, SPPEN=false;
+var SW=900, SH=1270, spcv=$('spcv'), spx=spcv.getContext('2d');
+var SPBOX={x:0,y:0,w:330,h:470}; try{ var sb=JSON.parse(localStorage.getItem('hp_spring_box')||'null'); if(sb&&sb.w) SPBOX=sb; }catch(e){}
+function spBoxFix(){ var vw=window.innerWidth, vh=window.innerHeight; SPBOX.w=Math.max(220,Math.min(vw-10,SPBOX.w)); SPBOX.h=Math.max(260,Math.min(vh-50,SPBOX.h));
+  if(!SPBOX.x&&!SPBOX.y){ SPBOX.x=vw-SPBOX.w-24; SPBOX.y=60; }
+  SPBOX.x=Math.max(0,Math.min(vw-80,SPBOX.x)); SPBOX.y=Math.max(40,Math.min(vh-60,SPBOX.y));
+  var b=$('spr').style; b.left=SPBOX.x+'px'; b.top=SPBOX.y+'px'; b.width=SPBOX.w+'px'; b.height=SPBOX.h+'px'; spFit(); }
+function spSave(){ try{ localStorage.setItem('hp_spring_box',JSON.stringify(SPBOX)); }catch(e){} }
+function spFit(){ var r=$('spw').getBoundingClientRect(); if(!r.width) return; var k=Math.min(r.width/SW,r.height/SH)||1, d=Math.min(2.5,window.devicePixelRatio||1);
+  spcv.style.width=(SW*k)+'px'; spcv.style.height=(SH*k)+'px'; spcv.style.left=((r.width-SW*k)/2)+'px'; spcv.style.top='0px';
+  spcv.width=Math.round(SW*k*d); spcv.height=Math.round(SH*k*d); spx.setTransform(spcv.width/SW,0,0,spcv.height/SH,0,0); spDraw(); }
+function spDraw(){ spx.fillStyle='#FFFDF6'; spx.fillRect(0,0,SW,SH); spx.strokeStyle='#E6E0CC'; spx.lineWidth=2; spx.beginPath(); for(var y=90;y<SH;y+=60){ spx.moveTo(0,y); spx.lineTo(SW,y); } spx.stroke();
+  spx.strokeStyle='#F2B8B8'; spx.beginPath(); spx.moveTo(70,0); spx.lineTo(70,SH); spx.stroke();
+  Object.keys(SPS).forEach(function(k){ spLine(SPS[k]); }); if(SPCUR&&!SPCUR.er) spLine(SPCUR); }
+function spLine(s){ var p=s.p; if(!p||!p.length) return; spx.strokeStyle='#1B1B1B'; spx.fillStyle='#1B1B1B'; spx.lineWidth=4; spx.lineCap='round'; spx.lineJoin='round';
+  if(p.length===1){ spx.beginPath(); spx.arc(p[0][0],p[0][1],2.5,0,7); spx.fill(); return; }
+  spx.beginPath(); spx.moveTo(p[0][0],p[0][1]); for(var i=1;i<p.length;i++) spx.lineTo(p[i][0],p[i][1]); spx.stroke(); }
+function spDec(v){ return {p:String(v&&v.p||'').split(' ').filter(Boolean).map(function(t){ var a=t.split(','); return [+a[0],+a[1]]; })}; }
+function spJs(u){ return new Promise(function(ok,no){ var t=document.createElement('script'); t.src=u; t.onload=ok; t.onerror=no; document.head.appendChild(t); }); }
+function spStart(){
+  if(SPDB||!SPC||!SPROOM) { if(!SPC) $('spn').textContent='여는 중'; return; }
+  var V='https://www.gstatic.com/firebasejs/10.12.2/';
+  (window.firebase?Promise.resolve():spJs(V+'firebase-app-compat.js').then(function(){ return Promise.all([spJs(V+'firebase-auth-compat.js'),spJs(V+'firebase-database-compat.js')]); }))
+  .then(function(){ if(!firebase.apps.length) firebase.initializeApp(SPC); var A=firebase.auth(); return A.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){ return A.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function(){}); }).then(function(){ return new Promise(function(ok){ var un=A.onAuthStateChanged(function(u){ un(); ok(u); }); }); }).then(function(u){ return u||A.signInAnonymously(); }); })
+  .then(function(){ SPDB=firebase.database(); SPR=SPDB.ref('r/'+SPROOM);
+    SPR.child('pages').on('value',function(s){ var o=s.val()||{}, cur=SPP[SPI]&&SPP[SPI].id;
+      SPP=Object.keys(o).map(function(k){ return {id:k,o:o[k].o||0}; }).sort(function(a,b){ return a.o-b.o; });
+      if(!SPP.length){ SPR.child('pages').push({o:1,t:Date.now()}); return; }
+      var i=SPP.map(function(p){ return p.id; }).indexOf(SPWANT||cur); if(SPWANT&&i>=0) SPWANT=''; if(i<0){ var m=''; try{ m=localStorage.getItem('hp_spring_pg')||''; }catch(e){} i=SPP.map(function(p){ return p.id; }).indexOf(m); }
+      spGo(i<0?SPP.length-1:i); }); })
+  .catch(function(){ $('spn').textContent='연결 안 됨'; });
+}
+function spGo(i){ if(!SPP.length) return; i=Math.max(0,Math.min(SPP.length-1,i)); var same=SPP[SPI]&&SPP[i]&&SPP[SPI].id===SPP[i].id&&SPREF; SPI=i; $('spn').textContent=(i+1)+'/'+SPP.length;
+  try{ localStorage.setItem('hp_spring_pg',SPP[i].id); }catch(e){}
+  if(same) return; if(SPREF) SPREF.off(); SPS={}; spDraw();
+  SPREF=SPR.child('s/'+SPP[i].id);
+  SPREF.on('child_added',function(s){ SPS[s.key]=spDec(s.val()); spLine(SPS[s.key]); });
+  SPREF.on('child_removed',function(s){ delete SPS[s.key]; spDraw(); }); }
+function spPos(e){ var r=spcv.getBoundingClientRect(); return [(e.clientX-r.left)*SW/r.width,(e.clientY-r.top)*SH/r.height]; }
+function spErase(p){ Object.keys(SPS).forEach(function(k){ var a=SPS[k].p; for(var i=0;i<a.length;i++){ if(Math.hypot(a[i][0]-p[0],a[i][1]-p[1])<26){ SPREF.child(k).remove(); return; } } }); }
+spcv.addEventListener('pointerdown',function(e){ if(!SPREF) return; if(e.pointerType==='pen') SPPEN=true; if(e.pointerType==='touch'&&SPPEN) return;
+  e.preventDefault(); try{ spcv.setPointerCapture(e.pointerId); }catch(x){} var p=spPos(e); SPCUR={p:[p],er:SPER}; if(SPER) spErase(p); });
+spcv.addEventListener('pointermove',function(e){ if(!SPCUR) return; e.preventDefault(); var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(var i=0;i<ev.length;i++){ var p=spPos(ev[i]); if(SPCUR.er){ spErase(p); continue; } var a=SPCUR.p[SPCUR.p.length-1]; SPCUR.p.push(p);
+    spx.strokeStyle='#1B1B1B'; spx.lineWidth=4; spx.lineCap='round'; spx.beginPath(); spx.moveTo(a[0],a[1]); spx.lineTo(p[0],p[1]); spx.stroke(); } });
+function spUp(){ var s=SPCUR; SPCUR=null; if(!s||s.er||!SPREF) return; SPREF.push({p:s.p.map(function(q){ return Math.round(q[0])+','+Math.round(q[1]); }).join(' '),t:Date.now()}); }
+spcv.addEventListener('pointerup',spUp); spcv.addEventListener('pointercancel',spUp);
+/* 스프링(윗부분)을 잡고 옮기기 · 모서리로 크기 */
+function spDrag(el,fn){ var D=null;
+  el.addEventListener('pointerdown',function(e){ if(e.target.closest('button')) return; e.preventDefault(); D={x:e.clientX,y:e.clientY,b:{x:SPBOX.x,y:SPBOX.y,w:SPBOX.w,h:SPBOX.h}}; try{ el.setPointerCapture(e.pointerId); }catch(x){} });
+  el.addEventListener('pointermove',function(e){ if(!D) return; e.preventDefault(); fn(D.b,e.clientX-D.x,e.clientY-D.y); spBoxFix(); });
+  ['pointerup','pointercancel'].forEach(function(t){ el.addEventListener(t,function(){ if(D){ D=null; spSave(); } }); }); }
+spDrag($('sph'),function(b,dx,dy){ SPBOX.x=b.x+dx; SPBOX.y=b.y+dy; });
+spDrag($('spm'),function(b,dx,dy){ SPBOX.x=b.x+dx; SPBOX.y=b.y+dy; });   /* 12-10 · 왼쪽 동그라미로 옮기기 */
+spDrag($('spz'),function(b,dx,dy){ SPBOX.w=b.w+dx; SPBOX.h=b.h+dy; });
+function spTool(er){ SPER=er; $('spp').classList.toggle('on',!er); $('spe').classList.toggle('on',er); }
+$('spp').onclick=function(){ spTool(false); }; $('spe').onclick=function(){ spTool(!SPER); };
+/* 12-10 · 원장님 「연습장은 그냥 넘기면 새로운 페이지가 생성」 · 마지막 쪽에서 ▶ 또는 손가락으로 옆으로 밀면 새 쪽 */
+function spNew(){ if(!SPR) return; var last=SPP.length?SPP[SPP.length-1].o:0; var r=SPR.child('pages').push(); SPWANT=r.key; r.set({o:last+1,t:Date.now()}); }
+function spNext(){ if(SPI>=SPP.length-1) spNew(); else spGo(SPI+1); }
+$('spv').onclick=function(){ spGo(SPI-1); }; $('spx').onclick=spNext;
+$('spa').onclick=spNew;
+/* 12-10 · 「이 페이지 삭제」 · 한 번 더 눌러야 지움 · 쪽이 하나뿐이면 글씨만 비움 */
+$('spd').onclick=function(){ var b=this; if(!SPR||!SPP[SPI]) return; if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent='한 번 더 누르면 지웁니다'; clearTimeout(b.tm); b.tm=setTimeout(function(){ b.classList.remove('sure'); b.textContent='이 페이지 삭제'; },2500); return; }
+  clearTimeout(b.tm); b.classList.remove('sure'); b.textContent='이 페이지 삭제'; var id=SPP[SPI].id; SPR.child('s/'+id).remove(); if(SPP.length>1){ SPWANT=(SPP[SPI-1]||SPP[SPI+1]).id; SPR.child('pages/'+id).remove(); } };
+/* 손가락으로 옆으로 밀면 쪽 넘김(펜으로 쓰는 중에는 손가락이 글씨를 안 씀) */
+(function(){ var S=null; spcv.addEventListener('touchstart',function(e){ if(!SPPEN||e.touches.length!==1) { S=null; return; } S={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
+  spcv.addEventListener('touchend',function(e){ if(!S) return; var t=e.changedTouches[0], dx=t.clientX-S.x, dy=t.clientY-S.y; S=null; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){ if(dx<0) spNext(); else spGo(SPI-1); } },{passive:true}); })();
+function spShow(on){ SPOPEN=on; $('spr').classList.toggle('on',on); $('spb').classList.toggle('on',on); if(on){ spBoxFix(); spStart(); } }
+$('rub').onclick=function(){ var r=$('rul'); r.style.display=r.style.display==='block'?'none':'block'; }; $('rulx').onclick=function(){ $('rul').style.display='none'; };
+$('spb').onclick=function(){ spShow(!SPOPEN); }; $('spc').onclick=function(){ spShow(false); }; $('spq').onclick=function(){ spShow(false); };
+/* 12-14 · 원장님 「가로에서 자료 + 를 누르면 연습장이 눌러짐」 · 패드는 손가락이 칸(다른 화면) 안을 눌러도 바로 위 윗줄 단추로 끌어다 붙임
+   → 윗줄 단추는 손가락이 정말 윗줄에 닿았을 때만 듣습니다 */
+(function(){ var T0=0, top=$('top'); if(!('ontouchstart' in window)) return;
+  top.addEventListener('touchstart',function(){ T0=Date.now(); },{passive:true,capture:true});
+  top.addEventListener('click',function(e){ if(Date.now()-T0>1200){ e.preventDefault(); e.stopPropagation(); } },true); })();
+window.addEventListener('resize',function(){ if(SPOPEN) spBoxFix(); });
+draw();
+/* 12-08 · 원장님 「새 버전이 나왔다는 단추도 안 나와요」 · 관리패드에도 새 판 확인(1분마다 · 화면 다시 켤 때) · 윗줄에 지금 판을 작게 */
+var VER0='';
+function verTxt(b){ var m=String(b||'').match(/(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/); return m?('판 '+m[2]+'-'+m[3]+' '+m[4]+':'+m[5]):''; }
+function verChk(){ run('apiBuild',[],function(b){ if(!b||typeof b!=='string') return;
+  if(!VER0){ VER0=b; var w=$('who'); if(w&&!$('verl')){ var v=document.createElement('span'); v.id='verl'; v.style.cssText='font-size:11px;color:#8C94B4;margin-left:6px;white-space:nowrap'; v.textContent=verTxt(b); w.parentNode.insertBefore(v,w.nextSibling); } return; }
+  if(b===VER0||$('newVer')) return;
+  var a=document.createElement('button'); a.id='newVer'; a.textContent='새 판이 올라왔습니다 · 눌러서 적용';
+  a.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#C8A84B;color:#141A33;font-weight:900;font-size:17px;padding:12px 22px;border:0;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)';
+  a.onclick=function(){ var u='tpad.html?action=tpad&gt='+encodeURIComponent(GT); a.textContent='새 판을 여는 중입니다'; var nest=false; try{ nest=(window.top!==window.parent.parent); }catch(e){ nest=true; } if(!nest){ var l=document.createElement('a'); l.href=u; l.target='_self'; l.style.display='none'; document.body.appendChild(l); l.click(); return; } try{ var mx=setTimeout(function(){},0); for(var i=mx;i>0;i--){ clearTimeout(i); clearInterval(i); } }catch(e){} document.body.className=''; document.body.innerHTML=''; document.body.style.cssText='margin:0;overflow:hidden;background:#141A33'; var f=document.createElement('iframe'); f.src=u; f.setAttribute('allowfullscreen',''); f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#141A33'; document.body.appendChild(f); };   /* 12-08 · 구글 사이트 안은 맨 위 이동이 막히고 이 칸 다시 읽기는 흰 화면 → 화면을 비우고 새 판을 안쪽 칸으로 */
+  document.body.appendChild(a); }); }
+verChk(); setInterval(verChk,60000); document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') verChk(); });
+})();
+</script></body></html>
