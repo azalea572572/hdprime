@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T15:55"><script src="gs.js?202612151555"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T22:23"><script src="gs.js?202612152223"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -334,13 +334,34 @@ var BB=(function(){
   return {log:log,ms:ms,start:start};
 })();
 var BBT={};
+/* 12-16 · 시범학생 「다른 아이로 시험」 · 시범학생 공책에서 아이를 고르면 그 아이 공책(쪽 목록·교재·학습지·답지 그대로)의 시험 사본을 엶
+   필기는 사본에만 · 진짜 아이 공책과 관리패드엔 안 섞임 · 사본은 다음 날 새벽 지움(기록은 남김) · 「시범학생으로 돌아가기」 */
+var TRIAL0=null;
+function trialBtn(){ var b=$('trb'); if(!b){ b=document.createElement('button'); b.id='trb'; b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:30;background:#1B2A6B;color:#E4C877;border:2px solid #C8A84B;border-radius:12px;font-size:14px;font-weight:800;padding:8px 12px'; document.body.appendChild(b); b.onclick=trialClick; }
+  if(TRIAL0){ b.textContent='시험 중 · '+NAME.replace(/^시험·/,'')+' 공책 사본 · 시범학생으로 돌아가기'; b.style.display=''; }
+  else if(NAME==='시범학생'&&ROLE==='k'){ b.textContent='다른 아이로 시험'; b.style.display=''; }
+  else b.style.display='none'; }
+function trialClick(){
+  if(TRIAL0){ var t=TRIAL0; TRIAL0=null; openRoom(t.room,t.key,t.name); return; }
+  msg('아이 목록을 받는 중',1500);
+  call('apiNbTrialKids',[ROOM],function(r){ if(!r||!r.ok){ msg((r&&r.msg)||'목록을 받지 못했습니다',2500); return; }
+    var o=document.createElement('div'); o.id='trl'; o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;background:rgba(20,26,51,.92);overflow:auto;padding:24px';
+    var h='<div style="color:#E4C877;font-size:20px;font-weight:900;margin-bottom:6px">어느 아이 공책으로 시험할까요</div><div style="color:#fff;font-size:14px;margin-bottom:14px">그 아이 교재·학습지·답지 그대로 사본을 엽니다 · 쓴 것은 사본에만 남고 내일 새벽 지워집니다</div><div style="display:flex;flex-wrap:wrap;gap:8px">';
+    (r.list||[]).forEach(function(k){ h+='<button data-h="'+k.h+'" data-n="'+k.n+'" style="background:#fff;color:#1B2A6B;border:0;border-radius:10px;font-size:16px;font-weight:800;padding:10px 14px">'+k.n+'</button>'; });
+    h+='</div><button id="trx" style="margin-top:18px;background:#C8A84B;color:#141A33;border:0;border-radius:10px;font-size:16px;font-weight:900;padding:10px 18px">닫기</button>';
+    o.innerHTML=h; document.body.appendChild(o);
+    o.onclick=function(e){ var t=e.target; if(t.id==='trx'){ o.remove(); return; } var hh=t.getAttribute&&t.getAttribute('data-h'); if(!hh) return;
+      t.textContent='여는 중…'; call('apiNbTrialOpen',[ROOM,hh],function(q){ if(!q||!q.ok){ msg((q&&q.msg)||'열지 못했습니다',2500); o.remove(); return; }
+        o.remove(); TRIAL0={room:ROOM,key:KEY,name:NAME}; try{ BB.log('trial',{to:q.room.slice(0,6)}); }catch(e){} openRoom(q.room,'','시험·'+q.name); }); };
+  });
+}
 function openRoom(room,key,name){
   if(typeof kfolSet==='function'){ kfolSet(true); KFPID=''; }   /* 12-08 · 아이 공책을 새로 열면 「학생화면」 다시 켜짐 */
   if(RR){ RR.child('pages').off(); RR.child('live').off(); RR.child('books').off(); RR.child('ansok').off(); RR.child('q').off(); RR.child('dq').off(); RR.child('hwreq').off(); RR.child('treq').off(); RR.child('tst').off(); RR.child('hwok').off(); RR.child('qx').off(); RR.child('fbst').off(); if(ROLE==='t'&&!AFOL) RR.child('live/t').remove(); }
   if(window.ANS&&ANS.on){ ANS.kid=null; ansClose(); }   /* 11-27 · 다른 공책으로 가면 답지 닫기 */
   if(SREF) SREF.off(); if(KREF) KREF.off(); SREF=null; KREF=null;
   PAGES=[]; P=0; STK={}; STKR={}; LIVE={}; ALLP={}; BOOKS={}; MINE=[];
-  ROOM=room; KEY=key; NAME=name; RR=DB.ref('r/'+ROOM); try{ BB.start(RR); }catch(e){} SEL=null; LSO=false; try{ lsoBtn(); }catch(e){}   /* 12-10 · 올가미 단추는 시범학생 공책에만 */
+  ROOM=room; KEY=key; NAME=name; RR=DB.ref('r/'+ROOM); try{ BB.start(RR); }catch(e){} try{ setTimeout(trialBtn,0); }catch(e){} SEL=null; LSO=false; try{ lsoBtn(); }catch(e){}   /* 12-10 · 올가미 단추는 시범학생 공책에만 */
   if(ROLE==='k'){ FAV=[]; RR.child('fav').once('value').then(function(s){ var v=s.val(); FAV=Array.isArray(v)?v:[]; favDraw(); }).catch(function(){}); }   /* 12-10 · 아이 모아 둔 색 */
   FBST={}; FBSTN=0; var fb1=0; RR.child('fbst').on('value',function(s){ FBST=s.val()||{}; if(!fb1&&RR){ fb1=1; try{ var u=firebase.auth().currentUser; RR.child('fbstlog').push({open:1,v:String(VER0||'').slice(0,30),nf:Object.keys(FBST).length,r:ROLE,au:u?(u.isAnonymous?'anon':'user'):'none',t:Date.now()}); }catch(e){} } });   /* 12-10 · 저장소 시범 (시범학생 공책에만 있음) */
   BOOK='main'; try{ BOOK=localStorage.getItem('nbb_'+ROOM)||'main'; }catch(e){}
