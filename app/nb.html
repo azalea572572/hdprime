@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T07:17"><script src="gs.js?202612150717"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T07:23"><script src="gs.js?202612150723"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -324,7 +324,7 @@ function openRoom(room,key,name){
   RR.child('books').on('value',function(s){ BOOKS=s.val()||{}; if(BOOK!=='main'&&(!BOOKS[BOOK]||BOOKS[BOOK].x||bkLocked(BOOK))) setBook('main'); bkLabel(); });
   WRG={}; RR.child('wrong').on('value',function(s){ WRG=s.val()||{}; if(curPage()) drawAll(); });   /* 12-08 · 다시 풀 문제 표시 */
   RR.child('pages').on('value',function(s){ ALLP=s.val()||{}; takePages(ALLP); if(AFOL) afolFollow(); });
-  var LVQ=0; RR.child('live').on('value',function(s){ LIVE=s.val()||{}; if(LVQ) return; LVQ=requestAnimationFrame(function(){ LVQ=0; drawOv(); if(AFOL) afolFollow(); tpip(); kfolAuto(); }); });   /* 12-15 오후 · 원장님 「단추·펜이 늦게 먹어요」 · 실시간 소식은 한 화면에 한 번만 그림 */
+  RR.child('live').on('value',function(s){ LIVE=s.val()||{}; drawOv(); if(AFOL) afolFollow(); tpip(); kfolAuto(); });
   QS={}; RR.child('q').on('value',function(s){ QS=s.val()||{}; qBtn(); drawAll(); qxMark(); });
   TST={}; RR.child('tst').on('value',function(s){ TST=s.val()||{}; drawAll(); if($('tsp')&&$('tsp').style.display==='block') tsOpen(); });   /* 12-08 · 테스트 본 쪽 · 점수 */
   QX=null; QXSET=''; if(ROLE==='k') RR.child('qx').on('value',function(s){ QX=s.val(); tpip(); });
