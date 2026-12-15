@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T04:26"><script src="gs.js?202612150426"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T04:40"><script src="gs.js?202612150440"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2741,7 +2741,7 @@ if(GM==='t'&&!EMB&&!NBIN){ var gb=document.createElement('button'); gb.id='gateB
   document.body.appendChild(gb); }
 /* 12-08 · 미러링용 QR로 연 화면 · 선생님(시범 선생님)이 지금 보는 공책 쪽을 TV 등에 그대로 · 메뉴 없음 */
 var MIR=null; try{ var mj=$('mirj').textContent; if(mj&&mj.indexOf('__')!==0) MIR=JSON.parse(mj); }catch(e){}
-function mirFit(){ var d=Math.max(1.5,Math.min(3,window.devicePixelRatio||1)), w=Math.round(innerWidth*d), h=Math.round(innerHeight*d), k=Math.min(1,3840/Math.max(w,h)); bvc.width=Math.round(w*k); bvc.height=Math.round(h*k); try{ if(KG) kgDraw(); else bvDraw(); }catch(e){} }
+function mirFit(){ var d=Math.min(2,window.devicePixelRatio||1),   /* 12-15 · 원장님 「미러링 폰이 뜨거워요」 · 화면 실제 밀도까지만(최대 2배) */ w=Math.round(innerWidth*d), h=Math.round(innerHeight*d), k=Math.min(1,2600/Math.max(w,h)); bvc.width=Math.round(w*k); bvc.height=Math.round(h*k); try{ if(KG) kgDraw(); else bvDraw(); }catch(e){} }
 window.addEventListener('resize',function(){ if(MIR) setTimeout(mirFit,150); });
 /* 12-12 · 원장님 「미러링 첫 화면에 로고와 아이들에게 하는 좋은 말」 · 선생님이 들어오기 전 · 10초마다 바뀜 · 문구는 MIRQ 에 더하면 됨 */
 var MIRQ=['스스로 알아챈 것은 오래 남습니다','모르는 건 부끄러운 게 아니라, 알아 갈 차례라는 뜻입니다','틀린 문제가 오늘 나를 가장 많이 키웁니다','별표 하나가 다음 시간의 내 실력이 됩니다','끝까지 풀어 낸 한 문제가 대충 본 열 문제보다 큽니다','답보다 먼저, 무엇을 구하는지 말해 봅니다','막히면 한 줄만 더 써 봅니다','어제의 나보다 한 문제 더','천천히 해도 괜찮습니다. 멈추지만 않으면 됩니다','내 손으로 쓴 풀이가 진짜 내 실력입니다','작은 「아하!」가 모여 수학이 됩니다','오늘도 스스로 해내는 하루'], MIRT=0;
@@ -2773,7 +2773,7 @@ function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big'
   DB.ref('r/'+(MIR.mb||MIR.b)+'/mir').on('value',function(s){ KG.sel=s.val()||{}; var mine=Object.keys(KG.sel).filter(function(r){ return KG.sel[r].n===KG.n; });
     KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
     mine.forEach(function(r){ if(!KG.kids.some(function(o){ return o.r===r; })) kgAdd(KG.sel[r].nm||'',r); }); kgDraw(); });
-  setInterval(kgDraw,1000); kgDraw(); }
+  setInterval(kgDraw,5000); kgDraw(); }   /* 12-15 · 1초마다 다시 그리던 것을 5초로 (발열) · 필기·자리 바뀜은 그때그때 바로 */
 function kgAdd(nm,r){ var o={n:nm,r:r,live:null,pid:'',pg:null,stk:{},stkr:{},fy:null,lt:0,ev:[],R:DB.ref('r/'+r)}; KG.kids.push(o);
     o.R.child('live/k').on('value',function(s){ var v=s.val(); o.live=v; if(v&&v.pid&&v.pid!==o.pid){ if(o.pid) o.ev.push(Date.now(),Date.now()); kgPage(o,v.pid); }
       if(v&&v.cur){ try{ var q=dec(v.cur).p; q=q[q.length-1]; if(q) o.fy=q[1]; }catch(e){} } else if(v&&v.y!=null) o.fy=v.y; kgDraw(); }); }
