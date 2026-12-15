@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T07:23"><script src="gs.js?202612150723"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T07:24"><script src="gs.js?202612150724"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -243,7 +243,7 @@ function cvFit(){
 }
 /* 12-15 · HD 겹 · 교재 그림만 화면 해상도로 보이는 부분에 다시 그려 공책 위에 곱하기(multiply)로 겹침 · 필기는 공책 판 그대로 비침 · 확대·옮기는 동안은 숨김 */
 var HDON=false, HDC=null;
-function hdOk(){ var pg=curPage(); return !!(pg&&pg.f&&!pg.cr&&!AFOL&&BG[pg.f+'|'+pg.n]&&BG[pg.f+'|'+pg.n].naturalWidth); }
+function hdOk(){ return false;   /* 12-15 오후 · 원장님 「쓰다 보면 쪽이 화면에서 없어져요」 · 선명판 겹층을 잠시 끔 */ var pg=curPage(); return !!(pg&&pg.f&&!pg.cr&&!AFOL&&BG[pg.f+'|'+pg.n]&&BG[pg.f+'|'+pg.n].naturalWidth); }
 function hdCv(){ if(HDC) return HDC; HDC=document.createElement('canvas'); HDC.id='hd'; HDC.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;mix-blend-mode:multiply;display:none'; $('wrap').appendChild(HDC); return HDC; }
 function hdSet(on){ on=!!on&&hdOk(); if(on===HDON){ if(on) hdPaint(); return; } HDON=on; drawAll(); try{ drawOv(); }catch(e){} if(on) hdPaint(); else if(HDC) HDC.style.display='none'; }
 function hdOff(){ if(!HDON) return; HDON=false; if(HDC) HDC.style.display='none'; drawAll(); try{ drawOv(); }catch(e){} }
