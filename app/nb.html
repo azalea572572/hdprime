@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T00:47"><script src="gs.js?202612150047"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T00:49"><script src="gs.js?202612150049"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -84,11 +84,11 @@ body.tea .konly{display:none}
 body.tea .c.tonly{display:inline-block}
 /* 12-08 · 관리패드 안 공책 칸 메뉴 한 줄로 (원장님 「선생님 화면의 반이 메뉴로 가득」) · 자주 쓰는 것만 · 나머지는 「더보기」 · 아이 바꾸기는 ← (명단) 과 맨 위 요청 줄 */
 /* 12-08 · 메뉴는 왼쪽 세로 줄 · 아이 공책이 칸을 가득 (원장님 「메뉴가 세로로 왠만큼 나오고 아이 화면이 가득차게」) */
-body.nbin #bar{top:0;bottom:0;left:0;right:auto;width:72px;min-height:0;flex-direction:row;flex-wrap:wrap;align-content:flex-start;align-items:center;overflow-y:auto;overflow-x:hidden;gap:4px;padding:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.nbin #bar{top:0;bottom:0;left:0;right:auto;width:78px;min-height:0;flex-direction:row;flex-wrap:wrap;align-content:flex-start;align-items:center;overflow-y:auto;overflow-x:hidden;gap:4px;padding:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 body.nbin #bar::-webkit-scrollbar{display:none}
 body.nbin #bar b{font-size:12px;white-space:normal;text-align:center;margin:0;word-break:keep-all;line-height:1.2}
 body.nbin #bar #bk{height:auto;min-height:46px;font-size:13px;padding:2px;border-width:1.5px;white-space:normal;line-height:1.15}
-body.nbin #bar .t{width:100%;min-width:0;height:34px;font-size:11px;font-weight:800;padding:0 2px;white-space:normal;line-height:1.15;flex-shrink:0}   /* 12-14 · 원장님 「옆 줄이 잘 안 찍혀요 · 아이콘·메뉴 칸 더 크게」 */
+body.nbin #bar .t{width:100%;min-width:0;height:37px;font-size:12px;font-weight:800;padding:0 2px;white-space:normal;line-height:1.15;flex-shrink:0}   /* 12-14 · 원장님 「옆 줄이 잘 안 찍혀요 · 아이콘·메뉴 칸 더 크게」 */
 body.nbin #bar .c{flex-shrink:0;align-self:center;margin-left:calc(50% - 20px);margin-right:calc(50% - 20px)}
 body.nbin #bar>*{width:100%}
 #pgr{display:none}
@@ -107,13 +107,13 @@ body.nbin #pgj,body.nbin #bar #pv,body.nbin #bar #nx,body.nbin #bar #pg{display:
 #lsm button{min-width:96px;height:44px;border:0;border-radius:10px;background:#1B2A6B;color:#fff;font-size:16px;font-weight:800;font-family:inherit}
 #lsm button[data-lm=nx]{background:#C8A84B;color:#141A33}
 body.nbin #bar>.c{width:auto}
-body.nbin #bar #mcol{width:26px!important;height:26px!important;min-width:0!important;padding:0!important;border-radius:50%!important;margin:3px calc(25% - 15px)!important;font-size:16px;line-height:1;flex:0 0 auto}
-body.nbin #bar .c{width:26px!important;height:26px!important;min-width:0!important;margin:3px calc(25% - 15px)!important;border-width:2px!important}   /* 12-14 · 원장님 「펜 색깔은 작은 칸 하나 정도로」 · 두 개씩 */
-body.nbin #bar .t.h2{width:calc(50% - 2px);padding:0;height:32px}   /* 12-14 · 원장님 「메뉴 칸이 너무 두꺼워요 · 더 슬림하게」 */
-body.nbin #bar .t.h2 svg{transform:scale(.82)}   /* 12-14 · 원장님 「메뉴는 정사각형으로 더 작게」 */
-body.nbin #bar .t.h3{width:calc(33.3% - 3px);padding:0;height:28px}
-body.nbin #bar .t span{font-size:8.5px!important}
-body.nbin #bar #grd{height:32px;flex-direction:row;gap:4px}
+body.nbin #bar #mcol{width:28px!important;height:28px!important;min-width:0!important;padding:0!important;border-radius:50%!important;margin:3px calc(25% - 16px)!important;font-size:17px;line-height:1;flex:0 0 auto}
+body.nbin #bar .c{width:28px!important;height:28px!important;min-width:0!important;margin:3px calc(25% - 16px)!important;border-width:2px!important}   /* 12-14 · 원장님 「펜 색깔은 작은 칸 하나 정도로」 · 두 개씩 */
+body.nbin #bar .t.h2{width:calc(50% - 2px);padding:0;height:35px}   /* 12-15 중간 크기 · 12-14 · 원장님 「메뉴 칸이 너무 두꺼워요 · 더 슬림하게」 */
+body.nbin #bar .t.h2 svg{transform:scale(.9)}   /* 12-14 · 원장님 「메뉴는 정사각형으로 더 작게」 */
+body.nbin #bar .t.h3{width:calc(33.3% - 3px);padding:0;height:31px}
+body.nbin #bar .t span{font-size:9px!important}
+body.nbin #bar #grd{height:35px;flex-direction:row;gap:4px}
 body.nbin #bar #pv,body.nbin #bar #nx{width:calc(50% - 2px)}
 #bar .t.ic{display:inline-flex;align-items:center;justify-content:center;flex-direction:column}
 #bar .t.ic.on svg path[stroke="currentColor"]{stroke:#141A33}   /* 12-14 · 원장님 「굵기·채점·펜·지우개를 아이콘으로 · 두 개씩 옆에」 */
@@ -124,7 +124,7 @@ body.nbin #pg{text-align:center;font-size:12px;flex-shrink:0}
 #khome{display:none!important} body.nbin #bar #tsq{order:-1;height:30px;font-size:10.5px;font-weight:900;padding:0 2px;background:#2E4BA8;border-color:#5B8DEF;color:#fff}
 #tqB{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:44;background:#1B2A6B;color:#fff;border:2px solid #C8A84B;border-radius:12px;padding:6px 10px;font-weight:900;font-size:15px;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}#tqB button{border:0;border-radius:8px;background:#C8A84B;color:#141A33;font-weight:900;font-size:14px;padding:6px 10px;font-family:inherit}
 .tqc{min-width:44px;height:36px;border-radius:8px;border:2px solid #33427A;background:#141A33;color:#fff;font-weight:900;font-size:14px;font-family:inherit}.tqc.on{background:#C8A84B;color:#141A33;border-color:#C8A84B}
-body.nbin #bar #hwm{order:-1;height:32px;font-size:11px;font-weight:900;padding:0 2px;line-height:1.1;color:#fff}
+body.nbin #bar #hwm{order:-1;height:35px;font-size:12px;font-weight:900;padding:0 2px;line-height:1.1;color:#fff}
 body.nbin #bar #clsb{display:none!important}
 body.nbin #bar #khome{display:inline-flex!important;order:-3;height:38px;min-height:0;padding:0;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
 body.nbin #kids,body.nbin #bar .sep{display:none!important}
@@ -2239,11 +2239,11 @@ function clsOpen(){
 function clsClose(){ var d=$('clsP'); if(d) d.style.display='none'; clearInterval(CLS.tm); }
 function clsSet(o){ if(!CLS.ref) return; var u={at:Date.now()}; for(var k in o) u[k]=o[k]; CLS.ref.update(u); }
 /* 12-14 · 원장님 「수업관리는 숙제 관리라고만 · 화살표 자리에 숙제관리 · 안 했으면 빨간색 체크해주세요 · 되어 있으면 초록 · 매우잘함 보통 덜함 · 중간에도 수정」 · cls/날짜/prev 그대로 씀 */
-function hwmDraw(){ var b=$('hwm'); if(!b) return; var on=NBIN&&ROLE==='t'&&!!RR&&!AFOL&&!!KEY; b.style.display=on?'':'none'; if($('tsq')) $('tsq').style.display=on?'':'none'; if(!on) return; var v=(CLS.v||{}).prev;
+function hwmDraw(){ var b=$('hwm'); if(!b) return; var on=NBIN&&ROLE==='t'&&!!RR&&!AFOL&&!!KEY; b.style.display=on?'':'none'; if($('tsq')) $('tsq').style.display=(on&&TQON)?'':'none'; if(!on) return; var v=(CLS.v||{}).prev;
   b.textContent=v?('숙제 · '+v):'숙제 체크해 주세요'; b.style.background=v?'#1E8E4E':'#D93025'; b.style.borderColor=v?'#1E8E4E':'#D93025'; }
 function daySync(){ clearTimeout(daySync.t); daySync.t=setTimeout(function(){ if(ROLE==='t'&&KEY) call('apiNbDaySync',[KEY],function(){}); },1800); }
 /* 12-14 · 테스트 봐주세요 · 선생님: 단원 → 쪽 → 시간 → 시작 · 아이: 위 띠에 남은 시간 · 제출 · 선생님: 점수 */
-var TQ={on:'',v:null,ref:null,tm:0,seen:''};
+var TQ={on:'',v:null,ref:null,tm:0,seen:''}, TQON=false;   /* 12-15 · 원장님 「테스트는 버튼을 없애고 코드에만」 · true 로 바꾸면 다시 보임 */
 function tqDay(){ return wrgDay(); }
 function tqPick(){ var d=$('tqP'); if(!d){ d=document.createElement('div'); d.id='tqP'; d.style.cssText='position:fixed;inset:0;z-index:46;background:rgba(10,14,30,.6);display:flex;align-items:flex-start;justify-content:center;padding:40px 10px;overflow:auto'; document.body.appendChild(d);
     d.addEventListener('click',function(e){ if(e.target===d){ d.style.display='none'; return; } var b=e.target.closest('[data-q]'); if(!b) return; var a=b.getAttribute('data-q');
