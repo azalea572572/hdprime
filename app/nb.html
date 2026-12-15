@@ -2802,10 +2802,10 @@ function kgPaint(){ var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, NC
   if(NK>0&&NK<NC0){ U.push(NC0-NK+1); for(var u=1;u<NK;u++) U.push(1); } else for(var u=0;u<NC0;u++) U.push(1); NC=U.length; var XS=[0]; U.forEach(function(x,i){ XS.push(XS[i]+x*CW/NC0); });
   g.setTransform(1,0,0,1,0,0); g.fillStyle='#141A33'; g.fillRect(0,0,CW,CH);
   /* 12-15 · 원장님 「미러링 화면에 아이들이 없을 때는 학원 로고나 좋은 글귀」 */
-  if(!NK){ var QT=['오늘 푼 한 문제가 내일의 실력이 됩니다','틀린 문제는 다시 풀 때 내 것이 됩니다','천천히, 정확하게, 끝까지','생각하는 시간도 공부입니다','어제보다 한 걸음 더','모르는 것을 아는 것이 시작입니다'], qi=(Math.floor(Date.now()/60000)*2+((KG&&KG.n)||1)-1)%QT.length, U0=Math.min(CW,CH*1.8);
+  if(!NK){ var QT=['오늘 푼 한 문제가 내일의 실력이 됩니다','틀린 문제는 다시 풀 때 내 것이 됩니다','천천히, 정확하게, 끝까지','생각하는 시간도 공부입니다','어제보다 한 걸음 더','모르는 것을 아는 것이 시작입니다','배우고 때때로 익히면 또한 기쁘지 아니한가|공자 · 논어','아는 것이 힘이다|프랜시스 베이컨','천재는 1%의 영감과 99%의 노력으로 이루어진다|토머스 에디슨','기하학에는 왕도가 없다|유클리드','수학은 과학의 여왕이다|카를 프리드리히 가우스','천 리 길도 한 걸음부터|속담','낙숫물이 댓돌을 뚫는다|속담','시작이 반이다|속담','티끌 모아 태산|속담','나는 생각한다, 그러므로 나는 존재한다|르네 데카르트'], qi=(Math.floor(Date.now()/60000)*2+((KG&&KG.n)||1)-1)%QT.length, U0=Math.min(CW,CH*1.8);
     g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#C8A84B'; g.font='900 '+Math.round(U0*0.075)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('흥덕프라임학원',CW/2,CH*0.42);
     g.fillStyle='#C8A84B'; g.fillRect(CW/2-U0*0.12,CH*0.5,U0*0.24,Math.max(2,CH*0.004));
-    g.fillStyle='#fff'; g.font='700 '+Math.round(U0*0.035)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText(QT[qi],CW/2,CH*0.6); g.textAlign='start'; g.textBaseline='alphabet'; return; }
+    g.fillStyle='#fff'; g.font='700 '+Math.round(U0*0.035)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; var qq=String(QT[qi]).split('|'); g.fillText(qq[0],CW/2,CH*0.6); if(qq[1]){ g.fillStyle='#C8A84B'; g.font='600 '+Math.round(U0*0.024)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('— '+qq[1],CW/2,CH*0.68); } g.textAlign='start'; g.textBaseline='alphabet'; return; }
   for(var i=0;i<NC;i++){ var o=S[i], x0=Math.round(XS[i]), w0=Math.round(XS[i+1])-x0-(i<NC-1?4:0);
     /* 12-15 · 원장님 「무조건 세로형」 · 칸이 넓어도 공책 세로 비율로 가운데 */ var wmx=Math.round((CH-hh)*0.72); if(w0>wmx){ x0+=Math.round((w0-wmx)/2); w0=wmx; }
     g.setTransform(1,0,0,1,0,0); g.fillStyle='#1B2A6B'; g.fillRect(x0,0,w0,hh); var fz=Math.round(Math.min(hh*0.42,w0/7)); g.font='900 '+fz+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
