@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T02:55"><script src="gs.js?202612150255"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:05"><script src="gs.js?202612150305"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2664,6 +2664,7 @@ function verCheck(){
   google.script.run.withSuccessHandler(function(b){
     if(!b) return; if(!VER0){ VER0=b; return; }
     if(b===VER0||$('newVer')) return;
+    if(MIR){ location.reload(); return; }   /* 12-15 · 원장님 「미러링도 새로고침 되게」 · TV는 누를 사람이 없어 새 판이면 저절로 */
     var a=document.createElement('button'); a.id='newVer'; a.textContent='새 판('+String(b).split('-')[0]+')이 올라왔습니다 · 눌러서 적용';   /* 12-01 · 주소가 보이는 링크 대신 단추 (길게 눌러 주소 복사 안 되게) */
     var go=PADURL?(PADURL+(PRF?'&t='+PRF:'')+((AFOL||AFQ)?'&af=1':'')+(GM?'&g='+GM:'')+(KT?'&kt='+KT:'')):'';
     /* 12-03 · 답지 태블릿은 새 판을 저절로 받음 (원장님 「답지도 새로운 버전이 바로 뜨게」) · 누를 사람이 없는 화면이라서 */
@@ -2780,6 +2781,7 @@ function kgPaint(){ var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, NC
     g.fillStyle='#C8A84B'; g.fillRect(CW/2-U0*0.12,CH*0.5,U0*0.24,Math.max(2,CH*0.004));
     g.fillStyle='#fff'; g.font='700 '+Math.round(U0*0.035)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText(QT[qi],CW/2,CH*0.6); g.textAlign='start'; g.textBaseline='alphabet'; return; }
   for(var i=0;i<NC;i++){ var o=S[i], x0=Math.round(XS[i]), w0=Math.round(XS[i+1])-x0-(i<NC-1?4:0);
+    /* 12-15 · 원장님 「무조건 세로형」 · 칸이 넓어도 공책 세로 비율로 가운데 */ var wmx=Math.round((CH-hh)*0.72); if(w0>wmx){ x0+=Math.round((w0-wmx)/2); w0=wmx; }
     g.setTransform(1,0,0,1,0,0); g.fillStyle='#1B2A6B'; g.fillRect(x0,0,w0,hh); var fz=Math.round(Math.min(hh*0.42,w0/7)); g.font='900 '+fz+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
     if(o){ var sp=kgSpeed(o), pn=o.pg?(o.pg.f&&!o.pg.ph?((o.pg.an||o.pg.n)+'쪽'):'빈 쪽'):''; g.font='800 '+Math.round(Math.min(hh*0.5,w0/9))+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillStyle=sp[1]; g.fillText('● '+sp[0]+(pn?'  ·  '+pn:''),x0+w0/2,hh*0.52); }
     else { g.fillStyle='#5B6587'; g.fillText('빈 자리',x0+w0/2,hh/2); }
@@ -2800,7 +2802,7 @@ function kgPaint(){ var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, NC
     Object.keys(o.stkr).forEach(function(k3){ try{ stickerDraw(g,o.stkr[k3]); }catch(e){} });
     g.restore(); }
   g.setTransform(1,0,0,1,0,0); }
-function mirStart(){ document.body.classList.add('mir'); try{ window.top.postMessage({note:'mir'},'*'); }catch(e){} mirFit(); CFG=MIR.cfg; fbReady().then(function(){ if(mirMode()!=='t'&&MIR.k){ kgStart(mirMode()); return; } bvOpen({room:MIR.b,name:MIR.n}); }).catch(function(e){ document.body.classList.remove('mir'); msg('연결하지 못했습니다 · '+((e&&e.message)||''),0); }); }
+function mirStart(){ document.body.classList.add('mir'); (function(){ var r=document.createElement('button'); r.textContent='↻'; r.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99;width:44px;height:44px;border-radius:22px;border:1px solid #C8A84B;background:rgba(20,26,51,.6);color:#E4C877;font-size:22px;opacity:.5'; r.onclick=function(){ location.reload(); }; document.body.appendChild(r); })(); try{ window.top.postMessage({note:'mir'},'*'); }catch(e){} mirFit(); CFG=MIR.cfg; fbReady().then(function(){ if(mirMode()!=='t'&&MIR.k){ kgStart(mirMode()); return; } bvOpen({room:MIR.b,name:MIR.n}); }).catch(function(e){ document.body.classList.remove('mir'); msg('연결하지 못했습니다 · '+((e&&e.message)||''),0); }); }
 if(MIR) mirStart(); else if(EMB) parent.postMessage({note:'ready'},'*'); else if(KT){ var DEVK=''; try{ DEVK=localStorage.getItem('hp_gate')||''; }catch(e){} msg('공책을 여는 중입니다',0); try{ fbJs(); }catch(e){}
   /* 12-14 · 원장님 「시중 앱처럼 바로」 · 같은 입구 표로 다시 열면(앱 다시 열기·새로고침) 지난번 받은 것으로 바로 열고 서버 확인은 뒤에서 */
   var NC='nbc_'+GM+'_'+KT, NC0=null; try{ NC0=JSON.parse(localStorage.getItem(NC)||'null'); }catch(e){}
