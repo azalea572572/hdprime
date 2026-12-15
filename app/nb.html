@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T00:53"><script src="gs.js?202612150053"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T00:55"><script src="gs.js?202612150055"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1075,7 +1075,8 @@ function zClamp(k,x,y){
   y=kh<=w.height?(w.height-kh)/2-by:Math.min(-by,Math.max(w.height-kh-by,y));
   return [x,y];
 }
-function tzNote(k){ if(!NBIN||ROLE!=='t'||AFOL) return; var kk=Math.round(Math.min(4,Math.max(0.4,k))*20)/20; if(tzNote.k===kk) return; tzNote.k=kk; clearTimeout(tzNote.t); tzNote.t=setTimeout(function(){ var w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage({note:'tzoom',on:kk>1.02,k:kk},'*'); }catch(x){} } },160); }   /* 12-14 · 원장님 「기본은 반반 · 크게 늘리고 줄이면 비율이 계속 바뀌게」 · 확대 배율을 그대로 알림 */   /* 12-13 · 관리패드에 확대 알림 → 답지 칸 줄이고 공책 칸 넓힘 (원장님) */
+window.addEventListener('resize',function(){ tzNote.rz=Date.now(); });   /* 12-15 · 칸 크기가 바뀌어 생긴 확대 값은 알리지 않음(출렁임 막기) */
+function tzNote(k){ if(!NBIN||ROLE!=='t'||AFOL) return; if(Date.now()-(tzNote.rz||0)<700) return; var kk=Math.round(Math.min(4,Math.max(0.4,k))*20)/20; if(tzNote.k===kk) return; tzNote.k=kk; clearTimeout(tzNote.t); tzNote.t=setTimeout(function(){ var w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage({note:'tzoom',on:kk>1.02,k:kk},'*'); }catch(x){} } },160); }   /* 12-14 · 원장님 「기본은 반반 · 크게 늘리고 줄이면 비율이 계속 바뀌게」 · 확대 배율을 그대로 알림 */   /* 12-13 · 관리패드에 확대 알림 → 답지 칸 줄이고 공책 칸 넓힘 (원장님) */
 /* 12-14 · 원장님 「나갔다 들어와도 원래 화면 그대로」 · 선생님 공책 확대 배율·보던 곳을 패드에 적어 두고 다시 열면 그대로 */
 var ZRR='', ZR0=null;
 function zSave(){ if(ROLE!=='t'||AFOL||!fit.k||!PAGES[P]||!ROOM||ZRR!==ROOM) return; try{ var f0=fit.k*Z.k; localStorage.setItem('nb_z_'+ROOM,JSON.stringify({p:PAGES[P].id,k:Z.k,u:(W*fit.k/2-Z.x)/f0,v:(H*fit.k/2-Z.y)/f0})); }catch(e){} }
@@ -2008,7 +2009,7 @@ function ansMark(c){ try{ var g=c.getContext('2d'), W=c.width, H=c.height, bw=Ma
   g.restore(); }catch(e){} }
 function avApply(){ try{ azNote(AV.z); }catch(e){} if(AVRAF) return; AVRAF=requestAnimationFrame(function(){ AVRAF=0; if(AV.y<-120){ var dm=$('ansMore'), dr=$('ansMoreR'); if(dm) dm.style.display='none'; if(dr) dr.style.display='none'; } var c=$('ansC'); c.style.transformOrigin='0 0'; c.style.transform='translate3d('+AV.x+'px,'+AV.y+'px,0) scale('+AV.z+')'; }); }
 /* 12-14 · 원장님 「답지쪽을 확대 축소해도 칸이 커지고 작아지게 · 양쪽 다 · 더 자유롭게」 · 답지 확대 배율도 관리패드에 알림 */
-function azNote(k){ if(!AFOL) return; var kk=Math.round(Math.min(5,Math.max(1,k))*20)/20; if(azNote.k===kk) return; azNote.k=kk; clearTimeout(azNote.t); azNote.t=setTimeout(function(){ var w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage({note:'azoom',k:kk},'*'); }catch(x){} } },160); }
+function azNote(k){ if(!AFOL) return; if(Date.now()-(tzNote.rz||0)<700) return; var kk=Math.round(Math.min(5,Math.max(1,k))*20)/20; if(azNote.k===kk) return; azNote.k=kk; clearTimeout(azNote.t); azNote.t=setTimeout(function(){ var w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage({note:'azoom',k:kk},'*'); }catch(x){} } },160); }
 function avReset(){ AV.z=1; AV.x=0; AV.y=0; avClamp(); avApply(); }
 function avZoomAt(z,px,py){ z=Math.max(1,Math.min(5,z)); var ux=(px-AV.x)/AV.z, uy=(py-AV.y)/AV.z; AV.z=z; AV.x=px-ux*z; AV.y=py-uy*z; avClamp(); avApply(); }
 function avSharp(){ clearTimeout(AVSH); AVSH=setTimeout(function(){ try{ ansRender(); }catch(e){} if(ANS.big===ANS.a+'|'+ANS.n) return; if(ANS.a&&!ANS.sol&&!ansTall()&&(AV.z>1.9||$('ansC').width<1600)) ansPdf(ANS.n,AV.z); },250); }   /* 12-12 · 원장님 「왼쪽 답지가 흐려요」 · 서울 2200px 그림이 있으면 PDF(스캔이라 더 흐림)로 바꿔 그리지 않음 */   /* 12-08 · 2200px 그림이면 두 배 확대까지는 그림 그대로(무거운 PDF를 안 부름) */   /* 12-06 · 확대하면 늘 또렷하게 다시 (원장님 「화질이 너무 별로」) */
