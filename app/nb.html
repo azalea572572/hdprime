@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:11"><script src="gs.js?202612150811"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:12"><script src="gs.js?202612150812"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1253,7 +1253,7 @@ function selDrop(){ if(!SEL||!SREF) return; var nk=[];
 cv.addEventListener('pointerdown',function(e){
   if(TZG&&e.pointerType==='touch') return;
   if(e.pointerType==='touch'){
-    if(ROLE==='k'&&(((e.width||0)>34||(e.height||0)>34)||(cur&&cur.touch))){ e.preventDefault(); return; }   /* 12-15 · 아이 공책 · 손바닥이나 쓰는 중 닿은 다른 손은 무시(확대·쪽 밀림 없음) */
+    if(ROLE==='k'&&(((e.width||0)>34||(e.height||0)>34)||(cur&&cur.touch&&cur.p&&cur.p.length>8))){ e.preventDefault(); return; }   /* 두 손가락을 거의 같이 대면(획이 아직 짧으면) 확대는 그대로 */   /* 12-15 · 아이 공책 · 손바닥이나 쓰는 중 닿은 다른 손은 무시(확대·쪽 밀림 없음) */
     TP[e.pointerId]={x:e.clientX,y:e.clientY};
     if(tpL().length>=2){ e.preventDefault(); if(DRAG){ DRAG=null; drawAll(); } if(cur&&cur.touch){ cur=null; drawAll(); liveSet({cur:null,force:1}); } PAN=null; pinchStart(); return; }
     if((STMODE||ROLE==='t')&&curPage()&&stickerGrab(pos(e))){   /* 11-29 · 선생님은 붙인 스티커를 손가락으로 다시 만지면 옮기기·크기·떼기 (원장님 말씀) */ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} return; }
