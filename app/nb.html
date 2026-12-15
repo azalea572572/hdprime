@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:21"><script src="gs.js?202612150321"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:23"><script src="gs.js?202612150323"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2686,7 +2686,7 @@ function verCheck(){
   google.script.run.withSuccessHandler(function(b){
     if(!b) return; if(!VER0){ VER0=b; return; }
     if(b===VER0||$('newVer')) return;
-    if(MIR){ location.reload(); return; }   /* 12-15 · 원장님 「미러링도 새로고침 되게」 · TV는 누를 사람이 없어 새 판이면 저절로 */
+    if(MIR) return;   /* 12-15 · 저절로 새로 열면 앱스 스크립트 틀에서 흰 화면이 될 수 있어 뺌 · ↻ 단추로 */
     var a=document.createElement('button'); a.id='newVer'; a.textContent='새 판('+String(b).split('-')[0]+')이 올라왔습니다 · 눌러서 적용';   /* 12-01 · 주소가 보이는 링크 대신 단추 (길게 눌러 주소 복사 안 되게) */
     var go=PADURL?(PADURL+(PRF?'&t='+PRF:'')+((AFOL||AFQ)?'&af=1':'')+(GM?'&g='+GM:'')+(KT?'&kt='+KT:'')):'';
     /* 12-03 · 답지 태블릿은 새 판을 저절로 받음 (원장님 「답지도 새로운 버전이 바로 뜨게」) · 누를 사람이 없는 화면이라서 */
@@ -2765,9 +2765,11 @@ function mirPick(){ var d=$('mirpk'); if(!d){ d=document.createElement('div'); d
   [].forEach.call(d.querySelectorAll('button'),function(b){ var m=b.getAttribute('data-m'), on=m.charAt(0)==='c'?(+m.slice(1)===kgCols()):m===mirMode(); if(m.charAt(0)==='c') b.style.minWidth='90px'; b.style.background=on?'#C8A84B':'#1B2A6B'; b.style.color=on?'#141A33':'#fff'; });
   d.style.display='flex'; clearTimeout(mirPick.t); mirPick.t=setTimeout(function(){ d.style.display='none'; },6000); }
 document.addEventListener('click',function(e){ if(MIR&&!MIR.m&&!e.target.closest('#mirpk')) mirPick(); });
-function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big'); (MIR.k||[]).forEach(function(k){ kgAdd(k.n,k.r); });
+function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big');   /* 12-15 · 원장님 「미러링 너무 느려요 · 입히는 대로 바로」 · 왜: 수학 아이 전부(수십 명)의 필기를 늘 받고 있었음 → 자리에 앉힌 아이만 받음 */
   DB.ref('r/'+MIR.b+'/mirc').on('value',function(s){ KG.c=s.val()||{}; kgDraw(); });
-  DB.ref('r/'+MIR.b+'/mir').on('value',function(s){ KG.sel=s.val()||{}; Object.keys(KG.sel).forEach(function(r){ if(!KG.kids.some(function(o){ return o.r===r; })) kgAdd(KG.sel[r].nm||'',r); }); kgDraw(); });
+  DB.ref('r/'+MIR.b+'/mir').on('value',function(s){ KG.sel=s.val()||{}; var mine=Object.keys(KG.sel).filter(function(r){ return KG.sel[r].n===KG.n; });
+    KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
+    mine.forEach(function(r){ if(!KG.kids.some(function(o){ return o.r===r; })) kgAdd(KG.sel[r].nm||'',r); }); kgDraw(); });
   setInterval(kgDraw,1000); kgDraw(); }
 function kgAdd(nm,r){ var o={n:nm,r:r,live:null,pid:'',pg:null,stk:{},stkr:{},fy:null,lt:0,ev:[],R:DB.ref('r/'+r)}; KG.kids.push(o);
     o.R.child('live/k').on('value',function(s){ var v=s.val(); o.live=v; if(v&&v.pid&&v.pid!==o.pid){ if(o.pid) o.ev.push(Date.now(),Date.now()); kgPage(o,v.pid); }
