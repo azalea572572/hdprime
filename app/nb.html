@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:20"><script src="gs.js?202612150820"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:34"><script src="gs.js?202612150834"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1127,7 +1127,7 @@ function zSave(){ if(ROLE!=='t'||AFOL||!fit.k||!PAGES[P]||!ROOM||ZRR!==ROOM) ret
 function zRestore(){ if(ROLE!=='t'||AFOL||!ROOM) return; if(ZRR!==ROOM){ ZRR=ROOM; ZR0=null; try{ ZR0=JSON.parse(localStorage.getItem('nb_z_'+ROOM)||'null'); }catch(e){} } var z=ZR0; ZR0=null; if(!z||!PAGES[P]||z.p!==PAGES[P].id||!(z.k>1.02)||!fit.k) return; var fk=fit.k; zoomSet(z.k, W*fk/2-z.u*fk*z.k, H*fk/2-z.v*fk*z.k); sendView(); }
 function zoomSet(k,x,y){ var cc=zClamp(k,x,y); x=cc[0]; y=cc[1]; if(HDON&&(k!==Z.k||x!==Z.x||y!==Z.y)) hdOff(); Z.k=k; Z.x=x; Z.y=y; clearTimeout(zSave.t); zSave.t=setTimeout(zSave,400); clearTimeout(CSQ); CSQ=setTimeout(cvFit,150);   /* 12-15 · 원장님 「선명해지는 시간 줄이기」 0.45→0.15초 */ sheet.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'; tzNote(k); $('zm').textContent=k>1.02?Math.round(k*100)+'%':'맞춤'; sendView(); }
 function pos(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,e.pressure||.5]; }
-function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; return true; } if(e.pointerType==='touch'){ if(ROLE==='k'&&((e.width||0)>34||(e.height||0)>34)) return false; return FINGER; } return true; }   /* 12-15 · 원장님 「아이 패드 글씨가 밀려요」 · 짭슬 펜슬 쓸 때 손바닥(넓게 닿는 것)은 무시 */
+function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; return true; } if(e.pointerType==='touch'){ if(ROLE==='k'&&((e.width||0)>70||(e.height||0)>70)) return false; return FINGER; } return true; }   /* 12-15 · 원장님 「아이 패드 글씨가 밀려요」 · 짭슬 펜슬 쓸 때 손바닥(넓게 닿는 것)은 무시 */
 /* 12-08 · 원장님 「선생님이 쓰는 곳에 손가락으로도 글씨 · 펜이 없어서 시범이 안 돼요」 → 선생님은 처음부터 손가락 O (단추로 끄기 · 기기에 기억) · 두 손가락은 그대로 확대·옮기기 · 펜은 늘 쓰기 */
 function fgSet(on){ FINGER=!!on; var b=$('fg'); if(b){ b.textContent=FINGER?'손가락 O':'손가락 X'; b.classList.toggle('on',FINGER); } }
 function fgDay(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
@@ -1252,7 +1252,7 @@ function selDrop(){ if(!SEL||!SREF) return; var nk=[];
 cv.addEventListener('pointerdown',function(e){
   if(TZG&&e.pointerType==='touch') return;
   if(e.pointerType==='touch'){
-    if(ROLE==='k'&&(((e.width||0)>34||(e.height||0)>34)||(cur&&cur.pid!=null&&Date.now()-(cur.t0||0)>300))){ e.preventDefault(); return; }   /* 두 손가락을 거의 같이 대면(획이 아직 짧으면) 확대는 그대로 */   /* 12-15 · 아이 공책 · 손바닥이나 쓰는 중 닿은 다른 손은 무시(확대·쪽 밀림 없음) */
+    if(ROLE==='k'&&(((e.width||0)>70||(e.height||0)>70)||(cur&&cur.pid!=null&&Date.now()-(cur.t0||0)>600))){ e.preventDefault(); return; }   /* 두 손가락을 거의 같이 대면(획이 아직 짧으면) 확대는 그대로 */   /* 12-15 · 아이 공책 · 손바닥이나 쓰는 중 닿은 다른 손은 무시(확대·쪽 밀림 없음) */
     TP[e.pointerId]={x:e.clientX,y:e.clientY};
     if(tpL().length>=2){ e.preventDefault(); if(DRAG){ DRAG=null; drawAll(); } if(cur&&cur.touch){ cur=null; drawAll(); liveSet({cur:null,force:1}); } PAN=null; pinchStart(); return; }
     if((STMODE||ROLE==='t')&&curPage()&&stickerGrab(pos(e))){   /* 11-29 · 선생님은 붙인 스티커를 손가락으로 다시 만지면 옮기기·크기·떼기 (원장님 말씀) */ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} return; }
