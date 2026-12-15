@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:57"><script src="gs.js?202612150357"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:58"><script src="gs.js?202612150358"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2559,11 +2559,11 @@ function showLib(){ try{ $('pgj').style.display='none'; }catch(e){} try{ localSt
 var MHARM=0;
 function mhOn(){ if(ROLE!=='t'||!MYBOARD||!DB) return false; if(!mtvSync.on){ mtvSync.on=1; DB.ref('r/'+(MIRB||MYBOARD)+'/mir').on('value',function(s){ MTV=s.val()||{}; try{ mtvSync(); }catch(e){} if($('lib').style.display==='block') showLib(); }); DB.ref('r/'+(MIRB||MYBOARD)+'/mirc').on('value',function(s){ MTC=s.val()||{}; try{ mtvSync(); }catch(e){} if($('lib').style.display==='block') showLib(); }); } return true; }
 function mhRows(){ if(!mhOn()) return ''; var h='<div id="mhr" style="margin:0 4px 16px">';
-  [1,2].forEach(function(n){ var C=mtcOf(n), L=Object.keys(MTV).filter(function(r){ return MTV[r].n===n; }).sort(function(a,b){ return MTV[a].t-MTV[b].t; });
+  [1,2].forEach(function(n){ var L0=Object.keys(MTV).filter(function(r){ return MTV[r].n===n; }).length, C=Math.max(4,Math.min(6,L0+1)), L=Object.keys(MTV).filter(function(r){ return MTV[r].n===n; }).sort(function(a,b){ return MTV[a].t-MTV[b].t; });
     h+='<div style="display:flex;align-items:center;gap:4px;margin-bottom:8px"><b style="color:#E4C877;min-width:40px;font-size:13px;line-height:1.1;text-align:center">미러링<br>'+n+'</b>';
     for(var i=0;i<C;i++){ var r=L[i], nm=r?(MTV[r].nm||''):'', arm=!r&&MHARM===n&&i===L.length;
       h+='<button class="t" data-mh="'+n+'"'+(r?' data-mr="'+esc(r)+'"':'')+' style="flex:1;min-width:0;height:44px;font-size:'+(C>=5?13:(C>=3?14:15))+'px;font-weight:900;padding:0 1px;white-space:normal;line-height:1.05;word-break:keep-all;overflow:hidden;letter-spacing:-0.5px;'+(r?'background:#1B2A6B;color:#fff;border-color:#C8A84B':(arm?'background:#C8A84B;color:#141A33;border-color:#C8A84B':'background:transparent;color:#8F98B8;border:1.5px dashed #5B6587'))+'">'+(r?esc(nm)+'<br><span style="font-size:10px;opacity:.7">✕</span>':(arm?'아이<br>누르기':'＋'))+'</button>'; }
-    h+='<button class="t" data-mc="'+n+'" style="height:44px;min-width:34px;padding:0 4px;font-size:12px">'+C+'칸</button><button class="t" data-mv="'+n+'" style="height:44px;min-width:34px;padding:0 4px;font-size:12px;background:#C8A84B;color:#141A33">보기</button></div>'; });
+    h+='<button class="t" data-mv="'+n+'" style="height:44px;min-width:34px;padding:0 4px;font-size:12px;background:#C8A84B;color:#141A33">보기</button></div>'; });
   return h+'</div>'; }
 function mhClick(e){ var c=e.target.closest('[data-mc]'); if(c){ var n=+c.getAttribute('data-mc'), k=mtcOf(n); DB.ref('r/'+(MIRB||MYBOARD)+'/mirc/'+n).set(k%6+1); return true; }
   var pv=e.target.closest('[data-mv]'); if(pv){ kgPrev(+pv.getAttribute('data-mv')); return true; }
@@ -2760,7 +2760,7 @@ function mirWait(g){ var CW=bvc.width, CH=bvc.height, u=Math.min(CW,CH)/100, q=M
    미러링 1 = 지금 공책을 연 아이 중 이름 순 1~4번째 · 미러링 2 = 5~8번째 · 칸 너비에 종이 너비를 맞추고 위아래는 아이 펜 자리를 따라감 */
 var KG=null;
 function mirMode(){ if(MIR&&/^[12]$/.test(MIR.m||'')) return MIR.m; var m=''; try{ m=localStorage.getItem('mir_mode')||''; }catch(e){} return /^[12]$/.test(m)?m:'1'; }   /* 12-14 · 원장님 「선생님 화면 미러링 기능은 없애주세요」 · 옛 미러링 QR도 아이들 미러링 1로 (선생님 화면은 'mir_mode=t' 길만 남김 · 고르는 단추에선 뺌) */   /* 12-14 · 「아이들 공책 미러링1·2」 QR은 고정 */
-function kgCols(){ var c=KG&&KG.c?+KG.c[KG.n]:4; return c>=1&&c<=6?c:4; }   /* 12-14 · 원장님 「4가 기본 · 5나 6 · 선생님이 세팅」 · 선생님 공책 「TV · N칸」 단추 → 설명판/mirc */
+function kgCols(){ return 6; }   /* 12-15 · 원장님 「칸 단추 없이 ＋로 넣는 만큼 알아서」 · 앉힌 아이 수만큼 나눔(최대 6) */   /* 12-14 · 원장님 「4가 기본 · 5나 6 · 선생님이 세팅」 · 선생님 공책 「TV · N칸」 단추 → 설명판/mirc */
 function mirPick(){ var d=$('mirpk'); if(!d){ d=document.createElement('div'); d.id='mirpk'; d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;display:flex;gap:12px;background:rgba(20,26,51,.92);border:2px solid #C8A84B;border-radius:18px;padding:12px';
     [['1','미러링 1'],['2','미러링 2']].forEach(function(x){ var b=document.createElement('button'); b.textContent=x[1]; b.setAttribute('data-m',x[0]); b.style.cssText='height:64px;min-width:170px;border:0;border-radius:12px;font-size:24px;font-weight:900;font-family:inherit;cursor:pointer'; d.appendChild(b); });
     d.addEventListener('click',function(e){ var b=e.target.closest('[data-m]'); if(!b) return; var m=b.getAttribute('data-m'); try{ if(m.charAt(0)==='c') localStorage.setItem('mir_cols',m.slice(1)); else localStorage.setItem('mir_mode',m); }catch(x){} if(m.charAt(0)==='c'&&KG){ mirPick(); kgDraw(); return; } location.reload(); }); document.body.appendChild(d); }
@@ -2800,7 +2800,7 @@ function kgPrevOff(){ if(!KG||!KG.pv) return; clearInterval(KG.iv); KG.kids.forE
 function kgSmall(im){ if(im._s) return im._s; var w=Math.min(im.naturalWidth,1800), h=Math.round(im.naturalHeight*w/im.naturalWidth), t=document.createElement('canvas'); t.width=w; t.height=h; var x=t.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.drawImage(im,0,0,w,h); im._s=t; return t; }
 function kgDraw(){ if(!KG||KG.raf) return; KG.raf=requestAnimationFrame(function(){ KG.raf=0; kgPaint(); }); }
 /* 12-15 · 원장님 「앞에 놓은 아이가 제일 크게 · 세 명이면 맨 앞 아이가 두 칸」 · 칸 수보다 아이가 적으면 남는 칸을 맨 앞 아이에게 · 이름은 안 보이게 */
-function kgPaint(){ var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, NC0=kgCols(), S=kgShown(), NK=S.length, U=[], NC, hh=Math.round(CH*0.06);
+function kgPaint(){ var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, S=kgShown(), NK=S.length, NC0=Math.max(1,NK), U=[], NC, hh=Math.round(CH*0.06);
   if(NK>0&&NK<NC0){ var bs=Math.floor(NC0/NK), rm=NC0-bs*NK; for(var u=0;u<NK;u++) U.push(bs+(u<rm?1:0)); }   /* 12-15 · 원장님 「두 명이면 반반 가득」 · 고르게 나누고 남는 칸만 앞 아이에게 */ else for(var u=0;u<NC0;u++) U.push(1); NC=U.length; var XS=[0]; U.forEach(function(x,i){ XS.push(XS[i]+x*CW/NC0); });
   g.setTransform(1,0,0,1,0,0); g.fillStyle='#141A33'; g.fillRect(0,0,CW,CH);
   /* 12-15 · 원장님 「미러링 화면에 아이들이 없을 때는 학원 로고나 좋은 글귀」 */
