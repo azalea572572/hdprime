@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T07:56"><script src="gs.js?202612150756"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T07:59"><script src="gs.js?202612150759"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1132,7 +1132,7 @@ function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; return true; } if(e.poin
 /* 12-08 · 원장님 「선생님이 쓰는 곳에 손가락으로도 글씨 · 펜이 없어서 시범이 안 돼요」 → 선생님은 처음부터 손가락 O (단추로 끄기 · 기기에 기억) · 두 손가락은 그대로 확대·옮기기 · 펜은 늘 쓰기 */
 function fgSet(on){ FINGER=!!on; var b=$('fg'); if(b){ b.textContent=FINGER?'손가락 O':'손가락 X'; b.classList.toggle('on',FINGER); } }
 function fgDay(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-function fgInit(){ var v=''; try{ v=localStorage.getItem('nb_fg_'+ROLE)||''; }catch(e){} if(ROLE==='t'){ var a=v.split('@'); fgSet(a[1]===fgDay()&&a[0]==='1'); return; } fgSet(v?v.charAt(0)==='1':false); }   /* 12-08 · 선생님 패드는 손가락 X가 기본 (원장님) · 켠 것은 그날만 기억 */
+function fgInit(){ var v=''; try{ v=localStorage.getItem('nb_fg_'+ROLE)||''; }catch(e){} if(ROLE==='t'){ var a=v.split('@'); fgSet(a[1]===fgDay()&&a[0]==='1'); return; } fgSet(v?v.charAt(0)==='1':true); }   /* 12-08 · 선생님 패드는 손가락 X가 기본 (원장님) · 켠 것은 그날만 기억 */
 function tpL(){ return Object.keys(TP).map(function(k){ return TP[k]; }); }
 function base(){ var r=sheet.getBoundingClientRect(); return {x:r.left-Z.x,y:r.top-Z.y}; }
 function pinchStart(){ var a=tpL(); if(a.length<2) return; var B=base(), mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,k:Z.k,zx:Z.x,zy:Z.y,mx0:mx,my0:my,mx:mx,my:my,ux:(mx-B.x-Z.x)/Z.k,uy:(my-B.y-Z.y)/Z.k,B:B}; }
@@ -1330,7 +1330,7 @@ function up(){
 function tpEnd(e){
   if(e.pointerType!=='touch') return;
   delete TP[e.pointerId];
-  if(PAN&&!PINCH&&PAN.k<=1.02&&Z.k<=1.02){ var dx=e.clientX-PAN.sx, dy=e.clientY-PAN.sy, big=Math.abs(dx)>Math.abs(dy)?dx:dy; if(Math.abs(big)>70){ if(big<0&&P>=PAGES.length-1) askNext(); else goPage(P+(big<0?1:-1)); } }
+  if(ROLE!=='k'&&PAN&&!PINCH&&PAN.k<=1.02&&Z.k<=1.02){   /* 12-15 오후 · 원장님 「정품 아닌 펜으로 쓰면 쪽이 날아가요」 · 아이 공책은 한 손가락 끌기로 쪽을 넘기지 않음(단추·두 손가락만) */ var dx=e.clientX-PAN.sx, dy=e.clientY-PAN.sy, big=Math.abs(dx)>Math.abs(dy)?dx:dy; if(Math.abs(big)>70){ if(big<0&&P>=PAGES.length-1) askNext(); else goPage(P+(big<0?1:-1)); } }
   /* 11-27 · 두 손가락으로 옆으로 쓸면 쪽 넘김(손가락으로 쓰기가 켜져 있어도) · 마지막 쪽이면 「다음 단원」 묻기 */
   if(tpL().length<2&&PINCH&&PINCH.k<=1.02){ var tdx=PINCH.mx-PINCH.mx0, tdy=PINCH.my-PINCH.my0, rk=Z.k/PINCH.k; if(rk<1.15&&Math.abs(tdx)>90&&Math.abs(tdx)>Math.abs(tdy)*1.5){ zoomSet(PINCH.k,PINCH.zx,PINCH.zy); PINCH=null; if(tdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(tdx<0?1:-1)); } }
   if(tpL().length<2){ if(PINCH){ sendView(); var rest=tpL()[0]; if(rest&&Z.k>1.02) PAN={x:rest.x,y:rest.y,sx:rest.x,sy:rest.y,k:Z.k}; }   /* 12-03 · 두 손가락 중 하나를 떼도 남은 손가락으로 계속 옮기기 */ PINCH=null; }
