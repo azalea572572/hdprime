@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:34"><script src="gs.js?202612150834"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:48"><script src="gs.js?202612150848"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -951,7 +951,8 @@ function prefetchNext(){
    · 다 쓴 그림판은 바로 비워 패드 메모리를 아낌 · 바탕 그림은 최근 12쪽만 기억 */
 var BGERR={}, BGORD=[];
 function bgKeep(k,im){ var pv=BG[k]; if(pv&&pv!==im&&pv.src&&pv.src.indexOf('blob:')===0) try{ URL.revokeObjectURL(pv.src); }catch(e){} BG[k]=im; BGORD=BGORD.filter(function(x){ return x!==k; }); BGORD.push(k);
-  while(BGORD.length>6){ var ok0=BGORD.shift(), o0=BG[ok0]; if(o0&&o0.src&&o0.src.indexOf('blob:')===0) try{ URL.revokeObjectURL(o0.src); }catch(e){} delete BG[ok0]; } }
+  var ck=''; try{ var cpg=curPage(); if(cpg&&cpg.f) ck=cpg.f+'|'+cpg.n; }catch(e){}   /* 12-15 오후 · 원장님 「아이 공책 화면이 없어져요」 · 지금 보는 쪽 그림은 버리지 않고 · 패드 메모리를 아끼려 4장만 */
+  while(BGORD.length>4){ var ok0=BGORD.shift(); if(ok0===ck){ BGORD.push(ok0); ok0=BGORD.shift(); } var o0=BG[ok0]; if(o0&&o0.src&&o0.src.indexOf('blob:')===0) try{ URL.revokeObjectURL(o0.src); }catch(e){} delete BG[ok0]; } }
 function pdfDrop(id){ delete DOCS[id]; try{ caches.open('nbpdf').then(function(c){ c.delete('/f/'+id); }).catch(function(){}); }catch(e){} }
 function pageRender(id, n, room){
   return getDoc(id, room).then(function(doc){
