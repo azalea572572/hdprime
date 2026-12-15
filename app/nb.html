@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T15:39"><script src="gs.js?202612151539"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T15:52"><script src="gs.js?202612151552"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -372,6 +372,7 @@ function goPage(i, keep){
   P=i; $('pg').textContent=(P+1)+'/'+PAGES.length;
   if(!KFGO&&KFOL&&ROLE==='t'&&LIVE.k&&LIVE.k.pid&&PAGES[P].id!==LIVE.k.pid) kfolSet(false);   /* 12-08 · 선생님이 다른 쪽으로 넘기면 「아이 따라가기」 저절로 꺼짐 */
   try{ localStorage.setItem('nb_'+ROOM,PAGES[P].id); }catch(e){}
+  if(typeof HPNEW!=='undefined'&&HPNEW&&typeof hpGo==='function'&&!hpGo.on) hpGo();   /* 12-16 · 새 판은 쪽 넘길 때 받음 */
   try{ if(RR&&!AFOL&&!BKWAIT&&PAGES[P].id&&BKP[BOOK]!==PAGES[P].id){ BKP[BOOK]=PAGES[P].id; BKP._b=BOOK; RR.child('bkp/'+ROLE).update((function(o){ o[BOOK]=PAGES[P].id; o._b=BOOK; return o; })({})); } }catch(e){}   /* 12-08 · 파일마다 마지막 쪽 · 마지막 파일 (다시 열 때) */
   if(!same){
     if(SREF) SREF.off();
@@ -2719,6 +2720,11 @@ function verCheck(){
     document.body.appendChild(a);
   }).apiBuild();
 }
+/* 12-16 · 원장님 「바로바로 수정이라도 되면」 · 새 앱(깃허브)은 1분마다 nb.html 의 판 시각(hp-build)을 봄 → 새 판이 있으면 쓰는 중엔 기다렸다가 쪽을 넘길 때 저절로 새로 열기(같은 쪽으로 돌아옴) · 펜을 뗀 지 4초 지나고 그리는 중이 아닐 때만 */
+var HPB=(function(){ var m=document.querySelector('meta[name="hp-build"]'); return m?m.content:''; })(), HPNEW='';
+function hpVer(){ if(!HPB||HPNEW||!window.fetch) return; fetch(location.href.split('?')[0].split('#')[0]+'?hv='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ var m=(t||'').match(/name="hp-build" content="([^"]+)"/); if(m&&m[1]&&m[1]!==HPB) HPNEW=m[1]; }).catch(function(){}); }
+function hpGo(){ if(!HPNEW||cur||Date.now()-PENT<4000) return false; try{ if(window.BB) BB.log('upd',{from:HPB,to:HPNEW}); }catch(e){} hpGo.on=1; setTimeout(function(){ location.reload(); },400); return true; }
+if(HPB){ setTimeout(hpVer,20000); setInterval(hpVer,60000); document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') hpVer(); }); }
 verCheck(); setInterval(verCheck,60000); setInterval(function(){ if(AFOL) verCheck(); },20000); setInterval(bvBoards,180000);
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ verCheck(); bvBoards(); } });
 fit(); paint(); drawAll();
