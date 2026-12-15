@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:00"><script src="gs.js?202612150800"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:03"><script src="gs.js?202612150803"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1332,7 +1332,7 @@ function tpEnd(e){
   delete TP[e.pointerId];
   if(ROLE!=='k'&&PAN&&!PINCH&&PAN.k<=1.02&&Z.k<=1.02){   /* 12-15 오후 · 원장님 「정품 아닌 펜으로 쓰면 쪽이 날아가요」 · 아이 공책은 한 손가락 끌기로 쪽을 넘기지 않음(단추·두 손가락만) */ var dx=e.clientX-PAN.sx, dy=e.clientY-PAN.sy, big=Math.abs(dx)>Math.abs(dy)?dx:dy; if(Math.abs(big)>70){ if(big<0&&P>=PAGES.length-1) askNext(); else goPage(P+(big<0?1:-1)); } }
   /* 11-27 · 두 손가락으로 옆으로 쓸면 쪽 넘김(손가락으로 쓰기가 켜져 있어도) · 마지막 쪽이면 「다음 단원」 묻기 */
-  if(tpL().length<2&&PINCH&&PINCH.k<=1.02){ var tdx=PINCH.mx-PINCH.mx0, tdy=PINCH.my-PINCH.my0, rk=Z.k/PINCH.k; if(rk<1.15&&Math.abs(tdx)>90&&Math.abs(tdx)>Math.abs(tdy)*1.5){ zoomSet(PINCH.k,PINCH.zx,PINCH.zy); PINCH=null; if(tdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(tdx<0?1:-1)); } }
+  if(ROLE!=='k'&&tpL().length<2&&PINCH&&PINCH.k<=1.02){   /* 12-15 · 아이 공책은 손바닥+펜이 두 손가락으로 읽혀 쪽이 넘어가던 것 · 아이는 단추로만 */ var tdx=PINCH.mx-PINCH.mx0, tdy=PINCH.my-PINCH.my0, rk=Z.k/PINCH.k; if(rk<1.15&&Math.abs(tdx)>90&&Math.abs(tdx)>Math.abs(tdy)*1.5){ zoomSet(PINCH.k,PINCH.zx,PINCH.zy); PINCH=null; if(tdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(tdx<0?1:-1)); } }
   if(tpL().length<2){ if(PINCH){ sendView(); var rest=tpL()[0]; if(rest&&Z.k>1.02) PAN={x:rest.x,y:rest.y,sx:rest.x,sy:rest.y,k:Z.k}; }   /* 12-03 · 두 손가락 중 하나를 떼도 남은 손가락으로 계속 옮기기 */ PINCH=null; }
   if(!tpL().length) PAN=null;
 }
