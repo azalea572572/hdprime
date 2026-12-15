@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:38"><script src="gs.js?202612150338"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:43"><script src="gs.js?202612150343"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -297,7 +297,7 @@ function fbReady(){
 }
 function start(r){
   if(!r||!r.ok){ msg(((r&&r.msg)||'공책을 열 수 없습니다')+(NBIN?' · 입구에서 다시 번호를 눌러 주세요':''),NBIN?0:4000); if(!EMB){ if(KT&&GATE&&!NBIN) setTimeout(gateGo,2500); else if(!NBIN) showHome(); } return; }
-  ROLE=r.role; fgInit(); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; } if(r.fav) FAV=r.fav; if(ROLE==='t') tcolApply(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) MIRB=r.mb;   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
+  ROLE=r.role; fgInit(); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; } if(r.fav) FAV=r.fav; if(ROLE==='t') tcolApply(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) mbSet(r.mb);   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
   document.body.classList.toggle('tea', ROLE==='t'); if(ROLE==='t') setTimeout(function(){ fit.k=0; fit(); },0);   /* 12-13 · 선생님 가로 틀 */
   document.body.classList.toggle('own', OWNER); try{ $('ansV').textContent=OWNER?'교재·QR 비추기':'QR 비추기'; }catch(e){}
   $('home').style.display='none';
@@ -519,7 +519,9 @@ function pcStroke0(c,s,q){ var w=c.lineWidth; c.strokeStyle=pcEdge(c,s.c); c.glo
 function penSeg(c,s,a,b){ c.lineCap='round'; c.lineJoin='round'; c.lineWidth=penPW(s,b); sStyle(c,s); c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); if(s.k==='pc') pcStroke(c,s,b); else c.stroke(); }
 /* 12-08 · 「채점하기」 (원장님 「채점용 색연필 · 채점할 때 모양도 이쁘게 · 번호에 표시하는 형상 · 동그라미 세모 틀림」) · 선생님만 · 색은 그 선생님 고유 색
    색연필(k:'pc') = 결이 보이는 색연필 · 도장(k:'st' · m: o 맞음 · t 다시 · x 틀림) = 번호를 톡 누르면 손으로 그린 듯한 모양 */
-var MIRB=''; var TCOL='', GMODE='', PCPAT={};
+var MIRB=''; /* 12-15 · 패드에 기억해 둔 옛 응답(mb 없음)으로 열린 앱도 서버 응답이 오면 공용 자리로 옮겨 붙음 */
+function mbSet(v){ if(!v||v===MIRB) return; var old=MIRB||MYBOARD; MIRB=v; if(mtvSync.on&&DB&&old){ try{ DB.ref('r/'+old+'/mir').off(); DB.ref('r/'+old+'/mirc').off(); }catch(e){} mtvSync.on=0; MTV={}; MTC={}; try{ mhOn(); }catch(e){} } }
+var TCOL='', GMODE='', PCPAT={};
 function tcolApply(){ if(!TCOL) return; var sp=document.querySelectorAll('#bar .c[data-c]'); if(!sp.length) return;
   /* 12-08 · 원장님 「빨강파랑검정은 기본으로 쓰고 선생님마다 세팅된 색깔로 · 채점색깔과도 같습니다 · 기본으로 써지는 색깔」 → 고유 색 칸을 맨 앞에 더하고 처음엔 그 색 · 검정·파랑·빨강도 그대로 · 처음 굵기는 「굵게」 */
   if(!document.querySelector('#bar .c.tcol')){ var t=document.createElement('span'); t.className='c tcol'; t.setAttribute('data-c',TCOL); t.style.background=TCOL; t.title=(window.TNAME||'선생님')+' 색'; sp[0].parentNode.insertBefore(t,sp[0]); }
@@ -2832,11 +2834,11 @@ function mirStart(){ document.body.classList.add('mir'); (function(){ var r=docu
 if(MIR) mirStart(); else if(EMB) parent.postMessage({note:'ready'},'*'); else if(KT){ var DEVK=''; try{ DEVK=localStorage.getItem('hp_gate')||''; }catch(e){} msg('공책을 여는 중입니다',0); try{ fbJs(); }catch(e){}
   /* 12-14 · 원장님 「시중 앱처럼 바로」 · 같은 입구 표로 다시 열면(앱 다시 열기·새로고침) 지난번 받은 것으로 바로 열고 서버 확인은 뒤에서 */
   var NC='nbc_'+GM+'_'+KT, NC0=null; try{ NC0=JSON.parse(localStorage.getItem(NC)||'null'); }catch(e){}
-  var ncSave=function(r){ try{ if(!r||!r.ok) return; for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(k&&k.indexOf('nbc_')===0&&k!==NC) localStorage.removeItem(k); } localStorage.setItem(NC,JSON.stringify(r)); }catch(e){} };
+  var ncSave=function(r){ try{ if(r&&r.mb) mbSet(r.mb); if(!r||!r.ok) return; for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(k&&k.indexOf('nbc_')===0&&k!==NC) localStorage.removeItem(k); } localStorage.setItem(NC,JSON.stringify(r)); }catch(e){} };
   if(NC0&&NC0.ok){ if(NC0.tok) PRF=NC0.tok; start(NC0); }
   if(GM==='t') call('apiNbTgT',[KT,DEVK],function(r){ if(!r||!r.ok||!r.tok){ if(!NC0) start(r); return; } PRF=r.tok; if(r.list||r.role){ ncSave(r); if(!NC0) start(r); return; } call('apiNbList',[],function(r2){ if(r2&&r2.ok){ r2.tok=r.tok; ncSave(r2); } if(!NC0) start(r2); }); });   /* 12-06 · 선생님 입구 표 → 열쇠 (학원 패드만) */
   else call('apiNbKidT',[KT,DEVK],function(r){ ncSave(r); if(!NC0) start(r); }); } else if(PRF){ var LC0=null, LCK='nb_list_'+String(PRF).slice(-10); try{ LC0=JSON.parse(localStorage.getItem(LCK)||'null'); }catch(e){}   /* 12-10 · 원장님 「아이 명단 뜨는 게 뭐 그리 어렵나요」 · 지난번 명단을 패드에 기억 → 바로 띄우고, 서버 답이 오면 조용히 새로 */
-  var lsave=function(r){ try{ if(r&&r.ok&&r.list) localStorage.setItem(LCK,JSON.stringify(r)); }catch(e){} };
+  var lsave=function(r){ try{ if(r&&r.mb) mbSet(r.mb); if(r&&r.ok&&r.list) localStorage.setItem(LCK,JSON.stringify(r)); }catch(e){} };
   if(LC0&&LC0.ok&&LC0.list){ start(LC0); call('apiNbList',[],function(r){ if(!r||!r.ok){ if(r&&r.msg) msg(r.msg,4000); return; } lsave(r); if(r.list&&JSON.stringify(r.list.map(function(k){ return k.key; }))!==JSON.stringify(KIDS.map(function(k){ return k.key; }))){ KIDS=r.list; if(DB) watchKids(); try{ kRedraw(); }catch(e){} try{ if(!KEY) showLib(); }catch(e){} } }); }
   else { msg('공책을 여는 중입니다',0); call('apiNbList',[],function(r){ lsave(r); start(r); }); } } else showHome();
 </script></body></html>
