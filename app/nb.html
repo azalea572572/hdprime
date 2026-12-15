@@ -1132,7 +1132,7 @@ function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; return true; } if(e.poin
 /* 12-08 · 원장님 「선생님이 쓰는 곳에 손가락으로도 글씨 · 펜이 없어서 시범이 안 돼요」 → 선생님은 처음부터 손가락 O (단추로 끄기 · 기기에 기억) · 두 손가락은 그대로 확대·옮기기 · 펜은 늘 쓰기 */
 function fgSet(on){ FINGER=!!on; var b=$('fg'); if(b){ b.textContent=FINGER?'손가락 O':'손가락 X'; b.classList.toggle('on',FINGER); } }
 function fgDay(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-function fgInit(){ var v=''; try{ v=localStorage.getItem('nb_fg_'+ROLE)||''; }catch(e){} if(ROLE==='t'){ var a=v.split('@'); fgSet(a[1]===fgDay()&&a[0]==='1'); return; } fgSet(v?v.charAt(0)==='1':true); }   /* 12-08 · 선생님 패드는 손가락 X가 기본 (원장님) · 켠 것은 그날만 기억 */
+function fgInit(){ var v=''; try{ v=localStorage.getItem('nb_fg_'+ROLE)||''; }catch(e){} if(ROLE==='t'){ var a=v.split('@'); fgSet(a[1]===fgDay()&&a[0]==='1'); return; } fgSet(true); }   /* 12-15 · 원장님 「아이들은 짭슬 펜슬」 · 아이 공책은 열 때마다 손가락 O */    /* 12-08 · 선생님 패드는 손가락 X가 기본 (원장님) · 켠 것은 그날만 기억 */
 function tpL(){ return Object.keys(TP).map(function(k){ return TP[k]; }); }
 function base(){ var r=sheet.getBoundingClientRect(); return {x:r.left-Z.x,y:r.top-Z.y}; }
 function pinchStart(){ var a=tpL(); if(a.length<2) return; var B=base(), mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,k:Z.k,zx:Z.x,zy:Z.y,mx0:mx,my0:my,mx:mx,my:my,ux:(mx-B.x-Z.x)/Z.k,uy:(my-B.y-Z.y)/Z.k,B:B}; }
