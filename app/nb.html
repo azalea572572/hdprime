@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T01:00"><script src="gs.js?202612150100"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T01:04"><script src="gs.js?202612150104"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -380,8 +380,8 @@ function mtvSync(){ var b=$('mtv'); if(!b) return; if(true||ROLE!=='t'||!MYBOARD
   var v=MTV[ROOM]; b.textContent=v?('TV'+v.n):'TV'; b.classList.toggle('on',!!v);
   var c=$('mtc'); if(c){ c.style.display=v?'':'none'; if(v) c.textContent=mtcOf(v.n)+'칸'; } }
 /* 12-14 · 원장님 「4가 기본 · 5나 6으로도 · 선생님이 세팅」 · 누를 때마다 4 → 5 → 6 → 4 · 그 미러링 화면 칸 수 */
-function mtcOf(n){ var c=+MTC[n]; return [4,5,6].indexOf(c)>=0?c:4; }
-function mtcNext(){ var v=MTV[ROOM]; if(!v||!MYBOARD) return; var c=mtcOf(v.n), n2=c===4?5:(c===5?6:4); DB.ref('r/'+MYBOARD+'/mirc/'+v.n).set(n2); msg('미러링 '+v.n+' · '+n2+'칸',1500); }
+function mtcOf(n){ var c=+MTC[n]; return c>=1&&c<=6?c:4; }   /* 12-15 · 원장님 「1칸부터 6칸 · 4칸이 기본」 */
+function mtcNext(){ var v=MTV[ROOM]; if(!v||!MYBOARD) return; var c=mtcOf(v.n), n2=c%6+1; DB.ref('r/'+MYBOARD+'/mirc/'+v.n).set(n2); msg('미러링 '+v.n+' · '+n2+'칸',1500); }
 function mtvNext(){ if(!MYBOARD||!ROOM) return; var v=MTV[ROOM], n=v?(v.n===1?2:0):1, R=DB.ref('r/'+MYBOARD+'/mir/'+ROOM);
   if(n) R.set({n:n,t:Date.now(),nm:NAME||''}); else R.remove(); msg(n?('미러링 '+n+'에 올렸습니다'):'TV에서 내렸습니다',1500); }
 /* 12-14 · 원장님 「생각중이면 생각중 버튼을 누를 수 있게」 · 아이가 누르면 TV 칸에 「생각중」 · 다시 누르거나 펜으로 쓰면 꺼짐 (TV가 마지막 줄 시각과 견줌) */
@@ -2520,9 +2520,10 @@ function mhRows(){ if(!mhOn()) return ''; var h='<div id="mhr" style="margin:0 4
     h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="color:#E4C877;min-width:78px">미러링 '+n+'</b>';
     for(var i=0;i<C;i++){ var r=L[i], nm=r?(MTV[r].nm||''):'', arm=!r&&MHARM===n&&i===L.length;
       h+='<button class="t" data-mh="'+n+'"'+(r?' data-mr="'+esc(r)+'"':'')+' style="flex:1;min-width:0;height:44px;font-size:15px;font-weight:900;'+(r?'background:#1B2A6B;color:#fff;border-color:#C8A84B':(arm?'background:#C8A84B;color:#141A33;border-color:#C8A84B':'background:transparent;color:#8F98B8;border:1.5px dashed #5B6587'))+'">'+(r?esc(nm)+' ✕':(arm?'아이를 누르세요':'＋ 빈 자리'))+'</button>'; }
-    h+='<button class="t" data-mc="'+n+'" style="height:44px;min-width:56px;font-size:14px">'+C+'칸</button></div>'; });
+    h+='<button class="t" data-mc="'+n+'" style="height:44px;min-width:56px;font-size:14px">'+C+'칸</button><button class="t" data-mv="'+n+'" style="height:44px;min-width:56px;font-size:14px;background:#C8A84B;color:#141A33">보기</button></div>'; });
   return h+'</div>'; }
-function mhClick(e){ var c=e.target.closest('[data-mc]'); if(c){ var n=+c.getAttribute('data-mc'), k=mtcOf(n); DB.ref('r/'+MYBOARD+'/mirc/'+n).set(k===4?5:(k===5?6:4)); return true; }
+function mhClick(e){ var c=e.target.closest('[data-mc]'); if(c){ var n=+c.getAttribute('data-mc'), k=mtcOf(n); DB.ref('r/'+MYBOARD+'/mirc/'+n).set(k%6+1); return true; }
+  var pv=e.target.closest('[data-mv]'); if(pv){ kgPrev(+pv.getAttribute('data-mv')); return true; }
   var b=e.target.closest('[data-mh]'); if(b){ var r=b.getAttribute('data-mr'); if(r){ DB.ref('r/'+MYBOARD+'/mir/'+r).remove(); } else { MHARM=MHARM===+b.getAttribute('data-mh')?0:+b.getAttribute('data-mh'); showLib(); } return true; }
   if(MHARM){ var t=e.target.closest('[data-k]'); if(t){ var k=KIDS.filter(function(x){ return x.key===t.getAttribute('data-k'); })[0]; if(k&&!k.board){ var n0=MHARM; MHARM=0; DB.ref('r/'+MYBOARD+'/mir/'+k.room).set({n:n0,t:Date.now(),nm:k.name}); msg(k.name+' · 미러링 '+n0,1500); return true; } } }
   return false; }
@@ -2715,7 +2716,7 @@ function mirWait(g){ var CW=bvc.width, CH=bvc.height, u=Math.min(CW,CH)/100, q=M
    미러링 1 = 지금 공책을 연 아이 중 이름 순 1~4번째 · 미러링 2 = 5~8번째 · 칸 너비에 종이 너비를 맞추고 위아래는 아이 펜 자리를 따라감 */
 var KG=null;
 function mirMode(){ if(MIR&&/^[12]$/.test(MIR.m||'')) return MIR.m; var m=''; try{ m=localStorage.getItem('mir_mode')||''; }catch(e){} return /^[12]$/.test(m)?m:'1'; }   /* 12-14 · 원장님 「선생님 화면 미러링 기능은 없애주세요」 · 옛 미러링 QR도 아이들 미러링 1로 (선생님 화면은 'mir_mode=t' 길만 남김 · 고르는 단추에선 뺌) */   /* 12-14 · 「아이들 공책 미러링1·2」 QR은 고정 */
-function kgCols(){ var c=KG&&KG.c?+KG.c[KG.n]:4; return [4,5,6].indexOf(c)>=0?c:4; }   /* 12-14 · 원장님 「4가 기본 · 5나 6 · 선생님이 세팅」 · 선생님 공책 「TV · N칸」 단추 → 설명판/mirc */
+function kgCols(){ var c=KG&&KG.c?+KG.c[KG.n]:4; return c>=1&&c<=6?c:4; }   /* 12-14 · 원장님 「4가 기본 · 5나 6 · 선생님이 세팅」 · 선생님 공책 「TV · N칸」 단추 → 설명판/mirc */
 function mirPick(){ var d=$('mirpk'); if(!d){ d=document.createElement('div'); d.id='mirpk'; d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;display:flex;gap:12px;background:rgba(20,26,51,.92);border:2px solid #C8A84B;border-radius:18px;padding:12px';
     [['1','미러링 1'],['2','미러링 2']].forEach(function(x){ var b=document.createElement('button'); b.textContent=x[1]; b.setAttribute('data-m',x[0]); b.style.cssText='height:64px;min-width:170px;border:0;border-radius:12px;font-size:24px;font-weight:900;font-family:inherit;cursor:pointer'; d.appendChild(b); });
     d.addEventListener('click',function(e){ var b=e.target.closest('[data-m]'); if(!b) return; var m=b.getAttribute('data-m'); try{ if(m.charAt(0)==='c') localStorage.setItem('mir_cols',m.slice(1)); else localStorage.setItem('mir_mode',m); }catch(x){} if(m.charAt(0)==='c'&&KG){ mirPick(); kgDraw(); return; } location.reload(); }); document.body.appendChild(d); }
@@ -2739,13 +2740,24 @@ function kgShown(){ var C=kgCols(), SL=Object.keys(KG.sel||{}).filter(function(r
   var L=KG.kids.filter(function(o){ return o.live&&o.live.pid; }).sort(function(a,b){ return String(a.n).localeCompare(String(b.n),'ko'); }); return L.slice((KG.n-1)*C,KG.n*C); }
 /* 12-14 · 원장님 「푸는 속도 보통 · 빠름」 · 최근 3분 동안 펜으로 쓴 줄 수(쪽 넘김은 2줄로 셈) · 0 = 생각 중(12-14 원장님 「난이도가 높은 것은 속도가 느려도 됩니다」 · 나쁜 말 없이) · 1~14 = 보통 · 15 이상 = 빠름 */
 function kgSpeed(o){ var now=Date.now(); o.ev=o.ev.filter(function(t){ return now-t<180000; }); var n=o.ev.length, th=o.live&&+o.live.th; if(th&&th>=o.lt&&now-th<1800000) return ['생각중 '+thkMs(now-th),'#9CC3FF']; return n>=15?['빠름','#7BE495']:(n>=1?['보통','#E4C877']:['멈춤','#9AA3C0']); }   /* 아이가 「생각중」을 누른 뒤 펜을 안 썼으면 생각중 (30분까지) */
+/* 12-15 · 원장님 「미러링 1을 누르면 선생님도 지금 화면에 보이는 상황을 보게」 · 관리패드 「보기」 → TV와 같은 그림을 이 패드 위에 */
+function kgPrev(n){ kgPrevOff(); var d=document.createElement('div'); d.id='kgpv'; d.style.cssText='position:fixed;inset:0;z-index:120;background:#141A33;display:flex;flex-direction:column';
+  d.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;color:#E4C877;font-weight:900;font-size:18px">미러링 '+n+' · TV 화면 그대로<span style="flex:1"></span><button class="t" id="kgpvX" style="height:44px;min-width:90px;font-size:16px">닫기</button></div><canvas id="kgpvC" style="flex:1;width:100%;min-height:0"></canvas>';
+  document.body.appendChild(d); var cv=$('kgpvC'), r=cv.getBoundingClientRect(), dp=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(r.width*dp); cv.height=Math.round(r.height*dp);
+  KG={n:n,kids:[],sel:MTV||{},c:MTC||{},raf:0,g:cv.getContext('2d'),cv:cv,pv:1}; var seen={};
+  Object.keys(KG.sel).forEach(function(rm){ if(KG.sel[rm].n===n){ seen[rm]=1; kgAdd(KG.sel[rm].nm||'',rm); } });
+  if(!Object.keys(seen).length) KIDS.forEach(function(k){ if(!k.board&&k.room) kgAdd(k.name,k.room); });
+  KG.iv=setInterval(function(){ if(KG&&KG.pv){ KG.sel=MTV||{}; KG.c=MTC||{}; Object.keys(KG.sel).forEach(function(rm){ if(KG.sel[rm].n===n&&!KG.kids.some(function(o){ return o.r===rm; })) kgAdd(KG.sel[rm].nm||'',rm); }); kgDraw(); } },1000);
+  $('kgpvX').onclick=kgPrevOff; kgDraw(); }
+function kgPrevOff(){ if(!KG||!KG.pv) return; clearInterval(KG.iv); KG.kids.forEach(function(o){ try{ o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} }); KG=null; var d=$('kgpv'); if(d) d.remove(); }
 function kgDraw(){ if(!KG||KG.raf) return; KG.raf=requestAnimationFrame(function(){ KG.raf=0; kgPaint(); }); }
-function kgPaint(){ var g=bx, CW=bvc.width, CH=bvc.height, NC=kgCols(), cw=CW/NC, hh=Math.round(CH*0.075), S=kgShown();
+/* 12-15 · 원장님 「앞에 놓은 아이가 제일 크게 · 세 명이면 맨 앞 아이가 두 칸」 · 칸 수보다 아이가 적으면 남는 칸을 맨 앞 아이에게 · 이름은 안 보이게 */
+function kgPaint(){ var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, NC0=kgCols(), S=kgShown(), NK=S.length, U=[], NC, hh=Math.round(CH*0.06);
+  if(NK>0&&NK<NC0){ U.push(NC0-NK+1); for(var u=1;u<NK;u++) U.push(1); } else for(var u=0;u<NC0;u++) U.push(1); NC=U.length; var XS=[0]; U.forEach(function(x,i){ XS.push(XS[i]+x*CW/NC0); });
   g.setTransform(1,0,0,1,0,0); g.fillStyle='#141A33'; g.fillRect(0,0,CW,CH);
-  for(var i=0;i<NC;i++){ var o=S[i], x0=Math.round(i*cw), w0=Math.round((i+1)*cw)-x0-(i<NC-1?4:0);
+  for(var i=0;i<NC;i++){ var o=S[i], x0=Math.round(XS[i]), w0=Math.round(XS[i+1])-x0-(i<NC-1?4:0);
     g.setTransform(1,0,0,1,0,0); g.fillStyle='#1B2A6B'; g.fillRect(x0,0,w0,hh); var fz=Math.round(Math.min(hh*0.42,w0/7)); g.font='900 '+fz+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
-    if(o){ var sp=kgSpeed(o), pn=o.pg?(o.pg.f&&!o.pg.ph?((o.pg.an||o.pg.n)+'쪽'):'빈 쪽'):''; g.fillStyle='#fff'; g.fillText(o.n,x0+w0/2,hh*0.3);
-      g.font='800 '+Math.round(fz*0.78)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillStyle=sp[1]; g.fillText('● '+sp[0]+(pn?'  ·  '+pn:''),x0+w0/2,hh*0.74); }
+    if(o){ var sp=kgSpeed(o), pn=o.pg?(o.pg.f&&!o.pg.ph?((o.pg.an||o.pg.n)+'쪽'):'빈 쪽'):''; g.font='800 '+Math.round(Math.min(hh*0.5,w0/9))+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillStyle=sp[1]; g.fillText('● '+sp[0]+(pn?'  ·  '+pn:''),x0+w0/2,hh*0.52); }
     else { g.fillStyle='#5B6587'; g.fillText('빈 자리',x0+w0/2,hh/2); }
     g.textAlign='start'; g.textBaseline='alphabet';
     var by=hh, bh=CH-hh; g.save(); g.beginPath(); g.rect(x0,by,w0,bh); g.clip();
