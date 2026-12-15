@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T15:52"><script src="gs.js?202612151552"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T15:55"><script src="gs.js?202612151555"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -310,13 +310,37 @@ function start(r){
   }).catch(function(e){ msg('연결하지 못했습니다 · '+((e&&e.message)||''),5000); });
 }
 /* 공책 하나 열기 · 선생님은 아이를 바꿔 가며 */
+/* 12-16 · 블랙박스 (원장님 「블랙박스를 잘 만들어주세요」 · 검사관 예시를 가볍게) · r/<방>/log/<날짜>/<기기> 에 짧은 줄만 · 아이 이름 없음
+   다섯 가지: 판(open) · 쪽 그림 늦음과 출처(page) · 답지 시간(ans) · 연결 끊김(net) · 오류(err) · 새 판 받음(upd)
+   기록이 실패해도 공책은 그대로(모두 try) · 2초마다 모아 보냄 · 같은 줄이 1초 안에 또 오면 하나만 · 한 기기 하루 400줄까지 */
+var BB=(function(){
+  var Q=[], REF=null, DEV='', last={}, FT=0, N=0;
+  try{ DEV=localStorage.getItem('bb_dev')||''; if(!DEV){ DEV=Math.random().toString(36).slice(2,8); localStorage.setItem('bb_dev',DEV); } }catch(e){ DEV='x'; }
+  function day(){ return new Date(Date.now()+9*3600000).toISOString().slice(0,10); }
+  function build(){ try{ var m=document.querySelector('meta[name="hp-build"]'); return m?m.content:('gas '+(typeof VER0!=='undefined'?VER0:'')); }catch(e){ return ''; } }
+  function flush(){ if(!REF||FT) return; FT=setTimeout(function(){ FT=0; try{ var q=Q.splice(0,Q.length); q.forEach(function(r){ try{ REF.push(r); }catch(e){} }); }catch(e){} },2000); }
+  function log(k,o){ try{
+    if(N>400) return; var r={t:Date.now(),k:k}; if(o) for(var x in o) if(o[x]!=null) r[x]=(typeof o[x]==='string')?o[x].slice(0,160):o[x];
+    var sig=k+JSON.stringify(o||{}); if(last[sig]&&r.t-last[sig]<1000) return; last[sig]=r.t;
+    N++; Q.push(r); if(Q.length>300) Q.shift(); flush(); }catch(e){} }
+  function ms(k,s,o){ o=o||{}; o.ms=Date.now()-s; log(k,o); }
+  function start(rr){ try{
+    REF=rr.child('log/'+day()+'/'+DEV); N=0;
+    log('open',{v:build(),path:(location.host.indexOf('github')>=0?'new':'old'),role:(typeof ROLE!=='undefined'?ROLE:''),w:innerWidth,h:innerHeight});
+    if(!start.net){ start.net=1; var was=null; DB.ref('.info/connected').on('value',function(s){ var v=!!s.val(); if(was!==null&&v!==was) log(v?'net_on':'net_off'); was=v; }); }
+    flush(); }catch(e){} }
+  try{ window.addEventListener('error',function(e){ log('err',{m:String(e.message||''),at:String(e.filename||'').split('/').pop().slice(0,30)+':'+(e.lineno||0)}); });
+    window.addEventListener('unhandledrejection',function(e){ log('err',{m:String((e.reason&&e.reason.message)||e.reason||'')}); }); }catch(e){}
+  return {log:log,ms:ms,start:start};
+})();
+var BBT={};
 function openRoom(room,key,name){
   if(typeof kfolSet==='function'){ kfolSet(true); KFPID=''; }   /* 12-08 · 아이 공책을 새로 열면 「학생화면」 다시 켜짐 */
   if(RR){ RR.child('pages').off(); RR.child('live').off(); RR.child('books').off(); RR.child('ansok').off(); RR.child('q').off(); RR.child('dq').off(); RR.child('hwreq').off(); RR.child('treq').off(); RR.child('tst').off(); RR.child('hwok').off(); RR.child('qx').off(); RR.child('fbst').off(); if(ROLE==='t'&&!AFOL) RR.child('live/t').remove(); }
   if(window.ANS&&ANS.on){ ANS.kid=null; ansClose(); }   /* 11-27 · 다른 공책으로 가면 답지 닫기 */
   if(SREF) SREF.off(); if(KREF) KREF.off(); SREF=null; KREF=null;
   PAGES=[]; P=0; STK={}; STKR={}; LIVE={}; ALLP={}; BOOKS={}; MINE=[];
-  ROOM=room; KEY=key; NAME=name; RR=DB.ref('r/'+ROOM); SEL=null; LSO=false; try{ lsoBtn(); }catch(e){}   /* 12-10 · 올가미 단추는 시범학생 공책에만 */
+  ROOM=room; KEY=key; NAME=name; RR=DB.ref('r/'+ROOM); try{ BB.start(RR); }catch(e){} SEL=null; LSO=false; try{ lsoBtn(); }catch(e){}   /* 12-10 · 올가미 단추는 시범학생 공책에만 */
   if(ROLE==='k'){ FAV=[]; RR.child('fav').once('value').then(function(s){ var v=s.val(); FAV=Array.isArray(v)?v:[]; favDraw(); }).catch(function(){}); }   /* 12-10 · 아이 모아 둔 색 */
   FBST={}; FBSTN=0; var fb1=0; RR.child('fbst').on('value',function(s){ FBST=s.val()||{}; if(!fb1&&RR){ fb1=1; try{ var u=firebase.auth().currentUser; RR.child('fbstlog').push({open:1,v:String(VER0||'').slice(0,30),nf:Object.keys(FBST).length,r:ROLE,au:u?(u.isAnonymous?'anon':'user'):'none',t:Date.now()}); }catch(e){} } });   /* 12-10 · 저장소 시범 (시범학생 공책에만 있음) */
   BOOK='main'; try{ BOOK=localStorage.getItem('nbb_'+ROOM)||'main'; }catch(e){}
@@ -474,9 +498,10 @@ function bgDraw(){
   if(pg.f){
     var im=BG[pg.f+'|'+pg.n];
     if(im && im.naturalWidth){ var k=Math.min(W/im.naturalWidth,H/im.naturalHeight), iw=im.naturalWidth*k, ih=im.naturalHeight*k;
+      var bbk=pg.f+'|'+pg.n; if(BBT[bbk]){ var bbm=Date.now()-BBT[bbk]; delete BBT[bbk]; if(bbm>1500) BB.log('page',{f:pg.f.slice(0,6),n:pg.n,ms:bbm,src:im.naturalWidth>=2000?'pdf':'img'}); }   /* 12-16 · 블랙박스: 1.5초 넘게 걸린 쪽만 */
       if(pg.cr){ wrgPageDraw(pg,im,k,(W-iw)/2,(H-ih)/2); } else if(!HDON) cx.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih); else setTimeout(hdPaint,0); }
-    else if(BGERR[pg.f+'|'+pg.n]){ cx.fillStyle='#C00000'; cx.font='bold 34px sans-serif'; cx.fillText('이 쪽을 열지 못했습니다',60,100); cx.font='28px sans-serif'; cx.fillText(BGERR[pg.f+'|'+pg.n].slice(0,40),60,150); cx.fillStyle='#555'; cx.fillText((pg.t||'자료')+' '+pg.n+'쪽 · 다른 쪽에 갔다 오면 다시 엽니다',60,200); }
-    else { loadBg(pg); var bk=pg.f+'|'+pg.n, t0=BGT[bk]||(BGT[bk]=Date.now());   /* 12-01 · 패드에 받아 둔 쪽 그림은 곧바로 뜨므로 0.6초 안에는 「불러오는 중」을 띄우지 않음 */
+    else if(BGERR[pg.f+'|'+pg.n]){ if(!BBT['e'+pg.f+pg.n]){ BBT['e'+pg.f+pg.n]=1; BB.log('pagefail',{f:pg.f.slice(0,6),n:pg.n,m:String(BGERR[pg.f+'|'+pg.n]).slice(0,60)}); } cx.fillStyle='#C00000'; cx.font='bold 34px sans-serif'; cx.fillText('이 쪽을 열지 못했습니다',60,100); cx.font='28px sans-serif'; cx.fillText(BGERR[pg.f+'|'+pg.n].slice(0,40),60,150); cx.fillStyle='#555'; cx.fillText((pg.t||'자료')+' '+pg.n+'쪽 · 다른 쪽에 갔다 오면 다시 엽니다',60,200); }
+    else { loadBg(pg); var bk=pg.f+'|'+pg.n, t0=BGT[bk]||(BGT[bk]=Date.now()); if(!BBT[bk]) BBT[bk]=Date.now();   /* 12-01 · 패드에 받아 둔 쪽 그림은 곧바로 뜨므로 0.6초 안에는 「불러오는 중」을 띄우지 않음 */
       if(Date.now()-t0>600){ cx.fillStyle='#888'; cx.font='32px sans-serif'; cx.fillText('불러오는 중…',60,90); } else setTimeout(function(){ if(!BG[bk]&&curPage()&&curPage().f+'|'+curPage().n===bk) drawAll(); },650); }
     return;
   }
@@ -1913,7 +1938,7 @@ function afolStop(forget){
 }
 /* 12-08 · 원장님 「아이 화면과 동시에 뜨긴 하는데 답지는 왜 안 뜰까요」 · 아이가 빈 쪽·오늘의 문제 쪽에 있으면 답지가 없음 → 작은 글씨 대신 가운데 크게 알림 */
 function ansBig(t){ var d=$('ansNo'); if(!d){ d=document.createElement('div'); d.id='ansNo'; d.style.cssText='position:absolute;left:0;right:0;top:38%;z-index:2;text-align:center;font-size:22px;font-weight:900;color:#1B2A6B;padding:0 24px;line-height:1.55;pointer-events:none'; $('ansP').appendChild(d); } d.innerHTML=t||''; d.style.display=t?'block':'none'; }
-function ansLoad(pg){ ansLoad.bg=ansLoad.bg||{};
+function ansLoad(pg){ ansLoad.bg=ansLoad.bg||{}; ANS.t0=Date.now();
   if(!ANS.on||!pg) return; ansBig('');
   if(pg.af&&pg.an) pg={id:pg.id,f:pg.af,n:pg.an,t:pg.t,b:pg.b};   /* 12-14 · 숙제 사진 쪽은 찾은 교재 쪽의 답지로 */
   if(!pg.f){ $('ansT').textContent='이 쪽은 붙인 자료가 아닙니다'; $('ansC').style.opacity='0.12'; ansBig(AFOL?'아이가 지금 <span style="color:#C8A84B">'+(pg.bg==='dq'?'오늘의 문제':'빈')+' 쪽</span>에 있어요<br>교재 쪽(개념원리·RPM 등)으로 넘기면<br>여기에 답지가 바로 뜹니다':'이 쪽은 붙인 자료가 아니라 답지가 없습니다'); return; }
@@ -2116,7 +2141,8 @@ function ansDraw(n){
     if(!im){ if(ANS.sol){ $('ansT').textContent=ANS.sol.t+' '+n+'쪽 그림을 받지 못했습니다 · 잠시 뒤 다시'; return; } pdf(AV.z); return; }
     if(!ANSR){ var box=$('ansB'), w=Math.max(200,box.clientWidth), c=$('ansC');
       ANS.im=im; c.style.width=w+'px'; c.width=0; ansRender(); c.style.opacity=''; ANS.big=im.naturalWidth>=2000?ANS.a+'|'+n:''; shown=1; avClamp(); avApply();
-      if(ANS.m) $('ansT').textContent=ANS.m.t; }
+      if(ANS.m) $('ansT').textContent=ANS.m.t;
+      if(ANS.t0){ try{ BB.log('ans',{a:String(ANS.a).slice(0,6),n:n,ms:Date.now()-ANS.t0,how:(ANS.f&&APAIR[ANS.f])?'table':'srv'}); }catch(e){} ANS.t0=0; } }
     setTimeout(function(){ ansImg(ANS.a,ansNb(n,1)); if(n>1) ansImg(ANS.a,ansNb(n,-1)); },300);
     if(!ANS.sol&&!ansTall()&&AV.z>1.2&&ANS.big!==ANS.a+'|'+n) pdf(AV.z);   /* 12-08 · RPM 답지 안 뜸: 그림을 보인 뒤 교사용 PDF(27MB)를 곧바로 다시 그리느라 서버 길이 막혀 다음 쪽 그림이 못 옴 → 확대했을 때만 PDF · 12-06 · 쪽 그림을 먼저 보이고 곧바로 PDF로 또렷하게 바꿔 그림 (원장님 「아이 답지 보는 부분도 화질이 별로」) */
   });
