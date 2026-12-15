@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-14T14:33"><script src="gs.js?202612141433"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T00:47"><script src="gs.js?202612150047"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -222,9 +222,9 @@ cv.width=ov.width=W; cv.height=ov.height=H;
    이제: 화면 크기·확대만큼 판을 촘촘하게(1~2.3배 · 패드 기억 넘지 않게 약 1200만 화소까지) · 확대를 멈춘 뒤 0.3초에 한 번만 다시 그림 */
 var CS=1, CSQ=0;
 function cvFit(){
-  var want=(fit.k||1)*Z.k*Math.min(3,window.devicePixelRatio||1), steps=[1,1.5,2,2.3,2.6,2.75], s=steps[steps.length-1];
+  var want=(fit.k||1)*Z.k*Math.min(3,window.devicePixelRatio||1), steps=[1,1.5,2,2.3,2.6], s=steps[steps.length-1];
   /* 12-12 · 원장님 「글씨가 흐려요 · 완전히 선명하게」 · 화면보다 작은 판을 골라 늘려 보이던 것 → 화면과 같거나 큰 판(최대 2.6배 · 아이패드 그림판 한도 안) */
-  for(var si=0;si<steps.length;si++){ if(steps[si]>=want*1.5){ s=steps[si]; break; } } if(want<=0.85&&(window.devicePixelRatio||1)<1.5) s=1;   /* 12-14 · 원장님 「펜 해상도를 높여주세요」 · 화면보다 한 단계 촘촘하게 · 레티나는 늘 1.5배 이상 */
+  for(var si=0;si<steps.length;si++){ if(steps[si]>=want*1.1){   /* 12-15 · 원장님 「확대 축소가 너무 느려요」 · 판을 너무 크게 잡아 다시 그리기가 무거웠음 → 화면과 같은 만큼만 */ s=steps[si]; break; } } if(want<=0.85&&(window.devicePixelRatio||1)<1.5) s=1;   /* 12-14 · 원장님 「펜 해상도를 높여주세요」 · 화면보다 한 단계 촘촘하게 · 레티나는 늘 1.5배 이상 */
   if(s===CS) return; CS=s;
   cv.width=Math.round(W*s); cv.height=Math.round(H*s); cx.setTransform(s,0,0,s,0,0);
   var so=s;   /* 12-08 · 상대가 쓰는 중인 줄도 같은 해상도로 (흐림 없게) */ ov.width=Math.round(W*so); ov.height=Math.round(H*so); ox.setTransform(so,0,0,so,0,0);
@@ -1080,7 +1080,7 @@ function tzNote(k){ if(!NBIN||ROLE!=='t'||AFOL) return; var kk=Math.round(Math.m
 var ZRR='', ZR0=null;
 function zSave(){ if(ROLE!=='t'||AFOL||!fit.k||!PAGES[P]||!ROOM||ZRR!==ROOM) return; try{ var f0=fit.k*Z.k; localStorage.setItem('nb_z_'+ROOM,JSON.stringify({p:PAGES[P].id,k:Z.k,u:(W*fit.k/2-Z.x)/f0,v:(H*fit.k/2-Z.y)/f0})); }catch(e){} }
 function zRestore(){ if(ROLE!=='t'||AFOL||!ROOM) return; if(ZRR!==ROOM){ ZRR=ROOM; ZR0=null; try{ ZR0=JSON.parse(localStorage.getItem('nb_z_'+ROOM)||'null'); }catch(e){} } var z=ZR0; ZR0=null; if(!z||!PAGES[P]||z.p!==PAGES[P].id||!(z.k>1.02)||!fit.k) return; var fk=fit.k; zoomSet(z.k, W*fk/2-z.u*fk*z.k, H*fk/2-z.v*fk*z.k); sendView(); }
-function zoomSet(k,x,y){ var cc=zClamp(k,x,y); x=cc[0]; y=cc[1]; Z.k=k; Z.x=x; Z.y=y; clearTimeout(zSave.t); zSave.t=setTimeout(zSave,400); clearTimeout(CSQ); CSQ=setTimeout(cvFit,300); sheet.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'; tzNote(k); $('zm').textContent=k>1.02?Math.round(k*100)+'%':'맞춤'; sendView(); }
+function zoomSet(k,x,y){ var cc=zClamp(k,x,y); x=cc[0]; y=cc[1]; Z.k=k; Z.x=x; Z.y=y; clearTimeout(zSave.t); zSave.t=setTimeout(zSave,400); clearTimeout(CSQ); CSQ=setTimeout(cvFit,450); sheet.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'; tzNote(k); $('zm').textContent=k>1.02?Math.round(k*100)+'%':'맞춤'; sendView(); }
 function pos(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,e.pressure||.5]; }
 function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; return true; } if(e.pointerType==='touch') return FINGER; return true; }
 /* 12-08 · 원장님 「선생님이 쓰는 곳에 손가락으로도 글씨 · 펜이 없어서 시범이 안 돼요」 → 선생님은 처음부터 손가락 O (단추로 끄기 · 기기에 기억) · 두 손가락은 그대로 확대·옮기기 · 펜은 늘 쓰기 */
