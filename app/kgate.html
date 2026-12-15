@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>학생용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T02:33"><script src="gs.js?202612150233"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>학생용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T02:52"><script src="gs.js?202612150252"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;min-height:100%;background:#141A33;color:#E4C877;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -67,6 +67,8 @@ function send(){ BUSY=true; $('m').textContent='찾는 중이에요';
     ov('누구인가요?',''); var p=$('pick'); p.innerHTML='';
     r.list.forEach(function(x){ var b=document.createElement('button'); b.textContent=x.name; b.onclick=function(){ p.innerHTML=''; pick(x); }; p.appendChild(b); }); }); }
 function pick(x){ CUR=x;
+  /* 12-15 · 원장님 「아이들 출석체크가 찍혀서 · 그 기능 우선 다 빼주세요」 → 출석 없이 공책만 */
+  ov(esc(x.name)+'<br>공책을 여는 중이에요',''); go(x.url); return;
   if(x.att){ ov(esc(x.name)+'<br>공책을 여는 중이에요','출석 '+hm(x.tin)); go(x.url); return; }
   ov(esc(x.name)+', 아직 출석을 안 했어요','출석을 먼저 찍고 공책을 열어요'); $('ci').style.display='inline-block'; }
 $('ci').onclick=function(){ if(!CUR||BUSY) return; BUSY=true; var b=this; b.style.display='none'; $('o2').textContent='출석을 찍는 중이에요';
