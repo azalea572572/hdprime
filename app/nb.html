@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T23:10"><script src="gs.js?202612152310"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T23:36"><script src="gs.js?202612152336"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1081,8 +1081,11 @@ function bgPic(f,n){
     return new Promise(function(ok){ var u=URL.createObjectURL(b), im=new Image(); im.onload=function(){ ok(im); }; im.onerror=function(){ URL.revokeObjectURL(u); ok(null); }; im.src=u; }); }).catch(function(){ return null; });
 }
 /* 12-01 · 미리 받기 · 이 패드에 없는 쪽 그림만 6장씩 한 번에 받아 둠 (원장님 「넘길 때마다 시간이 걸리네요」) · 한 번에 한 줄씩 차례로 */
-function bgWant(f,list,front){
-  list.forEach(function(n){ var k=f+'|'+n; if(n<1||BGPF[k]||(FBSL[f]&&n>FBSL[f])) return; BGPF[k]=1; if(front) BGQ.unshift([f,n]); else BGQ.push([f,n]); });
+function bgWant(f,list,front){   /* 12-16 · 속도 검사관 · 가까운 쪽부터 차례대로(전엔 하나씩 앞에 끼워 순서가 거꾸로 · 먼 쪽을 먼저 받았음) · 뒤에 줄 서 있던 쪽도 앞으로 당김 */
+  var add=[]; list.forEach(function(n){ var k=f+'|'+n; if(n<1||(FBSL[f]&&n>FBSL[f])) return;
+    if(BGPF[k]){ if(!front) return; var j=-1; for(var i=0;i<BGQ.length;i++) if(BGQ[i][0]===f&&BGQ[i][1]===n){ j=i; break; } if(j<0) return; BGQ.splice(j,1); }
+    BGPF[k]=1; add.push([f,n]); });
+  BGQ=front?add.concat(BGQ):BGQ.concat(add);
   bgPump();
 }
 function bgPump(){
@@ -1092,7 +1095,7 @@ function bgPump(){
   var f=BGQ[0][0], take=[]; for(var i=0;i<BGQ.length&&take.length<12;i++) if(BGQ[i][0]===f) take.push(BGQ[i][1]);
   BGQ=BGQ.filter(function(x){ return !(x[0]===f&&take.indexOf(x[1])>=0); });
   Promise.all(take.map(function(n){ return bgHas(f,n).then(function(h){ return h?0:n; }); })).then(function(a){
-    var cap=fbOn(f)?2:3, need=a.filter(Boolean).slice(0,cap), rest=a.filter(Boolean).slice(cap);   /* 12-10 · 서울 저장소는 8장씩 함께 */   /* 12-09 · 선명판은 무거워 한 번에 3장씩 */ rest.forEach(function(n){ BGQ.unshift([f,n]); });
+    var cap=fbOn(f)?4:3, need=a.filter(Boolean).slice(0,cap), rest=a.filter(Boolean).slice(cap);   /* 12-16 · 속도 검사관 · 서울은 4장씩 함께 · 남은 것은 순서 그대로 앞에 */   /* 12-10 · 서울 저장소는 8장씩 함께 */   /* 12-09 · 선명판은 무거워 한 번에 3장씩 */ BGQ=rest.map(function(n){ return [f,n]; }).concat(BGQ);
     if(!need.length){ BGQON=0; bgPump(); return; }
     if(fbOn(f)){ Promise.all(need.map(function(n){ return bgPicBlob(f,n).catch(function(){ return null; }); })).then(function(){ BGQON=0; setTimeout(bgPump,120); }); return; }   /* 12-12 · 두 장씩 조용히 · 서울에 없으면 예전 길로 받고 서울에 올려 둠 */   /* 12-10 · 저장소 시범 */
     call('apiNbAnsImgs',[ROOM,f,need],function(r){
