@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T00:49"><script src="gs.js?202612150049"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T00:51"><script src="gs.js?202612150051"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -372,7 +372,7 @@ function curPage(){ return PAGES[P]; }
 function pgJump(v){ v=parseInt(String(v||'').replace(/[^0-9]/g,''),10); if(!(v>0)||!PAGES.length) return; var i=-1, cp=curPage(), f=cp&&(cp.af||cp.f);
   if(f) for(var j=0;j<PAGES.length;j++){ var p=PAGES[j]; if(p.f===f&&!p.cr&&+p.n===v){ i=j; break; } }
   if(i<0) for(var j2=0;j2<PAGES.length;j2++){ var p2=PAGES[j2]; if(p2.f&&!p2.cr&&!p2.ph&&+p2.n===v){ i=j2; break; } }
-  if(i<0&&v<=PAGES.length) i=v-1; if(i<0){ msg(v+'쪽이 이 공책에 없습니다',1800); return; } goPage(i); $('pgjI').value=''; $('pgjI').blur(); try{ $('pgrI').value=''; $('pgrI').blur(); }catch(x){} }
+  if(i<0&&v<=PAGES.length) i=v-1; if(i<0){ msg(v+'쪽이 이 공책에 없습니다',1800); return; } goPage(i); $('pgjI').value=''; $('pgjI').blur(); try{ $('pgrI').value=''; $('pgrI').blur(); }catch(x){} try{ pgjSync(); }catch(x){} }   /* 12-15 · 원장님 「자료는 바뀌는데 숫자는 안 바뀌네」 */
 /* 12-14 · 원장님 「미러링 1과 미러링 2는 선생님이 선택해서 올릴 수 있게」 · 아이 공책에서 「TV 올리기」 누를 때마다 끔 → 미러링 1 → 미러링 2 → 끔 · 선생님 설명판(MYBOARD)/mir 에 적음 */
 var MTV={}, MTC={};
 function mtvSync(){ var b=$('mtv'); if(!b) return; if(true||ROLE!=='t'||!MYBOARD||!DB||!RR||AFOL||!KEY){ b.style.display='none'; var c0=$('mtc'); if(c0) c0.style.display='none'; return; } b.style.display='';   /* 12-14 · 원장님 「홈화면에서 미러링 자리에 넣는 방식」 → 옆 줄 TV 단추는 숨김 (true|| 빼면 다시) */
@@ -404,7 +404,7 @@ function pgjSync(){ try{ mtvSync(); }catch(e){} LPEN=Math.max(LPEN,Date.now()-30
 $('pgjI').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); pgJump(this.value); } });
 $('pgjB').addEventListener('click',function(){ pgJump($('pgjI').value); });
 $('pgrI').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); pgJump(this.value); } });
-$('pgrI').addEventListener('input',function(){ var v=this.value.replace(/[^0-9]/g,'').slice(0,4); if(v!==this.value) this.value=v; });   /* 12-14 · 원장님 「쪽수는 숫자만」 */
+$('pgrI').addEventListener('input',function(){ var el=this, v=el.value.replace(/[^0-9]/g,'').slice(0,4); if(v!==el.value) el.value=v; clearTimeout(el.jt); if(v) el.jt=setTimeout(function(){ if(el.value) pgJump(el.value); },900); });   /* 12-15 · 넣으면 바로(0.9초 뒤) */   /* 12-14 · 원장님 「쪽수는 숫자만」 */
 $('pgrI').addEventListener('blur',function(){ if(this.value) pgJump(this.value); });
 
 /* ── 그리기 ── */
