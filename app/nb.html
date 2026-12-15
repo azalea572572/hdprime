@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:23"><script src="gs.js?202612150323"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:24"><script src="gs.js?202612150324"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2813,7 +2813,7 @@ function kgPaint(){ var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, NC
     else { g.fillStyle='#5B6587'; g.fillText('빈 자리',x0+w0/2,hh/2); }
     g.textAlign='start'; g.textBaseline='alphabet';
     var by=hh, bh=CH-hh; g.save(); g.beginPath(); g.rect(x0,by,w0,bh); g.clip();
-    if(!o||!o.pg){ if(o&&!o.live){ g.fillStyle='#202A4D'; g.fillRect(x0,by,w0,bh); g.fillStyle='#9AA3C0'; g.textAlign='center'; g.font='800 '+Math.round(w0/14)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('공책을 열면 보입니다',x0+w0/2,by+bh/2); g.textAlign='start'; g.restore(); continue; } g.fillStyle='#202A4D'; g.fillRect(x0,by,w0,bh); g.restore(); continue; }
+    if(!o||!o.pg){ /* 12-15 · 원장님 「아무것도 없는 화면은 무조건 흥덕프라임」 */ g.fillStyle='#141A33'; g.fillRect(x0,by,w0,bh); g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#C8A84B'; g.font='900 '+Math.round(w0/8)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('흥덕프라임',x0+w0/2,by+bh*0.45); g.fillRect(x0+w0*0.3,by+bh*0.45+w0/10,w0*0.4,Math.max(2,w0*0.006)); if(o){ g.fillStyle='#9AA3C0'; g.font='700 '+Math.round(w0/18)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('공책을 열면 보입니다',x0+w0/2,by+bh*0.45+w0/5); } g.textAlign='start'; g.textBaseline='alphabet'; g.restore(); continue; }
     var L=o.live||{}, vr=((L.pid===o.pid&&L.vr)||[0,0,W,H]).slice();
     if(o.pg.f){ var im0=BG[o.pg.f+'|'+o.pg.n]; if(im0){ var z0=Math.min(W/im0.naturalWidth,H/im0.naturalHeight), pw=im0.naturalWidth*z0, ph=im0.naturalHeight*z0, px=(W-pw)/2, py=(H-ph)/2;   /* 종이 너비를 칸 너비에 (바깥 여백은 뺌) */
       vr=[Math.max(vr[0],px),Math.max(vr[1],py),Math.min(vr[2],px+pw),Math.min(vr[3],py+ph)]; if(vr[2]-vr[0]<40||vr[3]-vr[1]<40) vr=[px,py,px+pw,py+ph]; } }
