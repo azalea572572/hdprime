@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:19"><script src="gs.js?202612150819"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T08:20"><script src="gs.js?202612150820"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -318,7 +318,7 @@ function openRoom(room,key,name){
   PAGES=[]; P=0; STK={}; STKR={}; LIVE={}; ALLP={}; BOOKS={}; MINE=[];
   ROOM=room; KEY=key; NAME=name; RR=DB.ref('r/'+ROOM); SEL=null; LSO=false; try{ lsoBtn(); }catch(e){}   /* 12-10 · 올가미 단추는 시범학생 공책에만 */
   if(ROLE==='k'){ FAV=[]; RR.child('fav').once('value').then(function(s){ var v=s.val(); FAV=Array.isArray(v)?v:[]; favDraw(); }).catch(function(){}); }   /* 12-10 · 아이 모아 둔 색 */
-  FBST={}; FBSTN=0; var fb1=0; RR.child('fbst').on('value',function(s){ FBST=s.val()||{}; if(!fb1&&RR){ fb1=1; try{ var u=firebase.auth().currentUser; RR.child('fbstlog').push({open:1,nf:Object.keys(FBST).length,r:ROLE,au:u?(u.isAnonymous?'anon':'user'):'none',t:Date.now()}); }catch(e){} } });   /* 12-10 · 저장소 시범 (시범학생 공책에만 있음) */
+  FBST={}; FBSTN=0; var fb1=0; RR.child('fbst').on('value',function(s){ FBST=s.val()||{}; if(!fb1&&RR){ fb1=1; try{ var u=firebase.auth().currentUser; RR.child('fbstlog').push({open:1,v:String(VER0||'').slice(0,30),nf:Object.keys(FBST).length,r:ROLE,au:u?(u.isAnonymous?'anon':'user'):'none',t:Date.now()}); }catch(e){} } });   /* 12-10 · 저장소 시범 (시범학생 공책에만 있음) */
   BOOK='main'; try{ BOOK=localStorage.getItem('nbb_'+ROOM)||'main'; }catch(e){}
   $('who').textContent=/^BOARD_/.test(KEY)?NAME:NAME+' 공책'; $('lib').style.display='none'; drawKids();
   RR.child('books').on('value',function(s){ BOOKS=s.val()||{}; if(BOOK!=='main'&&(!BOOKS[BOOK]||BOOKS[BOOK].x||bkLocked(BOOK))) setBook('main'); bkLabel(); });
