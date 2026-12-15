@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:43"><script src="gs.js?202612150343"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T03:47"><script src="gs.js?202612150347"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1124,7 +1124,7 @@ function tzNote(k){ if(!NBIN||ROLE!=='t'||AFOL) return; var wt=700-(Date.now()-(
 var ZRR='', ZR0=null;
 function zSave(){ if(ROLE!=='t'||AFOL||!fit.k||!PAGES[P]||!ROOM||ZRR!==ROOM) return; try{ var f0=fit.k*Z.k; localStorage.setItem('nb_z_'+ROOM,JSON.stringify({p:PAGES[P].id,k:Z.k,u:(W*fit.k/2-Z.x)/f0,v:(H*fit.k/2-Z.y)/f0})); }catch(e){} }
 function zRestore(){ if(ROLE!=='t'||AFOL||!ROOM) return; if(ZRR!==ROOM){ ZRR=ROOM; ZR0=null; try{ ZR0=JSON.parse(localStorage.getItem('nb_z_'+ROOM)||'null'); }catch(e){} } var z=ZR0; ZR0=null; if(!z||!PAGES[P]||z.p!==PAGES[P].id||!(z.k>1.02)||!fit.k) return; var fk=fit.k; zoomSet(z.k, W*fk/2-z.u*fk*z.k, H*fk/2-z.v*fk*z.k); sendView(); }
-function zoomSet(k,x,y){ var cc=zClamp(k,x,y); x=cc[0]; y=cc[1]; if(HDON&&(k!==Z.k||x!==Z.x||y!==Z.y)) hdOff(); Z.k=k; Z.x=x; Z.y=y; clearTimeout(zSave.t); zSave.t=setTimeout(zSave,400); clearTimeout(CSQ); CSQ=setTimeout(cvFit,450); sheet.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'; tzNote(k); $('zm').textContent=k>1.02?Math.round(k*100)+'%':'맞춤'; sendView(); }
+function zoomSet(k,x,y){ var cc=zClamp(k,x,y); x=cc[0]; y=cc[1]; if(HDON&&(k!==Z.k||x!==Z.x||y!==Z.y)) hdOff(); Z.k=k; Z.x=x; Z.y=y; clearTimeout(zSave.t); zSave.t=setTimeout(zSave,400); clearTimeout(CSQ); CSQ=setTimeout(cvFit,150);   /* 12-15 · 원장님 「선명해지는 시간 줄이기」 0.45→0.15초 */ sheet.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'; tzNote(k); $('zm').textContent=k>1.02?Math.round(k*100)+'%':'맞춤'; sendView(); }
 function pos(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,e.pressure||.5]; }
 function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; return true; } if(e.pointerType==='touch') return FINGER; return true; }
 /* 12-08 · 원장님 「선생님이 쓰는 곳에 손가락으로도 글씨 · 펜이 없어서 시범이 안 돼요」 → 선생님은 처음부터 손가락 O (단추로 끄기 · 기기에 기억) · 두 손가락은 그대로 확대·옮기기 · 펜은 늘 쓰기 */
