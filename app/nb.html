@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T02:52"><script src="gs.js?202612150252"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T02:55"><script src="gs.js?202612150255"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2538,7 +2538,7 @@ function mhRows(){ if(!mhOn()) return ''; var h='<div id="mhr" style="margin:0 4
   [1,2].forEach(function(n){ var C=mtcOf(n), L=Object.keys(MTV).filter(function(r){ return MTV[r].n===n; }).sort(function(a,b){ return MTV[a].t-MTV[b].t; });
     h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="color:#E4C877;min-width:78px">미러링 '+n+'</b>';
     for(var i=0;i<C;i++){ var r=L[i], nm=r?(MTV[r].nm||''):'', arm=!r&&MHARM===n&&i===L.length;
-      h+='<button class="t" data-mh="'+n+'"'+(r?' data-mr="'+esc(r)+'"':'')+' style="flex:1;min-width:0;height:44px;font-size:15px;font-weight:900;'+(r?'background:#1B2A6B;color:#fff;border-color:#C8A84B':(arm?'background:#C8A84B;color:#141A33;border-color:#C8A84B':'background:transparent;color:#8F98B8;border:1.5px dashed #5B6587'))+'">'+(r?esc(nm)+' ✕':(arm?'아이를 누르세요':'＋ 빈 자리'))+'</button>'; }
+      h+='<button class="t" data-mh="'+n+'"'+(r?' data-mr="'+esc(r)+'"':'')+' style="flex:1;min-width:0;height:44px;font-size:'+(C>=5?11:(C>=3?12:14))+'px;font-weight:900;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+(r?'background:#1B2A6B;color:#fff;border-color:#C8A84B':(arm?'background:#C8A84B;color:#141A33;border-color:#C8A84B':'background:transparent;color:#8F98B8;border:1.5px dashed #5B6587'))+'">'+(r?esc(nm)+' ✕':(arm?'아이 누르기':'＋ 빈칸'))+'</button>'; }
     h+='<button class="t" data-mc="'+n+'" style="height:44px;min-width:56px;font-size:14px">'+C+'칸</button><button class="t" data-mv="'+n+'" style="height:44px;min-width:56px;font-size:14px;background:#C8A84B;color:#141A33">보기</button></div>'; });
   return h+'</div>'; }
 function mhClick(e){ var c=e.target.closest('[data-mc]'); if(c){ var n=+c.getAttribute('data-mc'), k=mtcOf(n); DB.ref('r/'+MYBOARD+'/mirc/'+n).set(k%6+1); return true; }
