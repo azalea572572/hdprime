@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T00:57"><script src="gs.js?202612150057"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-15T01:00"><script src="gs.js?202612150100"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1852,17 +1852,20 @@ function afolStop(forget){
 }
 /* 12-08 · 원장님 「아이 화면과 동시에 뜨긴 하는데 답지는 왜 안 뜰까요」 · 아이가 빈 쪽·오늘의 문제 쪽에 있으면 답지가 없음 → 작은 글씨 대신 가운데 크게 알림 */
 function ansBig(t){ var d=$('ansNo'); if(!d){ d=document.createElement('div'); d.id='ansNo'; d.style.cssText='position:absolute;left:0;right:0;top:38%;z-index:2;text-align:center;font-size:22px;font-weight:900;color:#1B2A6B;padding:0 24px;line-height:1.55;pointer-events:none'; $('ansP').appendChild(d); } d.innerHTML=t||''; d.style.display=t?'block':'none'; }
-function ansLoad(pg){
+function ansLoad(pg){ ansLoad.bg=ansLoad.bg||{};
   if(!ANS.on||!pg) return; ansBig('');
   if(pg.af&&pg.an) pg={id:pg.id,f:pg.af,n:pg.an,t:pg.t,b:pg.b};   /* 12-14 · 숙제 사진 쪽은 찾은 교재 쪽의 답지로 */
   if(!pg.f){ $('ansT').textContent='이 쪽은 붙인 자료가 아닙니다'; $('ansC').style.opacity='0.12'; ansBig(AFOL?'아이가 지금 <span style="color:#C8A84B">'+(pg.bg==='dq'?'오늘의 문제':'빈')+' 쪽</span>에 있어요<br>교재 쪽(개념원리·RPM 등)으로 넘기면<br>여기에 답지가 바로 뜹니다':'이 쪽은 붙인 자료가 아니라 답지가 없습니다'); return; }
   var m=ANS.map[pg.f]; if(m){ ansShow(pg,m); return; }
+  /* 12-15 · 원장님 「답지가 너무 늦게 따라와요」 · 책을 처음 열 때 서버 찾기가 4~6초 → 패드에 기억해 둔 짝으로 바로 보여 주고 서버 답은 뒤에서 새로 */
+  var mc=null; try{ mc=JSON.parse(localStorage.getItem('am1_'+pg.f)||'null'); }catch(e){}
+  if(mc&&mc.a&&!ansLoad.bg[pg.f]){ ansLoad.bg[pg.f]=1; ANS.map[pg.f]=mc; ansShow(pg,mc); call('apiNbAns',[ROOM,pg.f,pg.n],function(r){ if(r&&r.ok&&r.a){ if(r.tall) ATALL[r.a]=1; var nm={a:r.a,t:r.t,m:r.m||{},tall:!!r.tall,prime:!!r.prime,pn:+r.pn||0,fi:r.fi||null,tp:r.tp||[],iN:+r.iN||0,sol:r.sol||null}; ANS.map[pg.f]=nm; try{ localStorage.setItem('am1_'+pg.f,JSON.stringify(nm)); }catch(e){} } }); return; }
   $('ansT').textContent='답지를 찾는 중입니다'; $('ansC').style.opacity='0.12';
   call('apiNbAns',[ROOM,pg.f,pg.n],function(r){   /* 12-08 · 지금 쪽 답지 그림을 찾기 답에 같이 받음 (서버 한 번 덜 다녀옴) */   /* 12-03 · 쪽이 어긋나 v262 전 그대로 (첫 쪽 그림 같이 받기·그림 수로 쪽 수 세기 뺌) */
     if(!r||!r.ok){ $('ansT').textContent=(r&&r.msg)||'답지를 찾지 못했습니다'; ansBig(((r&&r.msg)||'답지를 찾지 못했습니다')+'<br><span style="font-size:16px;color:#6B7390">이 교재에 답지가 아직 이어져 있지 않습니다</span>'); return; }
     if(r.tall&&r.a) ATALL[r.a]=1;
     if(r.img&&r.img.b64&&r.a) ansSeed(r.a,r.img);
-    ANS.map[pg.f]={a:r.a,t:r.t,m:r.m||{},tall:!!r.tall,prime:!!r.prime,pn:+r.pn||0,fi:r.fi||null,tp:r.tp||[],iN:+r.iN||0,sol:r.sol||null}; if(curPage()===pg) ansShow(pg,ANS.map[pg.f]);
+    ANS.map[pg.f]={a:r.a,t:r.t,m:r.m||{},tall:!!r.tall,prime:!!r.prime,pn:+r.pn||0,fi:r.fi||null,tp:r.tp||[],iN:+r.iN||0,sol:r.sol||null}; if(curPage()===pg) ansShow(pg,ANS.map[pg.f]); try{ localStorage.setItem('am1_'+pg.f,JSON.stringify(ANS.map[pg.f])); }catch(e){}
   });
 }
 /* 11-27 · 답지 쪽 맞춤을 자료 하나에 하나로 (원장님 말씀) · 서버에 {문제쪽: 답지쪽} 기준점을 두고 모든 아이·공책이 같이 씀
@@ -2283,7 +2286,7 @@ function tqBand(){ var b=$('tqB'); if(!b){ b=document.createElement('div'); b.id
   else h=(T.sub?'<span style="color:#9CE6A8">제출함</span>':(left>0?'테스트 중 · '+mm+':'+ss:'<span style="color:#FFB4B4">시간 끝</span>'))+' · '+esc(T.u||'')+' <button data-t="sc">점수 적기</button> <button data-t="cx" style="background:#33427A;color:#fff">끝내기</button>';
   b.innerHTML=h; b.style.display='flex'; }
 function hwmOpen(){ var d=$('hwmP'); if(!d){ d=document.createElement('div'); d.id='hwmP'; d.style.cssText='position:fixed;z-index:45;left:92px;top:60px;background:#141A33;border:2px solid #C8A84B;border-radius:14px;padding:8px;display:none;flex-direction:column;gap:6px;box-shadow:0 8px 22px rgba(0,0,0,.4)';
-    d.innerHTML='<b style="color:#E4C877;font-size:14px;padding:2px 4px">'+'오늘 숙제'+'</b>'+['매우 잘함','보통','덜함'].map(function(x){ return '<button data-hv="'+x+'" style="min-width:120px;height:46px;border:0;border-radius:10px;font-size:17px;font-weight:900;font-family:inherit"></button>'; }).join('')+'<input id="hwmE" placeholder="기타(적기)" maxlength="80" style="min-width:120px;height:40px;border:2px solid #C8A84B;border-radius:10px;font-size:15px;padding:0 8px;font-family:inherit;-webkit-user-select:text;user-select:text"><button id="hwmS" style="height:38px;border:0;border-radius:10px;background:#C8A84B;color:#141A33;font-size:15px;font-weight:900;font-family:inherit">기타 저장</button>';   /* 12-14 · 원장님 「숙제 관리에 기타(적기)라고 써주고 쓸 수 있게」 · cls/날짜/etc */
+    d.innerHTML='<b style="color:#E4C877;font-size:14px;padding:2px 4px">'+'오늘 숙제'+'</b>'+['매우 잘함','보통','덜함','아예 안 함'].map(function(x){ return '<button data-hv="'+x+'" style="min-width:120px;height:46px;border:0;border-radius:10px;font-size:17px;font-weight:900;font-family:inherit"></button>'; }).join('')+'<input id="hwmE" placeholder="기타(적기)" maxlength="80" style="min-width:120px;height:40px;border:2px solid #C8A84B;border-radius:10px;font-size:15px;padding:0 8px;font-family:inherit;-webkit-user-select:text;user-select:text"><button id="hwmS" style="height:38px;border:0;border-radius:10px;background:#C8A84B;color:#141A33;font-size:15px;font-weight:900;font-family:inherit">기타 저장</button>';   /* 12-14 · 원장님 「숙제 관리에 기타(적기)라고 써주고 쓸 수 있게」 · cls/날짜/etc */
     d.addEventListener('click',function(e){ if(e.target.id==='hwmS'){ var t=$('hwmE').value.trim(); clsSet({etc:t||null,etcBy:'t'}); daySync(); $('hwmE').blur(); d.style.display='none'; msg(t?'기타 저장 · '+t:'기타를 지웠어요',1300); return; } var b=e.target.closest('[data-hv]'); if(!b) return; clsSet({prev:b.getAttribute('data-hv'),prevBy:'t'}); daySync(); d.style.display='none'; msg('숙제 · '+b.getAttribute('data-hv'),1300); });
     document.addEventListener('pointerdown',function(e){ if(d.style.display!=='none'&&!e.target.closest('#hwmP')&&!e.target.closest('#hwm')) d.style.display='none'; },true); document.body.appendChild(d); }
   var v=(CLS.v||{}).prev, r=$('hwm').getBoundingClientRect(); d.style.top=Math.max(8,r.top)+'px';
