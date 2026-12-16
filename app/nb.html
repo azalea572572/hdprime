@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T04:40"><script src="gs.js?202612160440"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T04:47"><script src="gs.js?202612160447"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -298,7 +298,7 @@ function fbReady(){
 }
 function start(r){
   if(!r||!r.ok){ msg(((r&&r.msg)||'공책을 열 수 없습니다')+(NBIN?' · 입구에서 다시 번호를 눌러 주세요':''),NBIN?0:4000); if(!EMB){ if(KT&&GATE&&!NBIN) setTimeout(gateGo,2500); else if(!NBIN) showHome(); } return; }
-  ROLE=r.role; fgInit(); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; } if(r.fav) FAV=r.fav; if(ROLE==='t') tcolApply(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) mbSet(r.mb);   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
+  ROLE=r.role; fgInit(); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; } if(r.fav) FAV=r.fav; if(ROLE==='t') tcolApply(); penLoad(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) mbSet(r.mb);   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
   document.body.classList.toggle('tea', ROLE==='t'); if(ROLE==='t') setTimeout(function(){ fit.k=0; fit(); },0);   /* 12-13 · 선생님 가로 틀 */
   document.body.classList.toggle('own', OWNER); try{ $('ansV').textContent=OWNER?'교재·QR 비추기':'QR 비추기'; }catch(e){}
   $('home').style.display='none';
@@ -1485,7 +1485,11 @@ function act(b){
     case 'afx': afolStop(true); showLib(); break;
   }
 }
-function paint(){
+/* 12-16 · 원장님 「새로 자료를 받거나 할 때 펜이 초기로 되돌아가는데 · 설정된 그대로 이어서」 · 펜 색·굵기·형광펜을 이 기기에 기억(선생님·아이 따로) → 새 판으로 다시 열려도, 다른 자료를 열어도 그대로 */
+var PENR=false;
+function penLoad(){ try{ var o=JSON.parse(localStorage.getItem('nb_pen_'+ROLE)||'null'); if(o){ if(o.c) COLOR=o.c; if(o.w) WID=+o.w; if(o.h&&typeof HLM!=='undefined'&&!HLM){ HLM=true; try{ lsoBtn(); }catch(e){} } } }catch(e){} PENR=true; try{ paint(); }catch(e){} }
+function penSave(){ if(!PENR) return; try{ localStorage.setItem('nb_pen_'+ROLE,JSON.stringify({c:COLOR,w:WID,h:(typeof HLM!=='undefined'&&HLM)?1:0})); }catch(e){} }
+function paint(){ penSave();
   [].forEach.call(document.querySelectorAll('[data-c]'),function(x){ x.classList.toggle('on',!ER&&!LASER&&x.getAttribute('data-c')===COLOR); });
   [].forEach.call(document.querySelectorAll('[data-w]'),function(x){ x.classList.toggle('on',+x.getAttribute('data-w')===WID); });
   $('er').classList.toggle('on',ER); try{ $('pen').classList.toggle('on',!ER&&!LASER&&!STMODE&&!GMODE&&!HLM&&!LSO); }catch(e){} $('lz').classList.toggle('on',LASER); $('st').classList.toggle('on',STMODE); try{ $('grd').classList.toggle('on',GMODE==='auto'); $('wrb').classList.toggle('on',GMODE==='re'); grdDraw(); }catch(e){}
