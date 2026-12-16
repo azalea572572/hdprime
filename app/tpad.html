@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:18"><script src="gs.js?202612161018"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:26"><script src="gs.js?202612161026"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -26,6 +26,9 @@ html{background:#1B2A6B}
 #wk .yn{display:flex;gap:8px}#wk .yn button{flex:1}
 #wk .y{background:#C8A84B;color:#141A33}#wk .n{background:#EEF0F6;color:#1B2A6B}
 #main{position:fixed;left:0;right:0;top:calc(40px + env(safe-area-inset-top,0px));bottom:0;display:flex;padding:3px;gap:0}
+/* 12-16 · 원장님 「메뉴가 너무 많이 내려와 있음」 · 홈 화면 앱 껍데기(틀) 안에서는 껍데기가 이미 시계 줄을 비켜 주므로 여기서 또 비키지 않음(틀 안에서도 iOS가 시계 줄 높이를 줘서 20px쯤 빈 띠가 생겼음) */
+html.emb #top{top:0}
+html.emb #main{top:40px}
 #lc{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:0}
 .pn{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:#141A33;border:1px solid #2E3D80;border-radius:8px;overflow:hidden;flex:1}
 .pn .h{flex-shrink:0;height:24px;display:flex;align-items:center;gap:5px;padding:0 8px;background:#10162C;border-bottom:1px solid #232D55;font-size:12px;font-weight:800}
@@ -118,7 +121,7 @@ body.port #sp span{width:50px;height:3px}
 <button id="out">출퇴근</button>
 <div id="wk"></div>
 </div>
-<script>if(document.getElementById('tcm')) document.getElementById('tcm').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var f=document.getElementById('f2'); if(f&&f.contentWindow) bc(f.contentWindow,{note:'nb_cmd',a:b.getAttribute('data-a')}); });</script>
+<script>try{ if(window.top!==window) document.documentElement.className+=' emb'; }catch(e){ document.documentElement.className+=' emb'; }</script><script>if(document.getElementById('tcm')) document.getElementById('tcm').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var f=document.getElementById('f2'); if(f&&f.contentWindow) bc(f.contentWindow,{note:'nb_cmd',a:b.getAttribute('data-a')}); });</script>
 <div id="main">
 <div id="lc">
 <div class="pn" id="p3"><div class="h"><span class="n" id="p3n" style="color:#E4C877">자료실 (답지)</span><span class="sp"></span></div><div class="ld">칸을 여는 중입니다</div><iframe id="f3" title="교사용 보기"></iframe></div>
@@ -210,9 +213,9 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612161018&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612161018&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612161018&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612161026&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612161026&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612161026&tv=&in=1&gt='+encodeURIComponent(GT);
   NBOK={f1:0,f2:0}; clearTimeout(load.w); load.w=setTimeout(nbWatch,30000);
 }
 /* 12-16 · 검사관 「답지 칸이 새로 열린 뒤 멈춤」 · 칸(공책 f2 · 답지 f1)이 열리면 nb_ok 를 보냄 → 30초 안에 안 오면 그 칸만 한 번 더 엶 */
@@ -222,7 +225,7 @@ function nbWatch(){ ['f1','f2'].forEach(function(id){ if(!NBOK[id]){ var f=$(id)
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612161018&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612161026&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
