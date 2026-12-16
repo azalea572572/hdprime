@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T11:14"><script src="gs.js?202612161114"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T11:18"><script src="gs.js?202612161118"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -451,7 +451,7 @@ function openRoom(room,key,name){
   RR.child('books').on('value',function(s){ BOOKS=s.val()||{}; if(BOOK!=='main'&&(!BOOKS[BOOK]||BOOKS[BOOK].x||bkLocked(BOOK))) setBook('main'); bkLabel(); });
   WRG={}; RR.child('wrong').on('value',function(s){ WRG=s.val()||{}; if(curPage()) drawAll(); });   /* 12-08 · 다시 풀 문제 표시 */
   RR.child('pages').on('value',function(s){ ALLP=s.val()||{}; takePages(ALLP); if(AFOL) afolFollow(); });
-  RR.child('live').on('value',function(s){ LIVE=s.val()||{}; drawOv(); if(AFOL) afolFollow(); tpip(); kfolAuto(); });
+  RR.child('live').on('value',function(s){ LIVE=s.val()||{}; drawOv(); if(AFOL) afolFollow(); tpip(); kfolAuto(); try{ tchip(); }catch(e){} });
   QS={}; RR.child('q').on('value',function(s){ QS=s.val()||{}; qBtn(); drawAll(); qxMark(); });
   TST={}; RR.child('tst').on('value',function(s){ TST=s.val()||{}; drawAll(); if($('tsp')&&$('tsp').style.display==='block') tsOpen(); });   /* 12-08 · 테스트 본 쪽 · 점수 */
   QX=null; QXSET=''; if(ROLE==='k') RR.child('qx').on('value',function(s){ QX=s.val(); tpip(); });
@@ -1287,7 +1287,7 @@ function base(){ var r=sheet.getBoundingClientRect(); return {x:r.left-Z.x,y:r.t
 function pinchStart(){ var a=tpL(); if(a.length<2) return; var B=base(), mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,k:Z.k,zx:Z.x,zy:Z.y,mx0:mx,my0:my,mx:mx,my:my,ux:(mx-B.x-Z.x)/Z.k,uy:(my-B.y-Z.y)/Z.k,B:B}; }
 function pinchMove(){ var a=tpL(); if(!PINCH||a.length<2) return; var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); var dz=false; if(ROLE==='k'&&!PINCH.go){ if(Math.abs(d/PINCH.d-1)<0.03) dz=true; else PINCH.go=1; }   /* 12-16 20:0x · 원장님 「확대가 시원시원하지 않음 · 아이들이 살짝살짝 벌림」 · 문턱 8%→3% · 문턱을 넘으면 처음 거리부터 잼(전엔 넘은 자리부터 다시 재서 처음 8%를 잃었음) · 기록상 받친 손 거르기(palm2)는 3번뿐이라 그대로 */   /* 20:0x · 문턱 안에서도 옮기기는 따라감(멈췄다 튀는 끊김 없앰) · 배율만 그대로 */   /* 12-16 · ⓒ 두 손 거리가 8% 바뀌기 전엔 배율 그대로 · 넘은 순간부터 잼 */
   var k=dz?PINCH.k:Math.max(1,Math.min(5,PINCH.k*Math.pow(d/PINCH.d,ROLE==='k'?1.15:1))),   /* 12-16 20:0x · 진영 「확대가 끝까지 안 됨」 → 다시 5배(3배 상한은 걷음 · 손바닥은 두 손가락 규칙으로 막음) */   /* 12-16 · 원장님 「아이들 확대가 너무 어렵다 · 좀 더 예민하게」 · 아이는 손가락을 조금만 벌려도 더 크게(1.8제곱) */ mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH.mx=mx; PINCH.my=my; PINCH.nz=[k,mx-PINCH.B.x-PINCH.ux*k,my-PINCH.B.y-PINCH.uy*k]; if(!PINCH.raf){ var pp=PINCH; pp.raf=requestAnimationFrame(function(){ pp.raf=0; if(PINCH===pp&&pp.nz) zoomSet(pp.nz[0],pp.nz[1],pp.nz[2]); }); } }   /* 12-16 18:3x · 원장님 「아이들 공통으로 확대·축소가 잘 안 먹힘 · 굿노트처럼」 · 손가락이 움직일 때마다가 아니라 화면 그릴 때 한 번(rAF)만 · 손 떼기 전엔 다시 그리기(cvFit) 미룸 · 1.15제곱   /* 12-16 17:5x · 원장님 「예준이 확대가 잘 안 돼요 · 더 섬세하게」 · 기록: 한 번 벌리면 1→5배·1.27→5배처럼 끝까지 튐(v680 예민 1.8제곱) → 1.25제곱으로 덜 튀게 · 백업 500_확대섬세전 */
-function liveSet(o){ if(!RR||AFOL||window.HPTEST) return; var now=Date.now(); if(!o.force && now-LSEND<(o.l?25:45)) return; LSEND=now; delete o.force; o.pid=curPage()?curPage().id:''; o.t=now; if(ROLE==='t'&&o.cur) o.nm=String(window.TNAME||'').slice(0,10); RR.child('live/'+ROLE).update(o); }   /* 12-16 · 미러링 「○○샘 설명 중」 이름 */
+function liveSet(o){ if(!RR||AFOL||window.HPTEST) return; var now=Date.now(); if(!o.force && now-LSEND<(o.l?25:45)) return; LSEND=now; delete o.force; o.pid=curPage()?curPage().id:''; o.t=now; if(ROLE==='t'){ o.nm=String(window.TNAME||'').slice(0,10); o.tc=TCOL||''; } RR.child('live/'+ROLE).update(o); }   /* 12-16 · 미러링 「○○샘 설명 중」 이름 */
 function tvBox(){ if(true||ROLE!=='t'||AFOL||document.body.classList.contains('mir')){   /* 12-14 · 원장님 「확대하면 나오는 금색 점선은 일단 없애주세요」 · true|| 빼면 다시 */ var x=$('tvb'); if(x) x.style.display='none'; return null; } var b=$('tvb'); if(!b){ b=document.createElement('div'); b.id='tvb'; b.style.cssText='position:absolute;z-index:6;pointer-events:none;border:2px dashed rgba(240,205,70,.7);border-radius:3px;display:none'; $('wrap').appendChild(b); } return b; }   /* 12-13 · 원장님 「점선으로 흐리게 노랑 · 옮기기 기능은 없애도」 · 자리는 동기화 칸 아래 고정 */
 var TVP={x:0.5,y:null};
 function sendView(){
@@ -1306,6 +1306,7 @@ function sendView(){
     o.vf=[Math.round((bl-c.left)*W/c.width),Math.round((bt-c.top)*H/c.height),Math.round((bl+bw-c.left)*W/c.width),Math.round((bt+bh-c.top)*H/c.height)];
     if(tb){ tb.style.left=Math.round(bl-w.left)+'px'; tb.style.top=Math.round(bt-w.top)+'px'; tb.style.width=Math.round(bw)+'px'; tb.style.height=Math.round(bh)+'px'; tb.style.display='block'; } }
   else { o.vf=[0,0,W,H]; if(tb) tb.style.display='none'; }   /* 12-13 · 가로 틀 그대로 (종이 밖 여백까지) · 미러링이 이것을 씀 */
+  if(ROLE==='t'){ o.nm=String(window.TNAME||'').slice(0,10); o.tc=TCOL||''; }
   RR.child('live/'+ROLE).update(o);
 }
 function eraseAt(p){ Object.keys(STK).forEach(function(k){ var s=STK[k]; if(!s||(s.a||'k')!==ROLE) return;   /* 11-26 · 아이와 선생님은 서로의 글씨를 지우지 못함 · 12-08 누가 썼는지 없는 옛 줄은 아이 글씨로 (원장님 「선생님이 쓴 것은 선생님만 · 학생이 쓴 것은 학생만」) */ var er=(s.k==='st')?52:22; for(var i=0;i<s.p.length;i++){ if(Math.hypot(s.p[i][0]-p[0],s.p[i][1]-p[1])<er){ if(cur&&cur.erase){ cur.d=cur.d||{}; if(!cur.d[k]) cur.d[k]=enc(s); } SREF.child(k).remove(); return; } } }); }
@@ -3010,6 +3011,14 @@ function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big'
     KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
     mine.forEach(function(r){ if(!KG.kids.some(function(o){ return o.r===r; })) kgAdd(KG.sel[r].nm||'',r); }); kgDraw(); });
   setInterval(kgDraw,5000); kgDraw(); }   /* 12-15 · 1초마다 다시 그리던 것을 5초로 (발열) · 필기·자리 바뀜은 그때그때 바로 */
+/* 12-16 20:2x · 원장님 「시범 선생님이 아니라 원장샘 알파샘 베타샘」 */
+function tNickK(n){ n=String(n||'').replace(/ *(샘|선생님|님)$/,''); if(!n||n==='시범') n='원장'; return n+'샘'; }
+/* 12-16 20:2x · 원장님 「아이들 공책 화면에도 원장샘 알파샘 베타샘으로 · 선생님 색깔로」 · 선생님이 이 아이 공책을 열어 두면(마지막 움직임 10분 안) 위쪽 가운데에 선생님 색 이름표 */
+function tchip(){ if(ROLE!=='k') return; var L=LIVE.t, on=L&&L.t&&Date.now()-L.t<600000&&(L.nm||L.tc), d=$('tchip');
+  if(!on){ if(d) d.style.display='none'; return; }
+  if(!d){ d=document.createElement('div'); d.id='tchip'; d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:60;pointer-events:none;padding:5px 16px;border-radius:999px;color:#fff;font-weight:900;font-size:16px;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 14px 2px currentColor'; document.body.appendChild(d); }
+  var b=$('bar'), bb=b?b.getBoundingClientRect().bottom:0; d.style.top=Math.round(Math.max(6,bb+6))+'px'; d.style.background=L.tc||'#7B4FD6'; d.style.color=L.tc||'#7B4FD6'; d.innerHTML='<span style="color:#fff">● '+tNickK(L.nm)+'</span>'; d.style.display='block';
+  clearTimeout(tchip.t); tchip.t=setTimeout(tchip,60000); }
 function kgAdd(nm,r){ var o={n:nm,r:r,live:null,pid:'',pg:null,stk:{},stkr:{},fy:null,lt:0,ev:[],R:DB.ref('r/'+r)}; KG.kids.push(o);
     /* 12-16 20:1x · 원장님 「선생님이 설명하면 미러링 화면에 바로 빨강으로 · 알파샘 베타샘 원장샘」 · 선생님 자리(live/t)에 쓰는 중(cur)이면 그 아이 칸 머리줄을 빨강 「✎ ○○샘 설명 중」 · 다른 쪽이면 「다른 쪽에」 · 펜 뗀 뒤 8초 남김 · 켜짐·꺼짐이 바뀔 때만 다시 그림(미러링 느려지지 않게) */
     o.R.child('live/t').on('value',function(s){ var v=s.val()||{}; var vo=o.tl; o.tl=v; if(v.vr&&(!vo||String(vo.vr)!==String(v.vr)||vo.pid!==v.pid)) kgDraw(); if(v.cur&&v.t&&Date.now()-v.t<20000){ var was=o.tch; o.tch={t:Date.now(),nm:v.nm||(was&&was.nm)||'',pid:v.pid||''}; if(!was||was.nm!==o.tch.nm||was.pid!==o.tch.pid||Date.now()-was.t>8000) kgDraw(); clearTimeout(o.tchT); o.tchT=setTimeout(function(){ o.tch=null; kgDraw(); },8000); } });
@@ -3051,7 +3060,7 @@ function kgPaint(){ KG.lp=Date.now(); var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width
     /* 12-15 · 원장님 「무조건 세로형」 · 칸이 넓어도 공책 세로 비율로 가운데 */ var wmx=Math.round((CH-hh)*0.72); if(w0>wmx){ x0+=Math.round((w0-wmx)/2); w0=wmx; }
     g.setTransform(1,0,0,1,0,0); g.fillStyle='#1B2A6B'; g.fillRect(x0,0,w0,hh); var fz=Math.round(Math.min(hh*0.42,w0/7)); g.font='900 '+fz+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
     if(o){ var sp=kgSpeed(o), pn=o.pg?(o.pg.f&&!o.pg.ph?((o.pg.an||o.pg.n)+'쪽'):'빈 쪽'):''; g.font='800 '+Math.round(Math.min(hh*0.5,w0/9))+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillStyle=sp[1]; g.fillText('● '+sp[0]+(pn?'  ·  '+pn:''),x0+w0/2,hh*0.52);
-      if(o.tch){ var tn=String(o.tch.nm||'선생님').replace(/ *(샘|선생님|님)$/,''); g.fillStyle='#D7261E'; g.fillRect(x0,0,w0,hh); g.fillStyle='#fff'; g.font='900 '+Math.round(Math.min(hh*0.52,w0/8))+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('✎ '+tn+'샘 설명 중'+(o.tch.pid&&o.pid&&o.tch.pid!==o.pid?' · 다른 쪽':''),x0+w0/2,hh*0.52); } }
+      if(o.tch){ var tn=tNickK(o.tch.nm); g.fillStyle=(o.tl&&o.tl.tc)||'#D7261E'; g.fillRect(x0,0,w0,hh); g.fillStyle='#fff'; g.font='900 '+Math.round(Math.min(hh*0.52,w0/8))+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('✎ '+tn+'샘 설명 중'+(o.tch.pid&&o.pid&&o.tch.pid!==o.pid?' · 다른 쪽':''),x0+w0/2,hh*0.52); } }
     else { g.fillStyle='#5B6587'; g.fillText('빈 자리',x0+w0/2,hh/2); }
     g.textAlign='start'; g.textBaseline='alphabet';
     var by=hh, bh=CH-hh; g.save(); g.beginPath(); g.rect(x0,by,w0,bh); g.clip();
@@ -3068,6 +3077,7 @@ function kgPaint(){ KG.lp=Date.now(); var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width
     else if((pg.bg||'line')!=='none'){ g.strokeStyle='#C3CADC'; g.lineWidth=1.5; g.beginPath(); for(var y=150;y<H-40;y+=56){ g.moveTo(60,y); g.lineTo(W-60,y); } g.stroke(); }
     PWX=1.7; Object.keys(o.stk).forEach(function(k2){ strokeDraw(o.stk[k2],g); }); if(L.pid===o.pid&&L.cur){ try{ strokeDraw(dec(L.cur),g); }catch(e){} } PWX=1;
     Object.keys(o.stkr).forEach(function(k3){ try{ stickerDraw(g,o.stkr[k3]); }catch(e){} });
+    g.setTransform(1,0,0,1,0,0); if(o&&o.tch){ var lw=Math.max(6,Math.round(w0*0.022)); g.lineWidth=lw; g.strokeStyle=(o.tl&&o.tl.tc)||'#D7261E'; g.globalAlpha=0.9; g.strokeRect(x0+lw/2,by+lw/2,w0-lw,bh-lw); g.globalAlpha=1; }   /* 12-16 20:2x · 원장님 「그 선생님 색으로 형광처럼 눈에 띄게」 · 칸 둘레를 선생님 색 굵은 테 */
     g.restore(); }
   g.setTransform(1,0,0,1,0,0); }
 function mirStart(){ document.body.classList.add('mir'); (function(){ var r=document.createElement('button'); r.textContent='↻'; r.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99;width:44px;height:44px;border-radius:22px;border:1px solid #C8A84B;background:rgba(20,26,51,.6);color:#E4C877;font-size:22px;opacity:.5'; r.onclick=function(){ location.reload(); }; document.body.appendChild(r); })(); try{ window.top.postMessage({note:'mir'},'*'); }catch(e){} mirFit(); CFG=MIR.cfg; fbReady().then(function(){ if(mirMode()!=='t'&&MIR.k){ kgStart(mirMode()); return; } bvOpen({room:MIR.b,name:MIR.n}); }).catch(function(e){ document.body.classList.remove('mir'); msg('연결하지 못했습니다 · '+((e&&e.message)||''),0); }); }
