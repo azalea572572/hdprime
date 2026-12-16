@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:32"><script src="gs.js?202612161032"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:35"><script src="gs.js?202612161035"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -189,12 +189,12 @@ html:not(.afq) body.nbin.tea:not(.afol) #bar #add,html:not(.afq) body.nbin.tea:n
 /* 12-16 20:1x · 원장님 「121퍼센트 그것도 없어도 됩니다」 → 관리패드 세로 메뉴의 배율(맞춤) 단추 숨김 */
 html:not(.afq) body.nbin.tea:not(.afol) #bar #zm{display:none!important}
 /* 12-16 20:0x · 원장님 「올가미가 혼자 중간에 내려와 있음」 → 되돌리기·다시·올가미 세 칸을 한 줄로 */
-html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:1fr;gap:3px}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,48px);grid-template-rows:1fr;gap:3px}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm .t{border-radius:8px!important;font-size:22px!important;font-weight:900}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm .t span,html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm .t svg{display:none!important}
 /* 12-16 19:3x · 원장님 「되돌리기 화살표가 별로 · 아래 동그라미가 뭘까 · 색 고르기 짤림」 → 굿노트 같은 굽은 화살표 그림 · 동그라미(올가미)는 점선 고리 그림 + 「올가미」 글씨 · 색은 작게 4칸씩 두 줄 */
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip #un::before,html:not(.afq) body.nbin.tea:not(.afol) #tstrip #rd::before{content:'';display:block;width:30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5 L4 10 L9 15' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4.5 10 H14.5 a5 5 0 0 1 0 10 H11' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #rd::before{transform:scaleX(-1)} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #lso::before{content:none} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #mcol::before{content:''}
-html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm #lso{flex-direction:column!important;gap:2px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm #lso svg{display:block!important;transform:none!important;width:22px;height:18px} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm #lso span{display:block!important;font-size:11px!important;margin:0!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #lso{flex:0 0 40px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #lso span{display:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #lso svg{transform:none!important;width:22px;height:18px} 
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip #un,html:not(.afq) body.nbin.tea:not(.afol) #tstrip #rd{font-size:0!important}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip #lso{display:flex!important}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,20px);grid-auto-rows:20px;gap:4px;align-content:center;justify-items:center;align-items:center}
@@ -342,9 +342,9 @@ var AFQ=((HPQ.af||'')==='1'); try{ if(AFQ&&window.parent!==window) document.docu
 var PRF=(HPQ.t||''); if(PRF.indexOf('__')===0) PRF='';   /* 11-29 · 선생님 공책 주소로 들어온 열쇠 */
 var NBIN=((HPQ.in||'')==='1'); if(NBIN) document.body.classList.add('nbin');
 /* 12-16 · 관리패드 A안 2 · 큰 도구 띠로 단추 옮김(같은 #bar 안이라 누르기는 그대로) · 관리패드 맨 위 줄 단추(되돌리기·다시·색·올가미)는 nb_cmd 로 받음 */
-if(NBIN) setTimeout(function tstMove(){ var ts=document.getElementById('tstrip'); if(!ts||AFQ) return; ['grd','pen','hlm','er','era'].forEach(function(id){ var b=document.getElementById(id); if(b) ts.appendChild(b); });
+if(NBIN) setTimeout(function tstMove(){ var ts=document.getElementById('tstrip'); if(!ts||AFQ) return; ['grd','pen','hlm','lso','er','era'].forEach(function(id){ var b=document.getElementById(id); if(b) ts.appendChild(b); });   /* 12-16 · 원장님 「올가미는 펜들 옆에 점선 기호만 조그맣게」 */
   var g=document.createElement('div'); g.className='wg'; [].forEach.call(document.querySelectorAll('#bar [data-w]'),function(b){ g.appendChild(b); }); ts.appendChild(g);
-  var sm=document.createElement('div'); sm.className='sm'; ['un','rd','lso'].forEach(function(id){ var b=document.getElementById(id); if(b) sm.appendChild(b); }); ts.appendChild(sm);
+  var sm=document.createElement('div'); sm.className='sm'; ['un','rd'].forEach(function(id){ var b=document.getElementById(id); if(b) sm.appendChild(b); }); ts.appendChild(sm);
   var cg=document.createElement('div'); cg.className='cg'; [].forEach.call(document.querySelectorAll('#bar > .c'),function(b){ cg.appendChild(b); }); var mc=document.getElementById('mcol'); if(mc) cg.appendChild(mc); ts.appendChild(cg); try{ fit.k=0; fit(); }catch(e){} },0);
 if(NBIN) window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='nb_cmd'||ROLE!=='t'||AFQ||AFOL) return; var b=document.getElementById(d.a); if(b){ BACT=false; act(b); } });   /* 12-06 · 세 칸 관리패드 안의 칸 · 업무 종료 · 새 판 단추는 바깥 화면이 */
 var GM=(HPQ.g||''), KT=(HPQ.kt||HPQ.gt||''), GATE=(HPQ.g?HPG(HPQ.g==='t'?'tgate':'kgate'):''); if(GM.indexOf('__')===0) GM=''; if(KT.indexOf('__')===0) KT=''; if(GATE.indexOf('__')===0) GATE='';   /* 12-06 · 입구(tgate · kgate)로 연 공책 · [524] */
