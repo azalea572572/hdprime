@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:26"><script src="gs.js?202612161026"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:32"><script src="gs.js?202612161032"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -184,12 +184,17 @@ html:not(.afq) body.nbin.tea:not(.afol) #bar>*{order:20}
 html:not(.afq) body.nbin.tea:not(.afol) #bar .t{width:100%!important;height:44px!important;font-size:15px!important;border-radius:10px}
 html:not(.afq) body.nbin.tea:not(.afol) #bar .t span{font-size:12px!important}
 /* 12-16 19:2x · 원장님 「되돌리기·다시는 기호로 · 되돌리기 다시 색 올가미는 아래(도구 띠)로 · 세로 메뉴 폭 줄이기 · 숙제 체크는 더 위로」 */
-html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,46px);grid-template-rows:repeat(2,1fr);gap:3px}
+/* 12-16 20:2x · 원장님 「자료실과 다음 단원은 없애주세요 · 패드주소도 없애주세요」 → 관리패드 더보기에서 숨김만(코드는 그대로) */
+html:not(.afq) body.nbin.tea:not(.afol) #bar #add,html:not(.afq) body.nbin.tea:not(.afol) #bar #nxu,html:not(.afq) body.nbin.tea:not(.afol) #bar #url{display:none!important}
+/* 12-16 20:1x · 원장님 「121퍼센트 그것도 없어도 됩니다」 → 관리패드 세로 메뉴의 배율(맞춤) 단추 숨김 */
+html:not(.afq) body.nbin.tea:not(.afol) #bar #zm{display:none!important}
+/* 12-16 20:0x · 원장님 「올가미가 혼자 중간에 내려와 있음」 → 되돌리기·다시·올가미 세 칸을 한 줄로 */
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:1fr;gap:3px}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm .t{border-radius:8px!important;font-size:22px!important;font-weight:900}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm .t span,html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm .t svg{display:none!important}
 /* 12-16 19:3x · 원장님 「되돌리기 화살표가 별로 · 아래 동그라미가 뭘까 · 색 고르기 짤림」 → 굿노트 같은 굽은 화살표 그림 · 동그라미(올가미)는 점선 고리 그림 + 「올가미」 글씨 · 색은 작게 4칸씩 두 줄 */
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip #un::before,html:not(.afq) body.nbin.tea:not(.afol) #tstrip #rd::before{content:'';display:block;width:30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5 L4 10 L9 15' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4.5 10 H14.5 a5 5 0 0 1 0 10 H11' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #rd::before{transform:scaleX(-1)} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #lso::before{content:none} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #mcol::before{content:''}
-html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm #lso{grid-column:1 / span 2;flex-direction:row!important;gap:4px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm #lso svg{display:block!important;transform:none!important;width:22px;height:18px} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm #lso span{display:block!important;font-size:13px!important;margin:0!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm #lso{flex-direction:column!important;gap:2px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm #lso svg{display:block!important;transform:none!important;width:22px;height:18px} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm #lso span{display:block!important;font-size:11px!important;margin:0!important}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip #un,html:not(.afq) body.nbin.tea:not(.afol) #tstrip #rd{font-size:0!important}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip #lso{display:flex!important}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,20px);grid-auto-rows:20px;gap:4px;align-content:center;justify-items:center;align-items:center}
@@ -1596,7 +1601,7 @@ function act(b){
     case 'era': clearPage(); break;   /* 12-14 · 원장님 「다 지우기는 한 번에」 · 되돌리기로 되살림 */
     case 'del': if(!OWNER) return; delPick(); break;   /* 12-09 · 쪽 지우기는 당분간 원장만 (원장님) */
     case 'url': padUrl(); break;
-    case 'more': document.body.classList.toggle('more'); b.textContent=document.body.classList.contains('more')?'접기':'더보기'; fit(); break;
+    case 'more': document.body.classList.toggle('more'); b.textContent=document.body.classList.contains('more')?(NBIN&&ROLE==='t'?'▲':'접기'):'더보기'; fit(); break;   /* 12-16 · 원장님 「접기는 다른 표시로」 · 관리패드는 ▲ */
     case 'bk': bookMenu(); break;
     case 'st': if(STMODE){ STMODE=false; paint(); msg('스티커를 껐습니다',1200); } else stickerMenu(); break;
     case 'back': if(AFOL){ afolStop(false); goBack(true); } else goBack(); break;
