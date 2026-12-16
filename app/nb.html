@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:56"><script src="gs.js?202612161056"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T11:00"><script src="gs.js?202612161100"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2257,7 +2257,22 @@ function ansMark(c){ try{ var g=c.getContext('2d'), W=c.width, H=c.height, bw=Ma
     g.font='900 '+Math.round(fs*1.3)+'px sans-serif'; g.fillText('↓',x+bw/2,y+h-fs*1.0); g.font='900 '+fs+'px -apple-system,"Apple SD Gothic Neo",sans-serif';
     y+=step; }
   g.restore(); }catch(e){} }
-function avApply(){ try{ azNote(AV.z); }catch(e){} if(AVRAF) return; AVRAF=requestAnimationFrame(function(){ AVRAF=0; if(AV.y<-120){ var dm=$('ansMore'), dr=$('ansMoreR'); if(dm) dm.style.display='none'; if(dr) dr.style.display='none'; } var c=$('ansC'); c.style.transformOrigin='0 0'; c.style.transform='translate3d('+AV.x+'px,'+AV.y+'px,0) scale('+AV.z+')'; }); }
+function avApply(){ try{ azNote(AV.z); }catch(e){} if(AVRAF) return; AVRAF=requestAnimationFrame(function(){ AVRAF=0; if(AV.y<-120){ var dm=$('ansMore'), dr=$('ansMoreR'); if(dm) dm.style.display='none'; if(dr) dr.style.display='none'; } var c=$('ansC'); c.style.transformOrigin='0 0'; c.style.transform='translate3d('+AV.x+'px,'+AV.y+'px,0) scale('+AV.z+')'; ahdOff(); clearTimeout(ahdPaint.t); ahdPaint.t=setTimeout(ahdPaint,220); }); }
+/* 12-16 20:0x · 원장님 「선생님 교사용 답지 해상도를 더 · 글씨가 작아서」 · 까닭: 답지 그림(3300칸)을 패드 그림판 한도(1,600만 화소) 때문에 줄여 그려서, 확대하면 줄인 그림이 늘어나 흐림(긴 답지는 2.3배부터)
+   고침(비용 없음 · 같은 그림): 확대하고 손을 떼면 보이는 부분만 원본 그림에서 화면 화소대로 겹 캔버스에 다시 그림 · 움직이는 동안은 겹을 내림 · 겹은 답지 칸 크기 한 장 */
+function ahdOff(){ var o=$('ansHD'); if(o) o.style.display='none'; }
+function ahdPaint(){ try{ var im=ANS.im, c=$('ansC'), b=$('ansB'); if(!im||!im.naturalWidth||!b||!c.width||c.style.opacity) { ahdOff(); return; }
+  var br=b.getBoundingClientRect(), r=c.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1), nw=im.naturalWidth, nh=im.naturalHeight;
+  if(!(r.width*d>c.width*1.05&&nw>c.width*1.05)||!br.width||!br.height){ ahdOff(); return; }
+  if(br.width*br.height*d*d>8e6) d=Math.sqrt(8e6/(br.width*br.height));
+  var o=$('ansHD'); if(!o){ o=document.createElement('canvas'); o.id='ansHD'; o.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none'; if(getComputedStyle(b).position==='static') b.style.position='relative'; b.appendChild(o); }
+  var cw=Math.round(br.width*d), ch=Math.round(br.height*d); if(o.width!==cw) o.width=cw; if(o.height!==ch) o.height=ch;
+  var g=o.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cw,ch); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+  var ox=d*(r.left-br.left), oy=d*(r.top-br.top);
+  g.fillStyle=getComputedStyle(b).backgroundColor||'#fff'; g.fillRect(0,0,cw,ch);
+  g.setTransform(d*r.width/nw,0,0,d*r.height/nh,ox,oy); g.drawImage(im,0,0);
+  if(ansTall()&&nh>nw*1.7){ g.setTransform(d*r.width/c.width,0,0,d*r.height/c.height,ox,oy); ansMark({getContext:function(){ return g; },width:c.width,height:c.height}); }
+  o.style.display='block'; }catch(e){ ahdOff(); } }
 /* 12-14 · 원장님 「답지쪽을 확대 축소해도 칸이 커지고 작아지게 · 양쪽 다 · 더 자유롭게」 · 답지 확대 배율도 관리패드에 알림 */
 function azNote(k){ if(!AFOL) return; if(Date.now()-(tzNote.rz||0)<700) return; var kk=Math.round(Math.min(5,Math.max(1,k))*20)/20; if(azNote.k===kk) return; azNote.k=kk; clearTimeout(azNote.t); azNote.t=setTimeout(function(){ var w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage({note:'azoom',k:kk},'*'); }catch(x){} } },160); }
 function avReset(){ AV.z=1; AV.x=0; AV.y=0; avClamp(); avApply(); }
