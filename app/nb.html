@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T05:17"><script src="gs.js?202612160517"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T05:46"><script src="gs.js?202612160546"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -72,6 +72,7 @@ body.hm #kids{display:block}
 body.afol .afonly{display:inline-block}
 body.afol #bar > *:not(#back):not(#who):not(.afonly){display:none!important}
 body.afol #ansX,body.afol #ansF,body.afol #ansFx{display:none!important}
+body.afol #tabs{display:none!important}   /* 12-16 · 원장님 사진 「답지 페이지가 좀 아래로 내려와 있어서 위에 자료실 답지 부분이 조금 보여요」 · 답지 따라가기 칸에선 자료 탭 줄(＋자료·QR·모두 지우기)을 숨김 */
 body.nbin.afol #bar,html.afq #bar{display:none!important}   /* 12-14 · 원장님 「답지 왼쪽에는 메뉴가 따로 있을 필요는 없어요 · 답지 부분을 키워주세요」 */
 /* 12-09 · 원장님 「답지 메뉴는 위에 작게 · 아깐 칸이 너무 컸어요」 · 답지 칸 위 한 줄(높이 30) · 작은 단추 · 넘치면 옆으로 밀기 */
 body.afol #ansH{flex-wrap:nowrap;gap:4px;padding:2px 6px;height:30px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -1398,10 +1399,11 @@ function tpEnd(e){
   if(e.pointerType!=='touch') return;
   delete TP[e.pointerId];
   if(ROLE!=='k'&&PAN&&!PINCH&&PAN.k<=1.02&&Z.k<=1.02){   /* 12-15 오후 · 원장님 「정품 아닌 펜으로 쓰면 쪽이 날아가요」 · 아이 공책은 한 손가락 끌기로 쪽을 넘기지 않음(단추·두 손가락만) */ var dx=e.clientX-PAN.sx, dy=e.clientY-PAN.sy, big=Math.abs(dx)>Math.abs(dy)?dx:dy; if(Math.abs(big)>70){ if(big<0&&P>=PAGES.length-1) askNext(); else goPage(P+(big<0?1:-1)); } }
-  if(ROLE==='k'&&PAN&&!PINCH&&!cur&&PAN.k<=1.02&&Z.k<=1.02&&PAN.t0&&Date.now()-PAN.t0<700&&(PAN.w||0)<=45&&Date.now()-PENT>600){ var kdx=e.clientX-PAN.sx, kdy=e.clientY-PAN.sy; if(Math.abs(kdx)>110&&Math.abs(kdx)>Math.abs(kdy)*1.8){ PAN=null; if(kdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(kdx<0?1:-1)); return; } }   /* 12-16 · 아이도 손가락으로 빠르게 옆으로 쓸면 쪽 넘김 (굿노트처럼) · 펜을 막 뗀 때(0.6초)·손바닥(넓게 닿음)·천천히 끈 것은 넘기지 않음 */
+  /* 12-16 · 원장님 「쓸어 넘기기 몇 번 하다 보면 안 돼서 화살표를 눌러야」 · 까닭: 손바닥·두 손가락이 살짝 닿아 1.02배만 넘게 커져도 쓸기가 꺼지고 쪽 옮기기가 됨(맥 재현: 1.05배에서 안 넘어감) → 아이는 1.15배까지는 쓸어 넘김 · 넘기면 맞춤으로 */
+  if(ROLE==='k'&&PAN&&!PINCH&&!cur&&PAN.k<=1.15&&Z.k<=1.15&&PAN.t0&&Date.now()-PAN.t0<700&&(PAN.w||0)<=45&&Date.now()-PENT>600){ var kdx=e.clientX-PAN.sx, kdy=e.clientY-PAN.sy; if(Math.abs(kdx)>110&&Math.abs(kdx)>Math.abs(kdy)*1.8){ PAN=null; if(Z.k!==1&&Z.k>1) zoomSet(1,0,0); if(kdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(kdx<0?1:-1)); return; } }   /* 12-16 · 아이도 손가락으로 빠르게 옆으로 쓸면 쪽 넘김 (굿노트처럼) · 펜을 막 뗀 때(0.6초)·손바닥(넓게 닿음)·천천히 끈 것은 넘기지 않음 */
   /* 11-27 · 두 손가락으로 옆으로 쓸면 쪽 넘김(손가락으로 쓰기가 켜져 있어도) · 마지막 쪽이면 「다음 단원」 묻기 */
   if(ROLE!=='k'&&tpL().length<2&&PINCH&&PINCH.k<=1.02){   /* 12-15 · 아이 공책은 손바닥+펜이 두 손가락으로 읽혀 쪽이 넘어가던 것 · 아이는 단추로만 */ var tdx=PINCH.mx-PINCH.mx0, tdy=PINCH.my-PINCH.my0, rk=Z.k/PINCH.k; if(rk<1.15&&Math.abs(tdx)>90&&Math.abs(tdx)>Math.abs(tdy)*1.5){ zoomSet(PINCH.k,PINCH.zx,PINCH.zy); PINCH=null; if(tdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(tdx<0?1:-1)); } }
-  if(tpL().length<2){ if(PINCH){ sendView(); var rest=tpL()[0]; if(rest&&Z.k>1.02) PAN={x:rest.x,y:rest.y,sx:rest.x,sy:rest.y,k:Z.k}; }   /* 12-03 · 두 손가락 중 하나를 떼도 남은 손가락으로 계속 옮기기 */ PINCH=null; }
+  if(tpL().length<2){ if(PINCH){ if(ROLE==='k'&&Z.k>1&&Z.k<1.15) zoomSet(1,0,0);   /* 12-16 · 아이 · 살짝만 커지면 맞춤으로 되돌림(쓸어 넘기기가 꺼지지 않게) */ sendView(); var rest=tpL()[0]; if(rest&&Z.k>1.02) PAN={x:rest.x,y:rest.y,sx:rest.x,sy:rest.y,k:Z.k}; }   /* 12-03 · 두 손가락 중 하나를 떼도 남은 손가락으로 계속 옮기기 */ PINCH=null; }
   if(!tpL().length) PAN=null;
 }
 cv.addEventListener('pointerup',function(e){ if(e.pointerType==='pen') penSeen(); tpEnd(e); if(ROLE==='k'&&cur&&cur.pid!=null&&e.pointerId!==cur.pid) return; if(!PINCH) up(); });
