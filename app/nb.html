@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:18"><script src="gs.js?202612161018"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:21"><script src="gs.js?202612161021"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2861,7 +2861,10 @@ function bvClose(keep){
 }
 $('bvz').addEventListener('click',function(){ bvClose(); });
 /* 원장·선생님 · 내가 지금 보는 공책을 내 설명 자리에 알려 둡니다 */
-function presentHere(){ if(ROLE==='t'&&!AFOL&&MYBOARD&&DB&&ROOM) DB.ref('r/'+MYBOARD+'/now').set({room:ROOM,t:Date.now()}); }
+function presentHere(){ if(ROLE==='t'&&!AFOL&&!AFQ&&!window.HPTEST&&MYBOARD&&DB&&ROOM){ presentHere.t=Date.now(); DB.ref('r/'+MYBOARD+'/now').set({room:ROOM,t:Date.now()}); } }
+/* 12-16 19:2x · 원장님 「답지가 지맘대로 움직임」 · 까닭: 맥 자동 시험이 원장 보드로 시범학생을 열며 「선생님이 지금 여는 아이(now)」를 시범학생으로 덮음 → 답지 칸이 시범학생을 따라감 · 원장님 공책 칸은 진영이 그대로라 다시 안 알림
+   고침: 시험(HPTEST)·답지 칸은 now를 안 씀 · 선생님 공책 칸은 now가 다른 아이로 바뀌면 3초 뒤 내 아이로 다시 알림(손으로 연 칸이 이김) · 다른 기기와 서로 덮으면 1분에 두 번까지만 */
+setTimeout(function nowGuard(){ try{ if(ROLE==='t'&&NBIN&&!AFOL&&!AFQ&&!window.HPTEST&&MYBOARD&&DB&&!nowGuard.r){ nowGuard.r=DB.ref('r/'+MYBOARD+'/now'); nowGuard.r.on('value',function(s){ var v=s.val()||{}; if(!ROOM||v.room===ROOM) return; clearTimeout(nowGuard.t); nowGuard.t=setTimeout(function(){ var nw=Date.now(); nowGuard.h=(nowGuard.h||[]).filter(function(x){ return nw-x<60000; }); if(nowGuard.h.length>=2) return; if(ROOM&&nw-(presentHere.t||0)>2500){ nowGuard.h.push(nw); try{ BB.log('now_fix',{was:String(v.room||'').slice(0,8)}); }catch(x){} presentHere(); } },3000); }); } }catch(e){} if(!nowGuard.r) setTimeout(nowGuard,3000); },3000);
 
 function goBack(closeAll){
   if(RR) liveSet({cur:null,x:null,y:null,l:null,force:1});
