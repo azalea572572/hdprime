@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T08:55"><script src="gs.js?202612160855"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T09:03"><script src="gs.js?202612160903"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -306,7 +306,7 @@ function fbReady(){
     if(!firebase.apps.length) firebase.initializeApp(CFG);
     var A=firebase.auth();
     return A.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){ return A.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function(){}); }).then(function(){ return new Promise(function(ok){ var un=A.onAuthStateChanged(function(u){ un(); ok(u); }); }); }).then(function(u){ return u||A.signInAnonymously(); });
-  }).then(function(){ DB=firebase.database(); });
+  }).then(function(){ DB=firebase.database(); try{ if(NBIN){ var m={note:'nb_ok',af:(AFQ||AFOL)?1:0}, w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage(m,'*'); }catch(x){} } } }catch(e){} });   /* 12-16 · 관리패드에 「이 칸 열림」 알림 · 안 오면 바깥이 한 번 더 엶 */
 }
 function start(r){
   if(!r||!r.ok){ msg(((r&&r.msg)||'공책을 열 수 없습니다')+(NBIN?' · 입구에서 다시 번호를 눌러 주세요':''),NBIN?0:4000); if(!EMB){ if(KT&&GATE&&!NBIN) setTimeout(gateGo,2500); else if(!NBIN) showHome(); } return; }
@@ -325,6 +325,9 @@ function start(r){
 /* 12-16 · 블랙박스 (원장님 「블랙박스를 잘 만들어주세요」 · 검사관 예시를 가볍게) · r/<방>/log/<날짜>/<기기> 에 짧은 줄만 · 아이 이름 없음
    다섯 가지: 판(open) · 쪽 그림 늦음과 출처(page) · 답지 시간(ans) · 연결 끊김(net) · 오류(err) · 새 판 받음(upd)
    기록이 실패해도 공책은 그대로(모두 try) · 2초마다 모아 보냄 · 같은 줄이 1초 안에 또 오면 하나만 · 한 기기 하루 400줄까지 */
+/* 12-16 · 검사관 「쪽 시간 606초 같은 거짓 기록」 · 패드가 잠든(화면 숨김) 동안은 시간에서 뺌 */
+var BBH={}, HIDS=0, HID0=0; try{ document.addEventListener('visibilitychange',function(){ if(document.hidden) HID0=Date.now(); else if(HID0){ HIDS+=Date.now()-HID0; HID0=0; } }); }catch(e){}
+function hidSum(){ return HIDS+(HID0?Date.now()-HID0:0); }
 function bbG(k,o){ try{ bbG.n=(bbG.n||0)+1; if(bbG.n<=250&&typeof BB!=='undefined') BB.log(k,o); }catch(e){} }   /* 12-16 · 손동작 기록(하루 250줄) */
 var BB=(function(){
   var Q=[], REF=null, DEV='', last={}, FT=0, N=0;
@@ -533,10 +536,10 @@ function bgDraw(){
   if(pg.f){
     var im=BG[pg.f+'|'+pg.n];
     if(im && im.naturalWidth){ var k=Math.min(W/im.naturalWidth,H/im.naturalHeight), iw=im.naturalWidth*k, ih=im.naturalHeight*k;
-      var bbk=pg.f+'|'+pg.n; if(BBT[bbk]){ var bbm=Date.now()-BBT[bbk]; delete BBT[bbk]; if(bbm>1500) BB.log('page',{f:pg.f.slice(0,6),n:pg.n,ms:bbm,src:im.naturalWidth>=2000?'pdf':'img'}); }   /* 12-16 · 블랙박스: 1.5초 넘게 걸린 쪽만 */
+      var bbk=pg.f+'|'+pg.n; if(BBT[bbk]){ var bbm=Date.now()-BBT[bbk]-(hidSum()-(BBH[bbk]||0)); delete BBT[bbk]; if(bbm>1500) BB.log('page',{f:pg.f.slice(0,6),n:pg.n,ms:bbm,src:im.naturalWidth>=2000?'pdf':'img'}); }   /* 12-16 · 블랙박스: 1.5초 넘게 걸린 쪽만 */
       if(pg.cr){ wrgPageDraw(pg,im,k,(W-iw)/2,(H-ih)/2); } else if(!HDON) cx.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih); else setTimeout(hdPaint,0); }
     else if(BGERR[pg.f+'|'+pg.n]){ if(!BBT['e'+pg.f+pg.n]){ BBT['e'+pg.f+pg.n]=1; BB.log('pagefail',{f:pg.f.slice(0,6),n:pg.n,m:String(BGERR[pg.f+'|'+pg.n]).slice(0,60)}); } cx.fillStyle='#C00000'; cx.font='bold 34px sans-serif'; cx.fillText('이 쪽을 열지 못했습니다',60,100); cx.font='28px sans-serif'; cx.fillText(BGERR[pg.f+'|'+pg.n].slice(0,40),60,150); cx.fillStyle='#555'; cx.fillText((pg.t||'자료')+' '+pg.n+'쪽 · 다른 쪽에 갔다 오면 다시 엽니다',60,200); }
-    else { loadBg(pg); var bk=pg.f+'|'+pg.n, t0=BGT[bk]||(BGT[bk]=Date.now()); if(!BBT[bk]) BBT[bk]=Date.now();   /* 12-01 · 패드에 받아 둔 쪽 그림은 곧바로 뜨므로 0.6초 안에는 「불러오는 중」을 띄우지 않음 */
+    else { loadBg(pg); var bk=pg.f+'|'+pg.n, t0=BGT[bk]||(BGT[bk]=Date.now()); if(!BBT[bk]){ BBT[bk]=Date.now(); BBH[bk]=hidSum(); }   /* 12-01 · 패드에 받아 둔 쪽 그림은 곧바로 뜨므로 0.6초 안에는 「불러오는 중」을 띄우지 않음 */
       if(Date.now()-t0>600){ cx.fillStyle='#888'; cx.font='32px sans-serif'; cx.fillText('불러오는 중…',60,90); } else setTimeout(function(){ if(!BG[bk]&&curPage()&&curPage().f+'|'+curPage().n===bk) drawAll(); },650); }
     return;
   }
@@ -2807,13 +2810,14 @@ function verCheck(){
     a.onclick=function(e){ if(e) e.preventDefault(); if(GM){ gateGo(); return; } if(!go){ location.reload(); return; } topGo(go); };
     /* 12-16 · 원장님 「왜 새판에 금색이 또 생기나요 · 바로 해주신다면서요」 · 구글 주소 공책도 금색 단추를 안 보임 → 쪽을 넘길 때(펜 뗀 지 4초 · 그리는 중 아님) 저절로 같은 길로 새로 열기 · 답지 따라가기 칸은 바로 · 단추는 숨겨 둠(다시 보이게 하려면 아래 display:none 줄만 지움) */
     a.style.display='none'; verCheck.go=function(){ verCheck.go=null; try{ BB.log('upd',{how:'gs'}); }catch(x){} a.onclick(); };
-    document.body.appendChild(a); if(AFOL||AFQ) verCheck.go();
+    if(NBIN) verCheck.go=null;   /* 12-16 · 검사관 「v686 때 알파 선생님 답지 칸 멈춤」 · 관리패드 안의 칸은 스스로 새로 열지 않음 · 바깥 관리패드가 쉴 때 통째로 */
+    document.body.appendChild(a); if((AFOL||AFQ)&&verCheck.go) verCheck.go();
   }).apiBuild();
 }
 /* 12-16 · 원장님 「바로바로 수정이라도 되면」 · 새 앱(깃허브)은 1분마다 nb.html 의 판 시각(hp-build)을 봄 → 새 판이 있으면 쓰는 중엔 기다렸다가 쪽을 넘길 때 저절로 새로 열기(같은 쪽으로 돌아옴) · 펜을 뗀 지 4초 지나고 그리는 중이 아닐 때만 */
 var HPB=(function(){ var m=document.querySelector('meta[name="hp-build"]'); return m?m.content:''; })(), HPNEW='';
 function hpVer(){ if(!HPB||HPNEW||!window.fetch) return; fetch(location.href.split('?')[0].split('#')[0]+'?hv='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ var m=(t||'').match(/name="hp-build" content="([^"]+)"/); if(m&&m[1]&&m[1]!==HPB) HPNEW=m[1]; }).catch(function(){}); }
-function hpGo(){ if(!HPNEW||cur||Date.now()-PENT<4000) return false; try{ if(window.BB) BB.log('upd',{from:HPB,to:HPNEW}); }catch(e){} hpGo.on=1; setTimeout(function(){ location.reload(); },400); return true; }
+function hpGo(){ if(NBIN) return false; if(!HPNEW||cur||Date.now()-PENT<4000) return false; try{ if(window.BB) BB.log('upd',{from:HPB,to:HPNEW}); }catch(e){} hpGo.on=1; setTimeout(function(){ location.reload(); },400); return true; }
 if(HPB){ setTimeout(hpVer,20000); setInterval(hpVer,60000); document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') hpVer(); }); }
 verCheck(); setInterval(verCheck,60000); setInterval(function(){ if(AFOL) verCheck(); },20000); setInterval(bvBoards,180000);
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ verCheck(); bvBoards(); } });
@@ -2882,7 +2886,11 @@ function mirPick(){ var d=$('mirpk'); if(!d){ d=document.createElement('div'); d
   [].forEach.call(d.querySelectorAll('button'),function(b){ var m=b.getAttribute('data-m'), on=m.charAt(0)==='c'?(+m.slice(1)===kgCols()):m===mirMode(); if(m.charAt(0)==='c') b.style.minWidth='90px'; b.style.background=on?'#C8A84B':'#1B2A6B'; b.style.color=on?'#141A33':'#fff'; });
   d.style.display='flex'; clearTimeout(mirPick.t); mirPick.t=setTimeout(function(){ d.style.display='none'; },6000); }
 document.addEventListener('click',function(e){ if(MIR&&!MIR.m&&!e.target.closest('#mirpk')) mirPick(); });
-function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big');   /* 12-15 · 원장님 「미러링 너무 느려요 · 입히는 대로 바로」 · 왜: 수학 아이 전부(수십 명)의 필기를 늘 받고 있었음 → 자리에 앉힌 아이만 받음 */
+function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big');
+  /* 12-16 · 검사관 「미러링이 왜 멈췄는지 기록이 없음」 · 미러링도 블랙박스(r/<원장 칸>/log/날짜/기기)에 열림·끊김·마지막 그린 시각 · 서버와 40초 넘게 끊기면 스스로 ↻ */
+  try{ BB.start(DB.ref('r/'+(MIR.mb||MIR.b))); BB.log('mir',{n:+n}); var off0=0; DB.ref('.info/connected').on('value',function(s){ if(s.val()){ off0=0; } else if(!off0){ off0=Date.now(); } });
+    setInterval(function(){ if(off0&&Date.now()-off0>40000){ try{ BB.log('mir_re',{off:Date.now()-off0,lp:KG&&KG.lp?Math.round((Date.now()-KG.lp)/1000):-1}); }catch(e){} setTimeout(function(){ location.reload(); },2500); off0=0; } },10000);
+    setInterval(function(){ try{ if(KG) BB.log('mir_ok',{lp:KG.lp?Math.round((Date.now()-KG.lp)/1000):-1,k:kgShown().length}); }catch(e){} },600000); }catch(e){}   /* 12-15 · 원장님 「미러링 너무 느려요 · 입히는 대로 바로」 · 왜: 수학 아이 전부(수십 명)의 필기를 늘 받고 있었음 → 자리에 앉힌 아이만 받음 */
   DB.ref('r/'+(MIR.mb||MIR.b)+'/mirc').on('value',function(s){ KG.c=s.val()||{}; kgDraw(); });
   DB.ref('r/'+(MIR.mb||MIR.b)+'/mir').on('value',function(s){ KG.sel=s.val()||{}; var mine=Object.keys(KG.sel).filter(function(r){ return KG.sel[r].n===KG.n; });
     KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
@@ -2915,7 +2923,7 @@ function kgPrevOff(){ if(!KG||!KG.pv) return; clearInterval(KG.iv); KG.kids.forE
 function kgSmall(im){ if(im._s) return im._s; var w=Math.min(im.naturalWidth,2400), h=Math.round(im.naturalHeight*w/im.naturalWidth), t=document.createElement('canvas'); t.width=w; t.height=h; var x=t.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.drawImage(im,0,0,w,h); im._s=t; return t; }
 function kgDraw(){ if(!KG||KG.raf) return; KG.raf=requestAnimationFrame(function(){ KG.raf=0; kgPaint(); }); }
 /* 12-15 · 원장님 「앞에 놓은 아이가 제일 크게 · 세 명이면 맨 앞 아이가 두 칸」 · 칸 수보다 아이가 적으면 남는 칸을 맨 앞 아이에게 · 이름은 안 보이게 */
-function kgPaint(){ var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, S=kgShown(), NK=S.length, NC0=Math.max(1,NK), U=[], NC, hh=Math.round(CH*0.06);
+function kgPaint(){ KG.lp=Date.now(); var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, S=kgShown(), NK=S.length, NC0=Math.max(1,NK), U=[], NC, hh=Math.round(CH*0.06);
   if(NK>0&&NK<NC0){ var bs=Math.floor(NC0/NK), rm=NC0-bs*NK; for(var u=0;u<NK;u++) U.push(bs+(u<rm?1:0)); }   /* 12-15 · 원장님 「두 명이면 반반 가득」 · 고르게 나누고 남는 칸만 앞 아이에게 */ else for(var u=0;u<NC0;u++) U.push(1); NC=U.length; var XS=[0]; U.forEach(function(x,i){ XS.push(XS[i]+x*CW/NC0); });
   g.setTransform(1,0,0,1,0,0); g.fillStyle='#141A33'; g.fillRect(0,0,CW,CH);
   /* 12-15 · 원장님 「미러링 화면에 아이들이 없을 때는 학원 로고나 좋은 글귀」 */
