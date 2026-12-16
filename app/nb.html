@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T06:24"><script src="gs.js?202612160624"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T06:32"><script src="gs.js?202612160632"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -913,7 +913,7 @@ function tpip(){
   if(ch>mh){ ch=mh; cw=ch*rw/rh; }
   var d=Math.max(2,Math.min(3,window.devicePixelRatio||2)); c.style.width=Math.round(cw)+'px'; c.style.height=Math.round(ch)+'px'; c.width=Math.round(cw*d); c.height=Math.round(ch*d);
   var src=cv, g=c.getContext('2d'), sx=cv.width/W, sc=c.width/rw;
-  if(!ex&&other){ src=null; if(TPC&&TPC.pid===L.pid){ src=TPC.c; sx=TPC.c.width/W; }
+  if(!ex&&other){ src=null; if(TPC&&TPC.c&&TPC.pid===L.pid){ src=TPC.c; sx=TPC.c.width/W; }
     if(!TPC||TPC.pid!==L.pid||Date.now()-TPC.t>1500){ if(!TPC||!TPC.busy){ var po=ALLP[L.pid]; po.id=L.pid; TPC=TPC&&TPC.pid===L.pid?TPC:{pid:L.pid,c:null,t:0}; TPC.busy=1;
       pageCanvas(po,0.8).then(function(cc){ if(TPC&&TPC.c&&TPC.c!==cc&&!cc.noBg) TPC.c.width=0; if(cc.noBg&&TPC&&TPC.c&&!TPC.c.noBg&&TPC.pid===L.pid){ TPC.busy=0; TPC.t=Date.now(); return; } TPC={pid:L.pid,c:cc,t:Date.now()}; tpipQ(); }).catch(function(){ if(TPC) TPC.busy=0; }); } }
     /* 12-08 · 원장님 「선생님이 쓰면 아이에 딸림 쪽이 흰화면으로 떠요 · 안보이는 화면이 안나오게」 → 다른 쪽 그림(교재 쪽)이 준비되기 전·못 받았을 땐 칸을 띄우지 않음 */
@@ -958,7 +958,7 @@ function pdfLib(){ if(!PDFP) PDFP=js_(PDFCDN+'pdf.min.js').then(function(){ retu
 function b2u(b){ var s=atob(b), u=new Uint8Array(s.length); for(var i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
 /* 11-27 · 「The PDF file is empty」 고침: 이 기기에 0바이트로 남은 파일은 버림 · 큰 파일은 6MB씩 나눠 받아 이어 붙임 · 빈 파일은 남기지 않음 */
 function cacheGet(id){ try{ return caches.open('nbpdf').then(function(c){ return c.match('/f/'+id); }).then(function(r){ return r?r.arrayBuffer():null; }).then(function(b){ if(b&&b.byteLength<100){ caches.open('nbpdf').then(function(c){ c.delete('/f/'+id); }).catch(function(){}); return null; } return b; }).catch(function(){ return null; }); }catch(e){ return Promise.resolve(null); } }
-function cachePut(id,u8){ if(!u8||u8.length<100) return; try{ caches.open('nbpdf').then(function(c){ c.put('/f/'+id,new Response(u8)); }).catch(function(){}); }catch(e){} }
+function cachePut(id,u8){ if(!u8||u8.length<100) return; try{ caches.open('nbpdf').then(function(c){ return c.put('/f/'+id,new Response(u8)).catch(cFull); }).catch(function(){}); }catch(e){} }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}   /* 11-30 · 받아 둔 자료를 패드가 함부로 지우지 않게 */
 /* 11-30 · 공책 불러오기 빠르게 (원장님 「불러오는 시간이 너무 길게」) · 첫 토막에서 토막 수를 알면 나머지는 세 개씩 한꺼번에 받음(예전엔 하나씩 차례로)
    · 받는 동안 pdf.js도 같이 준비 · 다 받으면 이 패드에 기억(다음엔 바로 열림) */
@@ -1034,7 +1034,11 @@ function bgKey(f,n){ var v=(typeof AVER!=='undefined'&&AVER[f])||''; return 'htt
 /* 12-09 · 선명한 쪽 그림(2480칸)으로 바꾸며 패드에 받아 둔 예전 흐린 그림 칸(nbimg2)은 비움 */
 try{ if(window.caches) caches.delete('nbimg2'); }catch(e){}
 function bgHas(f,n){ return window.caches?caches.open('nbimg3').then(function(c){ return c.match(bgKey(f,n)).then(function(r){ return !!r; }); }).catch(function(){ return false; }):Promise.resolve(false); }
-function bgPut(f,n,bl){ try{ if(window.caches) return caches.open('nbimg3').then(function(c){ return c.put(bgKey(f,n),new Response(bl)); }).catch(function(){}); }catch(e){} return Promise.resolve(); }
+function bgPut(f,n,bl){ try{ if(window.caches) return caches.open('nbimg3').then(function(c){ return c.put(bgKey(f,n),new Response(bl)).catch(cFull); }).catch(function(){}); }catch(e){} return Promise.resolve(); }
+/* 12-16 · 검사관 「이시온·박건병 15:25 패드에 저장 실패(Failed writing data to the file system)」 · 패드의 그림 보관 칸이 참 · 필기(획)는 파이어베이스라 그대로 저장됨(확인)
+   보관이 안 되면 오래된 쪽 그림부터 절반 비움(답지·책 그림은 다시 받으면 됨) · 30초에 한 번만 */
+function cFull(e){ try{ if(Date.now()-(cFull.t||0)<30000) return; cFull.t=Date.now(); try{ BB.log('cfull',{m:String((e&&e.message)||e||'')}); }catch(x){}
+  ['nbimg3','nbans5','nbpart','nbpdf'].forEach(function(nm){ caches.open(nm).then(function(c){ return c.keys().then(function(ks){ var h=Math.ceil(ks.length/2); return Promise.all(ks.slice(0,h).map(function(k){ return c.delete(k); })); }); }).catch(function(){}); }); }catch(x){} }
 function bgPicBlob(f,n){
   return (window.caches?caches.open('nbimg3').then(function(c){ return c.match(bgKey(f,n)).then(function(r){ return r?r.blob():null; }); }).catch(function(){ return null; }):Promise.resolve(null))
   .then(function(b){ fbstWhy(f,n,b&&b.size>100?'cache':(fbOn(f)?'seoul':'old')); if(b&&b.size>100) return b;
@@ -2024,7 +2028,7 @@ function apPart(m,i){
     return new Promise(function(ok,no){ call('apiNbPart',[ROOM,m.a,i],function(r){
       if(!r||!r.ok){ no(new Error((r&&r.msg)||'답지를 받지 못했습니다')); return; }
       var x=b2u(r.b64||''); if(!x.length){ no(new Error('답지가 비어서 왔습니다')); return; }
-      try{ if(window.caches) caches.open('nbpart').then(function(c){ c.put(apKey(m,i),new Response(x)); }).catch(function(){}); }catch(e){}
+      try{ if(window.caches) caches.open('nbpart').then(function(c){ return c.put(apKey(m,i),new Response(x)).catch(cFull); }).catch(function(){}); }catch(e){}
       ok(x); }); });
   });
   APARTS[k].catch(function(){ delete APARTS[k]; });
@@ -2091,7 +2095,7 @@ function aKey(id,n){ return 'https://nbimg.local/'+id+(ATALL[id]?'/L':'')+(AVER[
 function ansSeed(id,o){
   var k=id+'|'+o.n; if(AIMG[k]) return;
   var bl=new Blob([b2u(o.b64)],{type:o.mime||'image/jpeg'});
-  try{ if(window.caches) caches.open('nbans5').then(function(c){ c.put(aKey(id,o.n),new Response(bl)); }).catch(function(){}); }catch(e){}
+  try{ if(window.caches) caches.open('nbans5').then(function(c){ return c.put(aKey(id,o.n),new Response(bl)).catch(cFull); }).catch(function(){}); }catch(e){}
   AIMG[k]=aBlobImg(bl); AIMG[k].then(function(im){ if(!im) delete AIMG[k]; });
 }
 function ansImg(id,n){
@@ -2106,10 +2110,10 @@ function ansImg(id,n){
       if(!r||!r.ok||!r.b64){ ok(null); return; }
       var bl=new Blob([b2u(r.b64)],{type:r.mime||'image/jpeg'}); if(!ATALL[id]) fbUp(id,n,bl);   /* 12-12 · 새 답지도 서울에 올려 둠 */
       if(FBST[id]||FBSL[id]){ ok(bl); return; }   /* 12-12 · 원장님 「왼쪽 답지가 흐려요」 · 서울에 있는 책을 잠깐 예전 길로 받은 그림은 패드에 담아 두지 않음(다음엔 서울 2200px로) */
-      try{ if(window.caches) caches.open('nbans5').then(function(c){ c.put(key,new Response(bl)); }).catch(function(){}); }catch(e){}
+      try{ if(window.caches) caches.open('nbans5').then(function(c){ return c.put(key,new Response(bl)).catch(cFull); }).catch(function(){}); }catch(e){}
       ok(bl); }); }); };
     /* 12-11 · 원장님 「이번엔 교재가 빨리 오고 답지가 천천히」 · 긴 답지(풀이 아래로 붙인 교사용 · ATALL)도 서울 저장소 books/<id>/L/ 에서 */
-    if(fbOn(id)||ATALL[id]) return fbstBlob(ATALL[id]?id+'/L':id,n).then(function(bl){ if(!bl) return srv(); try{ if(window.caches) caches.open('nbans5').then(function(c){ c.put(key,new Response(bl)); }).catch(function(){}); }catch(e){} return bl; });   /* 12-10 · 답지도 서울 저장소 (시범학생 공책) · 11:46 잠시 껐다가 11:52 다시 켬(풀이 아래는 긴 답지 책만의 일이었음) */
+    if(fbOn(id)||ATALL[id]) return fbstBlob(ATALL[id]?id+'/L':id,n).then(function(bl){ if(!bl) return srv(); try{ if(window.caches) caches.open('nbans5').then(function(c){ return c.put(key,new Response(bl)).catch(cFull); }).catch(function(){}); }catch(e){} return bl; });   /* 12-10 · 답지도 서울 저장소 (시범학생 공책) · 11:46 잠시 껐다가 11:52 다시 켬(풀이 아래는 긴 답지 책만의 일이었음) */
     return srv();
   }).then(function(b){
     if(!b) return null;
