@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T09:57"><script src="gs.js?202612160957"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:06"><script src="gs.js?202612161006"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -162,8 +162,32 @@ body.mir #bvh{display:none!important}
 body.mir #bv{background:#141A33!important} body.mir #bvc{height:100%!important;width:100%!important;max-width:none!important}   /* 12-15 · 원장님 「미러링 아래 흰 줄」 */
 body.mir #bvc{height:100%!important;max-width:100%;object-fit:contain}
 body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12-12 · 미러링 풀화면 */   /* 12-08 · 미러링용 (원장님 「시범 선생님 선생님용 공책 미러링용 큐알」) · 선생님이 보는 공책 화면만 꽉 차게 */
+
+/* 12-16 · 원장님 관리패드 A안 2 「채점과 펜을 자주 오감 · 크게 · 가운데 몰리지 않게」 · 선생님 공책 칸만(답지 칸·아이 화면 그대로)
+   위 큰 도구 띠: 채점(가장 크게·빨강) 펜 형광펜 지우개 다 지우기 + 굵기 작게 · 되돌리기·다시·색·올가미는 관리패드 맨 위 줄로 · 세로 메뉴는 한 줄 큰 글씨 */
+#tstrip{display:none}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip{display:flex!important;position:fixed;left:0;right:0;top:0;height:64px;gap:6px;padding:5px 6px;background:#141A33;border-bottom:1px solid #2E3D80;z-index:30;width:auto!important;align-items:stretch}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .t{flex:1 1 0!important;width:auto!important;height:auto!important;min-width:0!important;margin:0!important;border-radius:12px!important;border:1.5px solid #3A4A8A!important;background:#26346F!important;color:#fff!important;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:2px;padding:0!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .t svg{transform:scale(1.25)!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .t span{font-size:14px!important;line-height:1.1!important;margin-top:3px}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .t.on{border:3px solid #E4C877!important;background:#3B4C93!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #grd{flex:1.7 1 0!important;background:#B3261E!important;border-color:#E05A50!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #grd.on{background:#D7372B!important;border:3px solid #FFE08A!important;box-shadow:0 0 0 2px #B3261E}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #grd *{color:#fff!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg{flex:0 0 74px;display:flex;flex-direction:column;gap:3px}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t{flex:1 1 0!important;border-radius:7px!important;font-size:11px}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t span{font-size:11px!important;margin:0}
+html:not(.afq) body.nbin.tea:not(.afol) #bar{top:64px!important;width:118px!important;gap:5px!important;padding:5px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #bar>*{order:20}
+html:not(.afq) body.nbin.tea:not(.afol) #bar .t{width:100%!important;height:44px!important;font-size:15px!important;border-radius:10px}
+html:not(.afq) body.nbin.tea:not(.afol) #bar .t span{font-size:12px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #bar #un,html:not(.afq) body.nbin.tea:not(.afol) #bar #rd,html:not(.afq) body.nbin.tea:not(.afol) #bar #lso,html:not(.afq) body.nbin.tea:not(.afol) #bar #mcol,html:not(.afq) body.nbin.tea:not(.afol) #bar>.c{display:none!important}
+html:not(.afq) body.nbin.tea:not(.afol) #bar #khome{order:1} html:not(.afq) body.nbin.tea:not(.afol) #bar #who{order:1} html:not(.afq) body.nbin.tea:not(.afol) #bar #bk{order:2;font-size:14px!important;min-height:52px} html:not(.afq) body.nbin.tea:not(.afol) #bar #pgr{order:3} html:not(.afq) body.nbin.tea:not(.afol) #bar #pgr .t{height:40px!important;flex:0 0 26px!important} html:not(.afq) body.nbin.tea:not(.afol) #bar #pgr input{font-size:16px}
+html:not(.afq) body.nbin.tea:not(.afol) #bar #zm{order:4} html:not(.afq) body.nbin.tea:not(.afol) #bar #fg{order:5} html:not(.afq) body.nbin.tea:not(.afol) #bar #dqb{order:7} html:not(.afq) body.nbin.tea:not(.afol) #bar #blank{order:8} html:not(.afq) body.nbin.tea:not(.afol) #bar #phb{order:9} html:not(.afq) body.nbin.tea:not(.afol) #bar #hwm{order:10} html:not(.afq) body.nbin.tea:not(.afol) #bar #lz{order:11}
+html:not(.afq) body.nbin.tea:not(.afol) #bar #mtv,html:not(.afq) body.nbin.tea:not(.afol) #bar #mtc{order:12;width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px)!important} html:not(.afq) body.nbin.tea:not(.afol) #bar #fol{order:13} html:not(.afq) body.nbin.tea:not(.afol) #bar #more{order:30;margin-top:8px}
 </style></head><body><script id="mirj" type="application/json"></script><script>try{document.getElementById("mirj").textContent=HPQ.mir||"";}catch(e){}</script>
 <div id="bar">
+  <div id="tstrip"></div>
   <button class="t" id="back">←</button>
   <button class="t g afonly" id="afx">답지 전용 끄기</button>
   <b id="who">수학 공책</b>
@@ -280,7 +304,11 @@ function shortNm(s){ var o=String(s==null?'':s); s=o.replace(/\.pdf$/i,'').repla
 var CALLS={}, CALLN=0;
 var AFQ=((HPQ.af||'')==='1'); try{ if(AFQ&&window.parent!==window) document.documentElement.classList.add('afq'); }catch(e){}   /* 12-14 · 원장님 「첫 화면에 메뉴가 왼쪽에도 떠서 두 개」 · 답지 칸은 처음부터 메뉴 숨김 */   /* 12-03 · 답지 태블릿 주소(&af=1)로 열면 바로 답지 따라가기 */
 var PRF=(HPQ.t||''); if(PRF.indexOf('__')===0) PRF='';   /* 11-29 · 선생님 공책 주소로 들어온 열쇠 */
-var NBIN=((HPQ.in||'')==='1'); if(NBIN) document.body.classList.add('nbin');   /* 12-06 · 세 칸 관리패드 안의 칸 · 업무 종료 · 새 판 단추는 바깥 화면이 */
+var NBIN=((HPQ.in||'')==='1'); if(NBIN) document.body.classList.add('nbin');
+/* 12-16 · 관리패드 A안 2 · 큰 도구 띠로 단추 옮김(같은 #bar 안이라 누르기는 그대로) · 관리패드 맨 위 줄 단추(되돌리기·다시·색·올가미)는 nb_cmd 로 받음 */
+if(NBIN) setTimeout(function tstMove(){ var ts=document.getElementById('tstrip'); if(!ts||AFQ) return; ['grd','pen','hlm','er','era'].forEach(function(id){ var b=document.getElementById(id); if(b) ts.appendChild(b); });
+  var g=document.createElement('div'); g.className='wg'; [].forEach.call(document.querySelectorAll('#bar [data-w]'),function(b){ g.appendChild(b); }); ts.appendChild(g); try{ fit.k=0; fit(); }catch(e){} },0);
+if(NBIN) window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='nb_cmd'||ROLE!=='t'||AFQ||AFOL) return; var b=document.getElementById(d.a); if(b){ BACT=false; act(b); } });   /* 12-06 · 세 칸 관리패드 안의 칸 · 업무 종료 · 새 판 단추는 바깥 화면이 */
 var GM=(HPQ.g||''), KT=(HPQ.kt||HPQ.gt||''), GATE=(HPQ.g?HPG(HPQ.g==='t'?'tgate':'kgate'):''); if(GM.indexOf('__')===0) GM=''; if(KT.indexOf('__')===0) KT=''; if(GATE.indexOf('__')===0) GATE='';   /* 12-06 · 입구(tgate · kgate)로 연 공책 · [524] */
 function call(fn,args,ok){
   if(EMB){ var id='c'+(++CALLN); CALLS[id]=ok; parent.postMessage({note:'call',fn:fn,args:args,id:id},'*'); return; }
@@ -1158,7 +1186,7 @@ function loadBg(pg){
 var cur=null, PEN=false, Z={k:1,x:0,y:0}, TP={}, PINCH=null, PAN=null, LSEND=0;
 var sheet=$('sheet');
 function fit(){
-  if(NBIN){ $('wrap').style.top='0px'; $('wrap').style.left=$('bar').offsetWidth+'px'; } else
+  if(NBIN){ var tsh=($('tstrip')&&$('tstrip').offsetHeight)||0; $('wrap').style.top=tsh+'px'; $('wrap').style.left=$('bar').offsetWidth+'px'; } else
   $('wrap').style.top=$('bar').offsetHeight+'px';
   $('wrap').style.bottom=($('bv').style.display==='block'?$('bv').offsetHeight:0)+'px';
   fit.t0=NBIN?0:$('bar').offsetHeight; wrapLand();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T09:57"><script src="gs.js?202612160957"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T10:06"><script src="gs.js?202612161006"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -70,6 +70,15 @@ body.port #sp span{width:50px;height:3px}
 #rq .an{background:#FFF4CC;color:#141A33}
 #rq .lv{background:#1E7A46;color:#fff;border:1px solid #2FA866}   /* 12-16 원장님 「아이들 이름 초록색」 */
 #rq .lv.on{background:#3DDC84;color:#0B2A17;font-weight:700}
+/* 12-16 · 원장님 관리패드 A안 2 · 맨 위 줄 가운데 = 되돌리기·다시·색·올가미(선생님 공책 칸으로 보냄) · 아이 이름 줄은 공책 칸 맨 위 초록 줄 */
+#tcm{display:flex;gap:6px;flex-shrink:0}
+#tcm .tc{height:30px;border-radius:8px;border:1.5px solid #3A4A8A;background:#141A33;color:#fff;font-size:14px;font-weight:900;padding:0 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+#tcm .tc:active{background:#C8A84B;color:#141A33}
+#tcm .tc i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #fff}
+#p2 #rqh{height:40px;background:#123B26;border-bottom:1px solid #1E7A46;gap:6px;padding:0 6px}
+#p2 #rqh .rql{flex-shrink:0;font-size:12px;font-weight:900;color:#8FE3B0}
+#p2 #rqh #rq{flex:1}
+#p2 #rqh #rq button{height:30px;font-size:14px}
 #spb.on{background:#C8A84B;color:#141A33}
 #spr{position:fixed;z-index:12;display:none;flex-direction:column;background:#FFFDF6;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);border:1px solid #C9C2A8}
 #spr.on{display:flex}
@@ -101,7 +110,7 @@ body.port #sp span{width:50px;height:3px}
 <div id="top">
 <span class="ac"><i>흥덕프라임</i><span id="nm">교사용앱</span></span>
 <button class="tab on" data-t="nb">수학 공책</button><button class="tab" data-t="tv">자료실 (답지)</button><button class="tab" data-t="lib">학습자료실</button>
-<div id="rq"></div>
+<span class="sp"></span><span id="tcm"><button class="tc" data-a="un">↶ 되돌리기</button><button class="tc" data-a="rd">↷ 다시</button><button class="tc" data-a="mcol"><i style="background:#111"></i><i style="background:#1B4FD8"></i><i style="background:#C00000"></i> 색 ＋</button><button class="tc" data-a="lso">◌ 올가미</button></span><span class="sp"></span>
 <span id="who"></span>
 <button class="tb" id="rub">수업 원칙</button>
 <button class="tb" id="spb">연습장</button>
@@ -109,13 +118,14 @@ body.port #sp span{width:50px;height:3px}
 <button id="out">출퇴근</button>
 <div id="wk"></div>
 </div>
+<script>document.getElementById('tcm').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var f=document.getElementById('f2'); if(f&&f.contentWindow) bc(f.contentWindow,{note:'nb_cmd',a:b.getAttribute('data-a')}); });</script>
 <div id="main">
 <div id="lc">
 <div class="pn" id="p3"><div class="h"><span class="n" id="p3n" style="color:#E4C877">자료실 (답지)</span><span class="sp"></span></div><div class="ld">칸을 여는 중입니다</div><iframe id="f3" title="교사용 보기"></iframe></div>
 <div class="pn" id="p1"><div class="h"><span class="n" style="color:#E4C877">답지</span><span style="color:#9AA3C0">· 아이 공책을 따라갑니다</span><span class="sp"></span><button data-f="p1">크게</button></div><div class="ld">칸을 여는 중입니다</div><iframe id="f1" title="답지 따라가기"></iframe></div>
 </div>
 <div id="sp"><button id="nl" aria-label="앞 칸 줄이기">◀</button><span></span><button id="wl" aria-label="앞 칸 키우기">▶</button></div>
-<div class="pn" id="p2"><div class="h"><span class="n" style="color:#E4C877">아이 공책</span><span style="color:#9AA3C0">· 같이 봅니다 · 같이 씁니다</span><span class="sp"></span><button data-f="p2">크게</button></div><div class="ld">칸을 여는 중입니다</div><iframe id="f2" title="선생님 공책"></iframe></div>
+<div class="pn" id="p2"><div class="h" id="rqh"><span class="rql">공부 중</span><div id="rq"></div></div><div class="ld">칸을 여는 중입니다</div><iframe id="f2" title="선생님 공책"></iframe></div>
 </div>
 <div id="spr"><div id="sph"><div class="rings"></div><div class="bar"><button id="spv">◀</button><span id="spn">1/1</span><button id="spx">▶</button><button id="spa">+쪽</button><span class="sp"></span><button id="spp" class="on">펜</button><button id="spe">지우개</button><button id="spc">닫기</button></div></div><div id="spw"><canvas id="spcv"></canvas></div><div id="spf"><button id="spd">이 페이지 삭제</button></div><div id="spm" aria-label="연습장 옮기기"></div><div id="spz" aria-label="크기"></div><button id="spq" aria-label="연습장 닫기">×</button></div>
 <div id="rul" style="position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:40;display:none;width:min(560px,92vw);background:#FFFDF6;color:#141A33;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.5);padding:18px 20px;font-size:15px;line-height:1.7"><div style="display:flex;align-items:center"><b style="flex:1;font-size:17px;color:#1B2A6B">흥덕프라임 수업 원칙 · 설명은 최소로, 아이가 스스로 알아챌 때까지</b><button id="rulx" style="height:30px;border-radius:8px;border:1px solid #C8A84B;background:#1B2A6B;color:#E4C877;font-weight:800;padding:0 12px">접기</button></div><ol style="margin:10px 0 8px;padding-left:22px"><li>개념은 아이가 먼저 읽습니다.</li><li>풀기 전에 무엇을 구하는 문제인지 아이가 말하게 합니다.</li><li>설명은 줄이되, 아이가 푸는 과정은 계속 지켜봅니다. 잘못된 곳이 보이면 바로 알려 주지 말고 「틀린 곳이 있으니 찾아보자」고 해서 아이가 스스로 찾게 합니다. 그래도 못 찾으면 힌트를 조금 줍니다. 오래 걸려도 괜찮습니다. 습관이 되면 점점 빨라지고 실력이 늡니다.</li><li>설명했다면 지우고, 그 부분부터 아이가 직접 쓰며 풀게 합니다.</li><li>설명이 들어갔거나 틀린 문제는 고치게 하고 번호 앞에 꼭 별표를 칩니다. 중요한 문제는 별표를 여러 개 칩니다. 별표 문제는 다음 시간에 다시 풉니다.</li><li>모든 문제는 아이가 끝까지 풀어 냅니다.</li><li>교재를 혼자 이해하지 못해 들어가지 못하면 원장님께 알립니다(교재 변경·학습지로 새로 설계).</li></ol><div style="color:#8A6D1E;font-weight:800">선생님은 가르치는 사람이 아니라, 아이가 스스로 알아챌 때까지 곁에서 돕는 사람입니다.</div></div>
@@ -200,9 +210,9 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612160957&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612160957&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612160957&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612161006&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612161006&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612161006&tv=&in=1&gt='+encodeURIComponent(GT);
   NBOK={f1:0,f2:0}; clearTimeout(load.w); load.w=setTimeout(nbWatch,30000);
 }
 /* 12-16 · 검사관 「답지 칸이 새로 열린 뒤 멈춤」 · 칸(공책 f2 · 답지 f1)이 열리면 nb_ok 를 보냄 → 30초 안에 안 오면 그 칸만 한 번 더 엶 */
@@ -212,7 +222,7 @@ function nbWatch(){ ['f1','f2'].forEach(function(id){ if(!NBOK[id]){ var f=$(id)
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612160957&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612161006&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
