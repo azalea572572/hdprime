@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T06:16"><script src="gs.js?202612160616"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T06:19"><script src="gs.js?202612160619"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2289,6 +2289,7 @@ function rqSend(){
   QA.sort(function(a,b){ return a.at-b.at; }).forEach(function(x,i){ x.no=i+1; L.push(x); });   /* 12-08 · 질문은 하나씩 · 먼저 한 순서대로 번호 (원장님 「질문 순서대로 눌러보기」) */
   Object.keys(TRQ).forEach(function(r){ L.push({k:'ts',key:TRQ[r].k.key,name:TRQ[r].k.name,at:TRQ[r].v.at}); });
   Object.keys(AREQ).forEach(function(r){ L.push({k:'an',key:AREQ[r].k.key,name:AREQ[r].k.name,at:AREQ[r].v.at}); });
+  if(!AFOL) kidsSorted().forEach(function(k){ if(!k.board&&KLIVE[k.key]) L.push({k:'lv',key:k.key,name:k.name,on:k.key===KEY?1:0}); });   /* 12-16 · 원장님 「공책 위에 지금 접속한 아이들 이름 · 누르면 바로 동기화까지」 */
   var m={note:'hp_rq',list:L}, w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage(m,'*'); }catch(e){} }
 }
 function drawAreq(){
@@ -2321,6 +2322,7 @@ function goPid(pid,tries){ if(!pid) return; var i=PAGES.map(function(p){ return 
 window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='hp_go'||ROLE!=='t'||AFOL||!HOMEMODE) return;
   var k=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(!k) return;
   if(k.key!==KEY) openKid(k.key);
+  if(d.kind==='lv'){ var fl=function(n){ if(KEY===k.key&&LIVE.k&&LIVE.k.pid&&PAGES.length){ follow(); rqSend(); } else if(n<12) setTimeout(function(){ fl(n+1); },400); }; setTimeout(function(){ fl(0); },300); return; }
   setTimeout(function(){ var v=(d.kind==='hw'?HWQ:d.kind==='ts'?TRQ:d.kind==='an'?AREQ:{})[k.room]; if(d.kind==='q'){ var qq=d.qid&&(KQD[k.key]||{})[d.qid]; if(qq&&qq.pid) goPid(qq.pid); else qGo(); } else if(v&&v.v&&v.v.pid) goPid(v.v.pid); drawAreq(); },k.key!==KEY?900:50); });
 /* 관리패드 아이 공책 칸 · 처음부터 아이 공책 (원장님 「아이가 푼 쪽 볼 수 있고」) · 요청한 아이 → 지난번 아이(공부 중이면) → 공부 중인 아이 → 지난번 아이 → 명단 */
 function kidAuto(){ showLib(); setTimeout(function(){ if(KEY) return; var L=kidsSorted().filter(function(k){ return !k.board; }); if(!L.length) return; var last=''; try{ last=localStorage.getItem('nbk_last')||''; }catch(e){}
@@ -2658,7 +2660,7 @@ function mhClick(e){ var c=e.target.closest('[data-mc]'); if(c){ var n=+c.getAtt
   var b=e.target.closest('[data-mh]'); if(b){ var r=b.getAttribute('data-mr'); if(r){ DB.ref('r/'+(MIRB||MYBOARD)+'/mir/'+r).remove(); } else { MHARM=MHARM===+b.getAttribute('data-mh')?0:+b.getAttribute('data-mh'); showLib(); } return true; }
   if(MHARM){ var t=e.target.closest('[data-k]'); if(t){ var k=KIDS.filter(function(x){ return x.key===t.getAttribute('data-k'); })[0]; if(k&&!k.board){ var n0=MHARM; MHARM=0; DB.ref('r/'+(MIRB||MYBOARD)+'/mir/'+k.room).set({n:n0,t:Date.now(),nm:k.name}); msg(k.name+' · 미러링 '+n0,1500); return true; } } }
   return false; }
-function openKid(key){ var k=KIDS.filter(function(x){ return x.key===key; })[0]; if(k){ try{ localStorage.setItem('nbk_last',k.key); localStorage.setItem('nbk_open',k.key); }catch(e){} openRoom(k.room,k.key,k.name); } }
+function openKid(key){ var k=KIDS.filter(function(x){ return x.key===key; })[0]; if(k){ try{ localStorage.setItem('nbk_last',k.key); localStorage.setItem('nbk_open',k.key); }catch(e){} openRoom(k.room,k.key,k.name); try{ setTimeout(rqSend,600); }catch(e){} } }
 /* 11-27 · 「수학 공책」을 누르면 아이 목록 화면 없이 바로 아이 공책 · 지난번 연 아이, 없으면 첫 아이 · 다른 아이는 위 이름 단추로 (원장님 말씀) */
 function kidFirst(){ var last=''; try{ last=localStorage.getItem('nbk_last')||''; }catch(e){} var L=kidsSorted().filter(function(k){ return !k.board; }); var k=L.filter(function(x){ return x.key===last; })[0]||L[0]; if(k) openKid(k.key); else showLib(); }
 function drawKids(){
