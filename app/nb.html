@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T07:49"><script src="gs.js?202612160749"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T08:55"><script src="gs.js?202612160855"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -709,12 +709,12 @@ function wrgTap(p){ var pg=curPage(); if(!pg||!RR) return;
     RR.child('wrong').push({pid:pg.id,x:Math.round(p[0]),y:Math.round(p[1]),pg:np.key,b:bk,at:o,c:TCOL||COLOR}); msg('다시 풀 문제로 넣었습니다 · 「오답 다시풀기」 공책',1800); };
   RR.child('wbook/'+day).once('value').then(function(s){ var bk=s.val(); if(bk&&BOOKS[bk]&&!BOOKS[bk].x){ mk(bk); return; }
     var d=new Date(), r=RR.child('books').push({n:'오답 다시풀기 '+(d.getMonth()+1)+'/'+d.getDate(),o:Date.now(),lk:day}); RR.child('wbook/'+day).set(r.key); mk(r.key); }); }
-function wrgPageDraw(pg,im,k,ox,oy){ var c=pg.cr; var sx=(c[0]-ox)/k, sy=(c[1]-oy)/k, sw=c[2]/k, sh=c[3]/k;
+function wrgPageDraw(pg,im,k,ox,oy,g0){ var gx=g0||cx;   /* 12-16 · 미러링(TV)도 같은 그림으로 그리게 그릴 곳을 받음 */ var c=pg.cr; var sx=(c[0]-ox)/k, sy=(c[1]-oy)/k, sw=c[2]/k, sh=c[3]/k;
   var dw=W-120, sc=dw/c[2], dh=c[3]*sc; if(dh>H*0.5){ sc=H*0.5/c[3]; dh=H*0.5; dw=c[2]*sc; }
-  cx.fillStyle='#1B2A6B'; cx.font='bold 28px sans-serif'; cx.textAlign='left'; cx.fillText((pg.lp?'이어 풀기 · ':'다시 풀기 · ')+String(pg.t||'교재').replace(/\.pdf$/i,'').slice(0,24)+' '+(pg.n||'')+'쪽',60,56);
-  try{ cx.drawImage(im,sx,sy,sw,sh,60,80,dw,dh); }catch(e){}
-  cx.strokeStyle='#C8A84B'; cx.lineWidth=3; cx.strokeRect(60,80,dw,dh);
-  cx.strokeStyle='#C3CADC'; cx.lineWidth=1.5; for(var y=80+dh+70;y<H-60;y+=62){ cx.beginPath(); cx.moveTo(60,y); cx.lineTo(W-60,y); cx.stroke(); } }
+  gx.fillStyle='#1B2A6B'; gx.font='bold 28px sans-serif'; gx.textAlign='left'; gx.fillText((pg.lp?'이어 풀기 · ':'다시 풀기 · ')+String(pg.t||'교재').replace(/\.pdf$/i,'').slice(0,24)+' '+(pg.n||'')+'쪽',60,56);
+  try{ gx.drawImage(im,sx,sy,sw,sh,60,80,dw,dh); }catch(e){}
+  gx.strokeStyle='#C8A84B'; gx.lineWidth=3; gx.strokeRect(60,80,dw,dh);
+  gx.strokeStyle='#C3CADC'; gx.lineWidth=1.5; for(var y=80+dh+70;y<H-60;y+=62){ gx.beginPath(); gx.moveTo(60,y); gx.lineTo(W-60,y); gx.stroke(); } }
 function strokeDraw(s, c){
   c=c||cx; if(!s||!s.p||!s.p.length) return; var p=s.p, n=p.length;
   if(s.k==='st'){ stampDraw(c,s); return; }
@@ -1214,7 +1214,7 @@ function fgInit(){ var v=''; try{ v=localStorage.getItem('nb_fg_'+ROLE)||''; }ca
 function tpL(){ return Object.keys(TP).map(function(k){ return TP[k]; }); }
 function base(){ var r=sheet.getBoundingClientRect(); return {x:r.left-Z.x,y:r.top-Z.y}; }
 function pinchStart(){ var a=tpL(); if(a.length<2) return; var B=base(), mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,k:Z.k,zx:Z.x,zy:Z.y,mx0:mx,my0:my,mx:mx,my:my,ux:(mx-B.x-Z.x)/Z.k,uy:(my-B.y-Z.y)/Z.k,B:B}; }
-function pinchMove(){ var a=tpL(); if(!PINCH||a.length<2) return; var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y), k=Math.max(1,Math.min(5,PINCH.k*Math.pow(d/PINCH.d,ROLE==='k'?1.8:1))),   /* 12-16 · 원장님 「아이들 확대가 너무 어렵다 · 좀 더 예민하게」 · 아이는 손가락을 조금만 벌려도 더 크게(1.8제곱) */ mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH.mx=mx; PINCH.my=my; zoomSet(k,mx-PINCH.B.x-PINCH.ux*k,my-PINCH.B.y-PINCH.uy*k); }
+function pinchMove(){ var a=tpL(); if(!PINCH||a.length<2) return; var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y), k=Math.max(1,Math.min(5,PINCH.k*Math.pow(d/PINCH.d,ROLE==='k'?1.25:1))),   /* 12-16 · 원장님 「아이들 확대가 너무 어렵다 · 좀 더 예민하게」 · 아이는 손가락을 조금만 벌려도 더 크게(1.8제곱) */ mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH.mx=mx; PINCH.my=my; zoomSet(k,mx-PINCH.B.x-PINCH.ux*k,my-PINCH.B.y-PINCH.uy*k); }   /* 12-16 17:5x · 원장님 「예준이 확대가 잘 안 돼요 · 더 섬세하게」 · 기록: 한 번 벌리면 1→5배·1.27→5배처럼 끝까지 튐(v680 예민 1.8제곱) → 1.25제곱으로 덜 튀게 · 백업 500_확대섬세전 */
 function liveSet(o){ if(!RR||AFOL) return; var now=Date.now(); if(!o.force && now-LSEND<(o.l?25:45)) return; LSEND=now; delete o.force; o.pid=curPage()?curPage().id:''; o.t=now; RR.child('live/'+ROLE).update(o); }
 function tvBox(){ if(true||ROLE!=='t'||AFOL||document.body.classList.contains('mir')){   /* 12-14 · 원장님 「확대하면 나오는 금색 점선은 일단 없애주세요」 · true|| 빼면 다시 */ var x=$('tvb'); if(x) x.style.display='none'; return null; } var b=$('tvb'); if(!b){ b=document.createElement('div'); b.id='tvb'; b.style.cssText='position:absolute;z-index:6;pointer-events:none;border:2px dashed rgba(240,205,70,.7);border-radius:3px;display:none'; $('wrap').appendChild(b); } return b; }   /* 12-13 · 원장님 「점선으로 흐리게 노랑 · 옮기기 기능은 없애도」 · 자리는 동기화 칸 아래 고정 */
 var TVP={x:0.5,y:null};
@@ -1429,7 +1429,7 @@ function tpEnd(e){
   if(ROLE==='k'&&PAN&&!PINCH&&!cur&&PAN.k<=1.06&&Z.k<=1.06&&PAN.t0&&Date.now()-PAN.t0<700&&(PAN.w||0)<=45&&Date.now()-PENT>600){ var kdx=e.clientX-PAN.sx, kdy=e.clientY-PAN.sy; if(Math.abs(kdx)>110&&Math.abs(kdx)>Math.abs(kdy)*1.8){ PAN=null; if(Z.k!==1&&Z.k>1) zoomSet(1,0,0); if(kdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(kdx<0?1:-1)); return; } }   /* 12-16 · 아이도 손가락으로 빠르게 옆으로 쓸면 쪽 넘김 (굿노트처럼) · 펜을 막 뗀 때(0.6초)·손바닥(넓게 닿음)·천천히 끈 것은 넘기지 않음 */
   /* 11-27 · 두 손가락으로 옆으로 쓸면 쪽 넘김(손가락으로 쓰기가 켜져 있어도) · 마지막 쪽이면 「다음 단원」 묻기 */
   if(ROLE!=='k'&&tpL().length<2&&PINCH&&PINCH.k<=1.02){   /* 12-15 · 아이 공책은 손바닥+펜이 두 손가락으로 읽혀 쪽이 넘어가던 것 · 아이는 단추로만 */ var tdx=PINCH.mx-PINCH.mx0, tdy=PINCH.my-PINCH.my0, rk=Z.k/PINCH.k; if(rk<1.15&&Math.abs(tdx)>90&&Math.abs(tdx)>Math.abs(tdy)*1.5){ zoomSet(PINCH.k,PINCH.zx,PINCH.zy); PINCH=null; if(tdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(tdx<0?1:-1)); } }
-  if(tpL().length<2){ if(PINCH){ if(ROLE==='k') bbG('pinch',{k0:Math.round(PINCH.k*100)/100,k:Math.round(Z.k*100)/100,dm:Math.round(Math.hypot(PINCH.mx-PINCH.mx0,PINCH.my-PINCH.my0))}); if(ROLE==='k'&&Z.k>1&&Z.k<1.04) zoomSet(1,0,0);   /* 12-16 · 아이 · 살짝만 커지면 맞춤으로 되돌림(쓸어 넘기기가 꺼지지 않게) */ sendView(); var rest=tpL()[0]; if(rest&&Z.k>1.02) PAN={x:rest.x,y:rest.y,sx:rest.x,sy:rest.y,k:Z.k}; }   /* 12-03 · 두 손가락 중 하나를 떼도 남은 손가락으로 계속 옮기기 */ PINCH=null; }
+  if(tpL().length<2){ if(PINCH){ if(ROLE==='k') bbG('pinch',{k0:Math.round(PINCH.k*100)/100,z:Math.round(Z.k*100)/100,dm:Math.round(Math.hypot(PINCH.mx-PINCH.mx0,PINCH.my-PINCH.my0))}); if(ROLE==='k'&&Z.k>1&&Z.k<1.04) zoomSet(1,0,0);   /* 12-16 · 아이 · 살짝만 커지면 맞춤으로 되돌림(쓸어 넘기기가 꺼지지 않게) */ sendView(); var rest=tpL()[0]; if(rest&&Z.k>1.02) PAN={x:rest.x,y:rest.y,sx:rest.x,sy:rest.y,k:Z.k}; }   /* 12-03 · 두 손가락 중 하나를 떼도 남은 손가락으로 계속 옮기기 */ PINCH=null; }
   if(!tpL().length) PAN=null;
 }
 cv.addEventListener('pointerup',function(e){ if(e.pointerType==='pen') penSeen(); tpEnd(e); if(ROLE==='k'&&cur&&cur.pid!=null&&e.pointerId!==cur.pid) return; if(!PINCH) up(); });
@@ -2933,12 +2933,12 @@ function kgPaint(){ var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, S=
     if(!o||!o.pg){ /* 12-15 · 원장님 「아무것도 없는 화면은 무조건 흥덕프라임」 */ g.fillStyle='#141A33'; g.fillRect(x0,by,w0,bh); g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#C8A84B'; g.font='900 '+Math.round(w0/8)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('흥덕프라임',x0+w0/2,by+bh*0.45); g.fillRect(x0+w0*0.3,by+bh*0.45+w0/10,w0*0.4,Math.max(2,w0*0.006)); if(o){ g.fillStyle='#9AA3C0'; g.font='700 '+Math.round(w0/18)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('공책을 열면 보입니다',x0+w0/2,by+bh*0.45+w0/5); } g.textAlign='start'; g.textBaseline='alphabet'; g.restore(); continue; }
     var L=o.live||{}, vr=((L.pid===o.pid&&L.vr)||[0,0,W,H]).slice();
     if(o.pg.f){ var im0=BG[o.pg.f+'|'+o.pg.n]; if(im0){ var z0=Math.min(W/im0.naturalWidth,H/im0.naturalHeight), pw=im0.naturalWidth*z0, ph=im0.naturalHeight*z0, px=(W-pw)/2, py=(H-ph)/2;   /* 종이 너비를 칸 너비에 (바깥 여백은 뺌) */
-      vr=[Math.max(vr[0],px),Math.max(vr[1],py),Math.min(vr[2],px+pw),Math.min(vr[3],py+ph)]; if(vr[2]-vr[0]<40||vr[3]-vr[1]<40) vr=[px,py,px+pw,py+ph]; } }
+      if(!o.pg.cr){ vr=[Math.max(vr[0],px),Math.max(vr[1],py),Math.min(vr[2],px+pw),Math.min(vr[3],py+ph)]; if(vr[2]-vr[0]<40||vr[3]-vr[1]<40) vr=[px,py,px+pw,py+ph]; } } }
     var rw=Math.max(40,vr[2]-vr[0]), rh=Math.max(40,vr[3]-vr[1]), sc=w0/rw, vh=bh/sc, y0;
     if(vh>=rh) y0=vr[1]-(vh-rh)/2; else { var fy=o.fy!=null?o.fy:vr[1]+vh/2; y0=Math.max(vr[1],Math.min(vr[3]-vh,fy-vh*0.55)); }
     g.setTransform(sc,0,0,sc,x0-vr[0]*sc,by-y0*sc); g.fillStyle='#fff'; g.fillRect(vr[0],y0,rw,vh);
     var pg=o.pg; if(pg.f){ var k=pg.f+'|'+pg.n, im=BG[k];
-      if(im){ var z=Math.min(W/im.naturalWidth,H/im.naturalHeight), iw=im.naturalWidth*z, ih=im.naturalHeight*z; g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage((W*sc>1600?im:kgSmall(im)),(W-iw)/2,(H-ih)/2,iw,ih);   /* 12-15 · 원장님 「미러링 해상도」 · 크게 보일 땐 선명판 원본 그대로 */ }
+      if(im){ var z=Math.min(W/im.naturalWidth,H/im.naturalHeight), iw=im.naturalWidth*z, ih=im.naturalHeight*z; g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; if(pg.cr){ wrgPageDraw(pg,im,z,(W-iw)/2,(H-ih)/2,g); } else g.drawImage((W*sc>1600?im:kgSmall(im)),(W-iw)/2,(H-ih)/2,iw,ih);   /* 12-16 · 원장님 「아이가 올가미로 붙인 문제가 미러링에 앞 화면 위에 덧붙어 나옴」 · 붙인 쪽(cr)은 아이 공책처럼 그 칸만 잘라 위에 */   /* 12-15 · 원장님 「미러링 해상도」 · 크게 보일 땐 선명판 원본 그대로 */ }
       else if(!o['w'+k]){ o['w'+k]=1; bgImg(pg,o.r).then(function(){ kgDraw(); }).catch(function(){}).then(function(){ var kk=k; setTimeout(function(){ delete o['w'+kk]; },3000); }); } }
     else if((pg.bg||'line')!=='none'){ g.strokeStyle='#C3CADC'; g.lineWidth=1.5; g.beginPath(); for(var y=150;y<H-40;y+=56){ g.moveTo(60,y); g.lineTo(W-60,y); } g.stroke(); }
     PWX=1.7; Object.keys(o.stk).forEach(function(k2){ strokeDraw(o.stk[k2],g); }); if(L.pid===o.pid&&L.cur){ try{ strokeDraw(dec(L.cur),g); }catch(e){} } PWX=1;
