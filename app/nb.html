@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T05:07"><script src="gs.js?202612160507"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T05:14"><script src="gs.js?202612160514"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -185,7 +185,7 @@ body.mir #bvc{width:100%!important;height:100%!important;max-width:none}   /* 12
   <button class="t" id="fg">손가락 X</button>
   <span class="sep tonly"></span>
   <button class="t tonly" id="hwm" style="display:none">숙제 관리</button><button class="t tonly" id="tsq" style="display:none">교사용 테스트</button>
-  <button class="t g tonly ic h2" id="fol" title="동기화"><svg width="26" height="24" viewBox="0 0 26 24" style="pointer-events:none"><path d="M20.5 9 A8 8 0 0 0 5.5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M21 3.5 V9.3 H15.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 15 A8 8 0 0 0 20.5 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 20.5 V14.7 H10.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="t g tonly ic h2" id="fol" title="동기화" style="display:none!important"><svg width="26" height="24" viewBox="0 0 26 24" style="pointer-events:none"><path d="M20.5 9 A8 8 0 0 0 5.5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M21 3.5 V9.3 H15.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 15 A8 8 0 0 0 20.5 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 20.5 V14.7 H10.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="t tonly" id="mtv" style="display:none" title="TV 올리기 (끔 → 미러링1 → 미러링2)">TV</button>
   <button class="t tonly" id="mtc" style="display:none">4칸</button>
   <button class="t tonly ic h2" id="khome" title="홈화면"><svg width="26" height="24" viewBox="0 0 26 24" style="pointer-events:none"><path d="M3 12 L13 3 L23 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5 V21 H11 V15 H15 V21 H20 V10.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
@@ -1092,11 +1092,12 @@ function bgWant(f,list,front){   /* 12-16 · 속도 검사관 · 가까운 쪽�
 function bgPump(){
   if(BGQON||!BGQ.length||!ROOM) return;
   if(cur&&cur.p){ clearTimeout(bgPump.h); bgPump.h=setTimeout(bgPump,900); return; }   /* 12-12 · 미리 받기는 쓰는 동안 멈춤(펜이 버벅이지 않게) */
+  try{ var cpg=curPage(); if(cpg&&cpg.f&&+cpg.n>0&&!BG[cpg.f+'|'+cpg.n]&&BGWAIT[cpg.f+'|'+cpg.n]&&Date.now()-(BGT[cpg.f+'|'+cpg.n]||0)<15000){ clearTimeout(bgPump.h); bgPump.h=setTimeout(bgPump,300); return; } }catch(e){}   /* 12-16 · 속도 검사관 · 보는 쪽 그림이 먼저 · 오기 전엔 미리 받기 쉼(학원 와이파이에서 보는 쪽이 15초 걸렸음) */
   BGQON=1;
   var f=BGQ[0][0], take=[]; for(var i=0;i<BGQ.length&&take.length<12;i++) if(BGQ[i][0]===f) take.push(BGQ[i][1]);
   BGQ=BGQ.filter(function(x){ return !(x[0]===f&&take.indexOf(x[1])>=0); });
   Promise.all(take.map(function(n){ return bgHas(f,n).then(function(h){ return h?0:n; }); })).then(function(a){
-    var cap=fbOn(f)?4:3, need=a.filter(Boolean).slice(0,cap), rest=a.filter(Boolean).slice(cap);   /* 12-16 · 속도 검사관 · 서울은 4장씩 함께 · 남은 것은 순서 그대로 앞에 */   /* 12-10 · 서울 저장소는 8장씩 함께 */   /* 12-09 · 선명판은 무거워 한 번에 3장씩 */ BGQ=rest.map(function(n){ return [f,n]; }).concat(BGQ);
+    var cap=fbOn(f)?2:3, need=a.filter(Boolean).slice(0,cap), rest=a.filter(Boolean).slice(cap);   /* 12-16 · 속도 검사관 · 서울은 4장씩 함께 · 남은 것은 순서 그대로 앞에 */   /* 12-10 · 서울 저장소는 8장씩 함께 */   /* 12-09 · 선명판은 무거워 한 번에 3장씩 */ BGQ=rest.map(function(n){ return [f,n]; }).concat(BGQ);
     if(!need.length){ BGQON=0; bgPump(); return; }
     if(fbOn(f)){ Promise.all(need.map(function(n){ return bgPicBlob(f,n).catch(function(){ return null; }); })).then(function(){ BGQON=0; setTimeout(bgPump,120); }); return; }   /* 12-12 · 두 장씩 조용히 · 서울에 없으면 예전 길로 받고 서울에 올려 둠 */   /* 12-10 · 저장소 시범 */
     call('apiNbAnsImgs',[ROOM,f,need],function(r){
