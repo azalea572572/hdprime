@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T12:36"><script src="gs.js?202612161236"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T12:47"><script src="gs.js?202612161247"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2276,8 +2276,8 @@ function avApply(){ try{ azNote(AV.z); }catch(e){} if(AVRAF) return; AVRAF=reque
 function ahdOff(){ var o=$('ansHD'); if(o) o.style.display='none'; }
 function ahdPaint(){ try{ var im=ANS.im, c=$('ansC'), b=$('ansB'); if(!im||!im.naturalWidth||!b||!c.width||c.style.opacity) { ahdOff(); return; }
   var br=b.getBoundingClientRect(), r=c.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1), nw=im.naturalWidth, nh=im.naturalHeight;
-  if(!(r.width*d>c.width*1.05&&nw>c.width*1.05)||!br.width||!br.height){ ahdOff(); return; }
-  if(br.width*br.height*d*d>8e6) d=Math.sqrt(8e6/(br.width*br.height));
+  if(!((r.width*d>c.width*1.05&&nw>c.width*1.05)||(AHDS&&(AV.z||1)>1.05))||!br.width||!br.height){ ahdOff(); return; }
+  if(br.width*br.height*d*d>4e6) d=Math.sqrt(4e6/(br.width*br.height));   /* 검사관 · 4e6 · 옆 칸 펜 멈춤 반으로 */
   var o=$('ansHD'); if(!o){ o=document.createElement('canvas'); o.id='ansHD'; o.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none'; if(getComputedStyle(b).position==='static') b.style.position='relative'; b.appendChild(o); }
   var cw=Math.round(br.width*d), ch=Math.round(br.height*d); if(o.width!==cw) o.width=cw; if(o.height!==ch) o.height=ch;
   var g=o.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cw,ch); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
@@ -2285,14 +2285,21 @@ function ahdPaint(){ try{ var im=ANS.im, c=$('ansC'), b=$('ansB'); if(!im||!im.n
   g.fillStyle=getComputedStyle(b).backgroundColor||'#fff'; g.fillRect(0,0,cw,ch);
   g.setTransform(d*r.width/nw,0,0,d*r.height/nh,ox,oy); g.drawImage(im,0,0);
   if(ansTall()&&nh>nw*1.7){ g.setTransform(d*r.width/c.width,0,0,d*r.height/c.height,ox,oy); ansMark({getContext:function(){ return g; },width:c.width,height:c.height}); }
+  if(AHDS){ var up=d*r.width/nw; ahdSharp(g,cw,ch,up>1.4?0.55:up>0.9?0.4:0.25); ahdPaint.sh=(ahdPaint.sh||0)+1; }
   o.style.display='block'; }catch(e){ ahdOff(); } }
+/* 12-16 21:5x · 원장님 「교사용 답지 선명도를 올려주세요」 · 서울 답지 그림이 3300칸이 가장 큰 원본(PDF는 스캔이라 더 흐림) → 확대하면 원본 칸보다 화면 칸이 많아져 글씨가 번짐
+   고침(비용 없음): 확대하고 손 떼면 보이는 부분만 화면 화소로 다시 그린 뒤 글씨 테두리를 또렷하게(언샤프) · 연한 회색 글씨는 조금 진하게 · AHDS=false 면 v705 그대로 */
+var AHDS=true;
+function ahdSharp(g,w,h,a){ var im=g.getImageData(0,0,w,h), s=im.data, t=new Uint8ClampedArray(s), W4=w*4, c=1+4*a;
+  for(var y=1;y<h-1;y++){ for(var x=1;x<w-1;x++){ var i=y*W4+x*4; for(var k=0;k<3;k++){ var j=i+k, v=c*t[j]-a*(t[j-4]+t[j+4]+t[j-W4]+t[j+W4]); if(v<235) v=v*0.92; s[j]=v; } } }
+  g.putImageData(im,0,0); }
 /* 12-14 · 원장님 「답지쪽을 확대 축소해도 칸이 커지고 작아지게 · 양쪽 다 · 더 자유롭게」 · 답지 확대 배율도 관리패드에 알림 */
 function azNote(k){ if(!AFOL) return; if(Date.now()-(tzNote.rz||0)<700) return; var kk=Math.round(Math.min(5,Math.max(1,k))*20)/20; if(azNote.k===kk) return; azNote.k=kk; clearTimeout(azNote.t); azNote.t=setTimeout(function(){ var w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage({note:'azoom',k:kk},'*'); }catch(x){} } },160); }
 function avReset(){ AV.z=1; AV.x=0; AV.y=0; avClamp(); avApply(); }
 function avZoomAt(z,px,py){ z=Math.max(1,Math.min(5,z)); var ux=(px-AV.x)/AV.z, uy=(py-AV.y)/AV.z; AV.z=z; AV.x=px-ux*z; AV.y=py-uy*z; avClamp(); avApply(); }
 function avSharp(){ clearTimeout(AVSH); AVSH=setTimeout(function(){ try{ ansRender(); }catch(e){} if(ANS.big===ANS.a+'|'+ANS.n) return; if(ANS.a&&!ANS.sol&&!ansTall()&&(AV.z>1.9||$('ansC').width<1600)) ansPdf(ANS.n,AV.z); },250); }   /* 12-12 · 원장님 「왼쪽 답지가 흐려요」 · 서울 2200px 그림이 있으면 PDF(스캔이라 더 흐림)로 바꿔 그리지 않음 */   /* 12-08 · 2200px 그림이면 두 배 확대까지는 그림 그대로(무거운 PDF를 안 부름) */   /* 12-06 · 확대하면 늘 또렷하게 다시 (원장님 「화질이 너무 별로」) */
 function ansPdf(n,zf){
-  zf=zf||1;
+  zf=zf||1; ahdOff(); clearTimeout(ahdPaint.t);
   return ansPage(n).then(function(p){ if(ANS.n!==n) return;
     var box=$('ansB'), w=Math.max(200,box.clientWidth), v0=p.getViewport({scale:1,rotation:ANSR}), dpr=Math.min(3,window.devicePixelRatio||1), sc=w*zf/v0.width*dpr;
     var px=v0.width*v0.height*sc*sc; if(px>12e6) sc=sc*Math.sqrt(12e6/px);
@@ -2321,7 +2328,7 @@ function ansDraw(n){
   n=Math.max(1,Math.min(ANS.N||9999,n)); ANS.n=n; $('ansN').textContent=n+'쪽';   /* 12-03 · 전체 쪽 수는 숨김 (원장님 「전체 쪽수가 보이는 게 거슬림」) */
   if(ANS.m) $('ansT').textContent=ANS.m.t+' · '+n+'쪽 여는 중'; else if(ANS.sol) $('ansT').textContent=ANS.sol.t+' · '+n+'쪽';
   var shown=0, newPage=(ansDraw.last!==ANS.a+'|'+n); ansDraw.last=ANS.a+'|'+n;
-  if(newPage){ AV.z=1; AV.x=0; AV.y=0; $('ansC').style.opacity='0.12'; ansMore(false); }   /* 12-03 · 새 쪽 그림이 오기 전엔 앞 쪽 답을 흐리게 (원장님 「답지도 맞지 않아요」 · 늦게 올 때 앞 쪽 답이 그대로 보여 어긋나 보였음) */
+  if(newPage){ ahdOff(); clearTimeout(ahdPaint.t); AV.z=1; AV.x=0; AV.y=0; $('ansC').style.opacity='0.12'; ansMore(false); }   /* 12-03 · 새 쪽 그림이 오기 전엔 앞 쪽 답을 흐리게 (원장님 「답지도 맞지 않아요」 · 늦게 올 때 앞 쪽 답이 그대로 보여 어긋나 보였음) */
   function pdf(zf){ return ansPdf(n,zf).catch(function(e){ if(ANS.n===n&&!shown) $('ansT').textContent='답지 '+n+'쪽을 열지 못했습니다 · '+((e&&e.message)||''); }); }
   ansImg(ANS.a,n).then(function(im){
     if(ANS.n!==n) return;
@@ -2383,7 +2390,7 @@ $('ansFx').onclick=function(){ ansFix(); };
 $('ansQ').onclick=function(){ var m=ANS.m; if(!m) return; var g=ansGuess(m.m,ANS.pn,ANS.PN,ANS.N,m.prime), q1=Math.max(1,Math.min(g-1,(ANS.N>ANS.PN&&ANS.N-ANS.PN<=4)?ANS.N-ANS.PN:1)); if(ANS.n<g&&ANS.n<=q1){ ansDraw(g); $('ansQ').textContent='빠른 답지'; } else { ansDraw(1); $('ansQ').textContent='이 쪽 해설로'; } };   /* 12-16 · 원장님 「앞에 빠른 답지는 빠른 답지 누르면 바로」 · 한 번 더 누르면 이 쪽 해설로 돌아감 */   /* 11-27 · 프라임 학습지 답지 1쪽(전체 빠른답) */
 $('ansZi').onclick=function(){ ansZoom(AV.z*1.4); };
 $('ansZo').onclick=function(){ ansZoom(AV.z/1.4); };
-$('ansR').onclick=function(){ ANSR=(ANSR+90)%360; ansDraw(ANS.n); };
+$('ansR').onclick=function(){ ahdOff(); clearTimeout(ahdPaint.t); ANSR=(ANSR+90)%360; ansDraw(ANS.n); };
 $('ansNx').onclick=function(){ ansStep(1); };
 $('ansS').onclick=function(){ ansSol(); };
 $('ansV').onclick=function(){ visOpen(); };
