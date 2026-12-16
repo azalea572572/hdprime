@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T06:19"><script src="gs.js?202612160619"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T06:24"><script src="gs.js?202612160624"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1335,7 +1335,7 @@ cv.addEventListener('pointerdown',function(e){
   if(LASER){ cur={laser:1}; MYL=p; trailAdd('me',p[0],p[1]); drawOv(); liveSet({x:p[0],y:p[1],l:1,cur:null,force:1}); return; }
   if(ROLE==='t'&&!LSO&&GMODE!=='re'&&wrgHitDel(p)) return;   /* 12-14 · 원장님 「다시 풀 문제는 「다시」 표를 다시 누르면 없어지게」 · 어느 도구든 표를 누르면 뺌 */
   if(LSO){ if(selCorner(p)){ cur={rsz:1}; return; } if(selIn(p)){ cur={mv:1,l:p}; return; } SEL=null; drawAll(); cur={lso:1,p:[p]}; return; }   /* 12-10 · 올가미 */
-  if(ER){ cur={erase:1}; eraseAt(p); return; }
+  if(ER){ cur={erase:1}; eraseAt(p); erRing(e); return; }
   if(GMODE==='re'&&ROLE==='t'){ wrgTap(p); return; }
   if(GMODE&&ROLE==='t'){ cur={a:ROLE,k:'pc',c:TCOL||COLOR,w:11,p:[p],g:1,touch:e.pointerType==='touch'}; return; }   /* 12-08 · 원장님 「채점하기는 누르면 색연필 두꺼운게 나오고 좀 더 채점하는 질감」 → 누르면 바로 굵은 채점 색연필(고유 색) · ○△／는 맞춰 줌 · 아니면 색연필 줄 그대로 */   /* 12-08 · 채점: 그린 모양을 알아보고 깔끔하게 (up 에서) */
   if(HLM){ cur={a:ROLE,k:'hl',c:hlCol(),w:WID>=6?28:(WID>=4.5?20:13),p:[p],touch:e.pointerType==='touch'}; holdArm(p); return; }   /* 12-12 · 형광펜 */
@@ -1368,7 +1368,7 @@ cv.addEventListener('pointermove',function(e){
   var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
   for(var i=0;i<evs.length;i++){
     var p=pos(evs[i]);
-    if(cur.erase){ eraseAt(p); continue; }
+    if(cur.erase){ eraseAt(p); if(i===evs.length-1) erRing(evs[i]); continue; }
     if(ROLE==='k'){ p=smPt(cur,p); var a0=cur.p[cur.p.length-1]; if(Math.hypot(p[0]-a0[0],p[1]-a0[1])<0.9/Math.max(1,Z.k)) continue; cur.p.push(p); if(cur.k!=='pc'&&cur.k!=='hl') penPiece(cx,cur,cur.p.length-1); continue; }   /* 12-16 · 원장님 「단아 글씨가 흔들려요」 · 까닭: 아이 펜슬 좌표가 화면 점(1칸) 단위로 와서 획이 계단처럼 꺾였음(아이 획 토막의 70~80%가 가로·세로 계단 · 선생님 애플펜슬은 41%) → 들어오는 점을 부드럽게 따라가며(빠를수록 덜) 계단을 폄 */
     var a=cur.p[cur.p.length-1]; if(Math.hypot(p[0]-a[0],p[1]-a[1])<0.35) continue; cur.p.push(p);
     if(cur.k!=='pc'&&cur.k!=='hl') penPiece(cx,cur,cur.p.length-1);   /* 12-08 · 부드러운 곡선으로 한 토막씩 */
@@ -1377,7 +1377,11 @@ cv.addEventListener('pointermove',function(e){
   if(cur.p){ var last=cur.p[cur.p.length-1]; if(!cur.erase&&(!holdArm.p||Math.hypot(last[0]-holdArm.p[0],last[1]-holdArm.p[1])>Math.max(4,9/((fit.k||1)*Z.k)))) holdArm(last);   /* 12-14 · 원장님 「선 긋고 기다리면 반듯해지는 게 안 돼요」 · 펜 끝 떨림으로 시계가 계속 다시 걸렸음 */ liveSet({cur:enc({c:cur.c,w:cur.w,p:cur.p.slice(ROLE==='t'?-1500:-400)}),x:last[0],y:last[1],l:null}); }
 });
 function smPt(c,q){ var f=c.sf||(c.sf=[c.p[0][0],c.p[0][1]]), d=Math.hypot(q[0]-f[0],q[1]-f[1])*Math.max(1,Z.k), a=Math.min(1,0.3+d*0.05); f[0]+=(q[0]-f[0])*a; f[1]+=(q[1]-f[1])*a; c.sr=q; return [f[0],f[1],q[2]]; }
-function up(){
+/* 12-16 · 원장님 「지우개 크기가 안 보여 어디까지 지워지는지 모름 · 그림자로」(시온 의견) · 지우는 동안 펜 끝에 지우개 크기(지우는 거리 22) 반투명 동그라미 */
+function erRing(e){ try{ var d=$('erring'); if(!d){ d=document.createElement('div'); d.id='erring'; d.style.cssText='position:fixed;z-index:50;pointer-events:none;border-radius:50%;background:rgba(120,130,160,.22);border:1.5px solid rgba(27,42,107,.55);box-sizing:border-box;display:none'; document.body.appendChild(d); }
+  var r=cv.getBoundingClientRect(), R=Math.max(6,22*r.width/W); d.style.width=d.style.height=(2*R)+'px'; d.style.left=(e.clientX-R)+'px'; d.style.top=(e.clientY-R)+'px'; d.style.display='block'; }catch(x){} }
+function erRingOff(){ var d=document.getElementById('erring'); if(d) d.style.display='none'; }
+function up(){ erRingOff();
   if(DRAG){ var d=DRAG; DRAG=null; var s1=STKR[d.id];
     if(d.rs){ if(s1) KREF.child(d.id).update({z:s1.z||1}); return; }
     if(d.moved&&s1){ KREF.child(d.id).update({x:s1.x,y:s1.y}); }
