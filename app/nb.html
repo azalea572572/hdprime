@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T09:41"><script src="gs.js?202612160941"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T09:57"><script src="gs.js?202612160957"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -326,7 +326,7 @@ function start(r){
    다섯 가지: 판(open) · 쪽 그림 늦음과 출처(page) · 답지 시간(ans) · 연결 끊김(net) · 오류(err) · 새 판 받음(upd)
    기록이 실패해도 공책은 그대로(모두 try) · 2초마다 모아 보냄 · 같은 줄이 1초 안에 또 오면 하나만 · 한 기기 하루 400줄까지 */
 /* 12-16 · 검사관 「쪽 시간 606초 같은 거짓 기록」 · 패드가 잠든(화면 숨김) 동안은 시간에서 뺌 */
-var PUP0=null, BBH={}, HIDS=0, HID0=0; try{ document.addEventListener('visibilitychange',function(){ if(document.hidden) HID0=Date.now(); else if(HID0){ HIDS+=Date.now()-HID0; HID0=0; } }); }catch(e){}
+var RPEN=0, PUP0=null, BBH={}, HIDS=0, HID0=0; try{ document.addEventListener('visibilitychange',function(){ if(document.hidden) HID0=Date.now(); else if(HID0){ HIDS+=Date.now()-HID0; HID0=0; } }); }catch(e){}
 function hidSum(){ return HIDS+(HID0?Date.now()-HID0:0); }
 function bbG(k,o){ try{ bbG.n=(bbG.n||0)+1; if(bbG.n<=250&&typeof BB!=='undefined') BB.log(k,o); }catch(e){} }   /* 12-16 · 손동작 기록(하루 250줄) */
 var BB=(function(){
@@ -1217,7 +1217,8 @@ function fgInit(){ var v=''; try{ v=localStorage.getItem('nb_fg_'+ROLE)||''; }ca
 function tpL(){ return Object.keys(TP).map(function(k){ return TP[k]; }); }
 function base(){ var r=sheet.getBoundingClientRect(); return {x:r.left-Z.x,y:r.top-Z.y}; }
 function pinchStart(){ var a=tpL(); if(a.length<2) return; var B=base(), mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,k:Z.k,zx:Z.x,zy:Z.y,mx0:mx,my0:my,mx:mx,my:my,ux:(mx-B.x-Z.x)/Z.k,uy:(my-B.y-Z.y)/Z.k,B:B}; }
-function pinchMove(){ var a=tpL(); if(!PINCH||a.length<2) return; var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y), k=Math.max(1,Math.min(5,PINCH.k*Math.pow(d/PINCH.d,ROLE==='k'?1.15:1))),   /* 12-16 · 원장님 「아이들 확대가 너무 어렵다 · 좀 더 예민하게」 · 아이는 손가락을 조금만 벌려도 더 크게(1.8제곱) */ mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH.mx=mx; PINCH.my=my; PINCH.nz=[k,mx-PINCH.B.x-PINCH.ux*k,my-PINCH.B.y-PINCH.uy*k]; if(!PINCH.raf){ var pp=PINCH; pp.raf=requestAnimationFrame(function(){ pp.raf=0; if(PINCH===pp&&pp.nz) zoomSet(pp.nz[0],pp.nz[1],pp.nz[2]); }); } }   /* 12-16 18:3x · 원장님 「아이들 공통으로 확대·축소가 잘 안 먹힘 · 굿노트처럼」 · 손가락이 움직일 때마다가 아니라 화면 그릴 때 한 번(rAF)만 · 손 떼기 전엔 다시 그리기(cvFit) 미룸 · 1.15제곱   /* 12-16 17:5x · 원장님 「예준이 확대가 잘 안 돼요 · 더 섬세하게」 · 기록: 한 번 벌리면 1→5배·1.27→5배처럼 끝까지 튐(v680 예민 1.8제곱) → 1.25제곱으로 덜 튀게 · 백업 500_확대섬세전 */
+function pinchMove(){ var a=tpL(); if(!PINCH||a.length<2) return; var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); if(ROLE==='k'&&!PINCH.go){ if(Math.abs(d/PINCH.d-1)<0.08) return; PINCH.go=1; PINCH.d=d; }   /* 12-16 · ⓒ 두 손 거리가 8% 바뀌기 전엔 배율 그대로 · 넘은 순간부터 잼 */
+  var k=Math.max(1,Math.min(5,PINCH.k*Math.pow(d/PINCH.d,ROLE==='k'?1.15:1))),   /* 12-16 · 원장님 「아이들 확대가 너무 어렵다 · 좀 더 예민하게」 · 아이는 손가락을 조금만 벌려도 더 크게(1.8제곱) */ mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2; PINCH.mx=mx; PINCH.my=my; PINCH.nz=[k,mx-PINCH.B.x-PINCH.ux*k,my-PINCH.B.y-PINCH.uy*k]; if(!PINCH.raf){ var pp=PINCH; pp.raf=requestAnimationFrame(function(){ pp.raf=0; if(PINCH===pp&&pp.nz) zoomSet(pp.nz[0],pp.nz[1],pp.nz[2]); }); } }   /* 12-16 18:3x · 원장님 「아이들 공통으로 확대·축소가 잘 안 먹힘 · 굿노트처럼」 · 손가락이 움직일 때마다가 아니라 화면 그릴 때 한 번(rAF)만 · 손 떼기 전엔 다시 그리기(cvFit) 미룸 · 1.15제곱   /* 12-16 17:5x · 원장님 「예준이 확대가 잘 안 돼요 · 더 섬세하게」 · 기록: 한 번 벌리면 1→5배·1.27→5배처럼 끝까지 튐(v680 예민 1.8제곱) → 1.25제곱으로 덜 튀게 · 백업 500_확대섬세전 */
 function liveSet(o){ if(!RR||AFOL) return; var now=Date.now(); if(!o.force && now-LSEND<(o.l?25:45)) return; LSEND=now; delete o.force; o.pid=curPage()?curPage().id:''; o.t=now; RR.child('live/'+ROLE).update(o); }
 function tvBox(){ if(true||ROLE!=='t'||AFOL||document.body.classList.contains('mir')){   /* 12-14 · 원장님 「확대하면 나오는 금색 점선은 일단 없애주세요」 · true|| 빼면 다시 */ var x=$('tvb'); if(x) x.style.display='none'; return null; } var b=$('tvb'); if(!b){ b=document.createElement('div'); b.id='tvb'; b.style.cssText='position:absolute;z-index:6;pointer-events:none;border:2px dashed rgba(240,205,70,.7);border-radius:3px;display:none'; $('wrap').appendChild(b); } return b; }   /* 12-13 · 원장님 「점선으로 흐리게 노랑 · 옮기기 기능은 없애도」 · 자리는 동기화 칸 아래 고정 */
 var TVP={x:0.5,y:null};
@@ -1336,11 +1337,15 @@ cv.addEventListener('pointerdown',function(e){
   if(TZG&&e.pointerType==='touch') return;
   /* 12-16 · 원장님 「손이 바닥에 닿으면 잘 안 써진다고 합니다」 · 아이: 펜이 닿으면 먼저 닿아 있던 손바닥(두 손가락 확대·옮기기)을 모두 버림 · 펜을 뗀 지 1.2초 안에 닿는 손은 무시 */
   if(ROLE==='k'&&e.pointerType==='pen'&&PUP0&&Date.now()-PUP0.t<300&&Math.hypot(e.clientX-PUP0.x,e.clientY-PUP0.y)<30) bbG('brk',{ms:Date.now()-PUP0.t,d:Math.round(Math.hypot(e.clientX-PUP0.x,e.clientY-PUP0.y)),tp:tpL().length,how:PUP0.h,z:Math.round(Z.k*100)/100});   /* 12-16 · 펜을 떼자마자(0.3초) 같은 자리에 다시 댐 = 끊긴 획으로 보고 기록 */
-  if(ROLE==='k'&&e.pointerType==='pen'){ var tn=tpL().length; if(tn||PINCH) bbG('palm',{n:tn,pinch:PINCH?1:0,z:Math.round(Z.k*100)/100}); TP={}; PINCH=null; PAN=null; }
+  if(e.pointerType==='pen'&&!e.hpSyn) RPEN=Date.now();
+  if(ROLE==='k'&&e.pointerType==='pen'){ var tn=tpL().length; if(tn||PINCH) bbG('palm',{n:tn,pinch:PINCH?1:0,z:Math.round(Z.k*100)/100}); if(PINCH){ if(PINCH.raf) cancelAnimationFrame(PINCH.raf); var p0=PINCH; PINCH=null; zoomSet(p0.k,p0.zx,p0.zy); } TP={}; PINCH=null; PAN=null; }   /* 12-16 · ⓓ 펜이 닿으면 하던 확대를 버리고 확대 전 배율·위치로 */
   if(ROLE==='k'&&e.pointerType==='touch'&&Date.now()-PENT<1200){ bbG('tign',{w:Math.round(Math.max(e.width||0,e.height||0))}); e.preventDefault(); return; }
   if(e.pointerType==='touch'){
-    if(ROLE==='k'&&(((e.width||0)>70||(e.height||0)>70)||(cur&&cur.pid!=null&&!cur.touch)||(cur&&cur.touch&&cur.pid!=null&&Date.now()-(cur.t0||0)>600&&curLenPx()>40))){ e.preventDefault(); return; }   /* 12-15 밤 · 펜으로 쓰는 중 닿은 손은 늘 무시 · 손가락 획은 막 시작했거나(0.6초) 거의 안 움직였으면(40px) 두 번째 손가락이 오면 확대로 바뀜(그 획은 지움) */   /* 두 손가락을 거의 같이 대면(획이 아직 짧으면) 확대는 그대로 */   /* 12-15 · 아이 공책 · 손바닥이나 쓰는 중 닿은 다른 손은 무시(확대·쪽 밀림 없음) */
-    TP[e.pointerId]={x:e.clientX,y:e.clientY};
+    if(ROLE==='k'&&(((e.width||0)>70||(e.height||0)>70)||Date.now()-PENT<1500||(cur&&cur.pid!=null&&!cur.touch)||(cur&&cur.touch&&cur.pid!=null&&Date.now()-(cur.t0||0)>600&&curLenPx()>40))){ e.preventDefault(); return; }   /* 12-15 밤 · 펜으로 쓰는 중 닿은 손은 늘 무시 · 손가락 획은 막 시작했거나(0.6초) 거의 안 움직였으면(40px) 두 번째 손가락이 오면 확대로 바뀜(그 획은 지움) */   /* 두 손가락을 거의 같이 대면(획이 아직 짧으면) 확대는 그대로 */   /* 12-15 · 아이 공책 · 손바닥이나 쓰는 중 닿은 다른 손은 무시(확대·쪽 밀림 없음) */
+    TP[e.pointerId]={x:e.clientX,y:e.clientY,t0:Date.now(),x0:e.clientX,y0:e.clientY};
+    /* 12-16 18:5x · 검사관 「손바닥이 먼저 닿고 두 번째 손이 닿으면 확대가 시작 → 배율·위치가 바뀐 뒤 펜이 내려와 글씨가 엉뚱한 자리에」
+       ⓐ 두 손이 0.25초 안에 거의 같이 닿을 때만 확대 ⓑ 먼저 닿은 손이 0.3초 넘게 거의 안 움직이면 받친 손(옮기기 안 함) */
+    if(ROLE==='k'&&tpL().length>=2){ var L2=tpL().sort(function(a,b){ return a.t0-b.t0; }), f0=L2[0]; if(L2[1].t0-f0.t0>250){ e.preventDefault(); PAN=null; try{ bbG('palm2',{gap:L2[1].t0-f0.t0,mv:Math.round(Math.hypot(f0.x-f0.x0,f0.y-f0.y0))}); }catch(x){} return; } }
     if(tpL().length>=2){ e.preventDefault(); if(DRAG){ DRAG=null; drawAll(); } if(cur&&cur.touch){ clearTimeout(HLD); holdArm.p=null; cur=null; drawAll(); liveSet({cur:null,force:1}); } PAN=null; pinchStart(); return; }
     if((STMODE||ROLE==='t')&&curPage()&&stickerGrab(pos(e))){   /* 11-29 · 선생님은 붙인 스티커를 손가락으로 다시 만지면 옮기기·크기·떼기 (원장님 말씀) */ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} return; }
     if(!okPtr(e)){ PAN={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,k:Z.k,t0:Date.now(),w:Math.max(e.width||0,e.height||0)}; return; }
@@ -1363,14 +1368,26 @@ cv.addEventListener('pointerdown',function(e){
 (function(){ var W0=$('wrap'), F={}; function fw(e){ try{ var ev=new PointerEvent(e.type,{pointerId:e.pointerId,pointerType:'touch',isPrimary:e.isPrimary,clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,width:e.width,height:e.height,pressure:e.pressure,bubbles:false,cancelable:true}); cv.dispatchEvent(ev); }catch(x){} }
   W0.addEventListener('pointerdown',function(e){ if(e.pointerType!=='touch'||(e.target!==W0&&e.target!==$('sheet'))) return; F[e.pointerId]=1; e.preventDefault(); fw(e); });
   ['pointermove','pointerup','pointercancel'].forEach(function(t){ W0.addEventListener(t,function(e){ if(!F[e.pointerId]||e.target===cv) return; if(t!=='pointermove') delete F[e.pointerId]; fw(e); }); }); })();
+/* 12-16 18:4x · 원장님 「진영이 손을 받치고 쓰면 무조건 끊기고 글씨가 위에 나타남」
+   찾아봄: 아이패드 사파리는 손(터치)이 먼저 닿아 있으면 펜의 포인터 이벤트를 막음(손과 펜 중 하나만 · 애플 개발자 포럼) → 손바닥 대고 쓰면 펜 획이 안 들어오거나 끊김
+   고침: 펜은 터치 이벤트(touchType 'stylus')로도 받음 · 포인터 펜이 40ms 안에 안 오면 그 펜 움직임을 공책에 펜 획으로 넘김 · 넓게 닿은 손(55px 이상)·펜 쓴 뒤 1.5초 안의 손은 확대·옮기기 안 함 */
+(function(){ var SY=null;
+  function mk(t,tc){ var ev=new PointerEvent(t,{pointerId:777,pointerType:'pen',isPrimary:true,button:(t==='pointermove'?-1:0),buttons:(t==='pointerup'?0:1),clientX:tc.clientX,clientY:tc.clientY,screenX:tc.screenX,screenY:tc.screenY,pressure:(tc.force>0?tc.force:0.5),width:1,height:1,bubbles:false,cancelable:true}); try{ ev.hpSyn=1; }catch(x){} return ev; }
+  function st(e){ for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(t.touchType==='stylus') return t; } return null; }
+  var DN={}; function dn(e,on){ for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(t.touchType!=='stylus'){ if(on) DN[t.identifier]=1; else delete DN[t.identifier]; } } }
+  cv.addEventListener('touchstart',function(e){ dn(e,1); if(ROLE!=='k') return; var t=st(e); if(!t||!Object.keys(DN).length) return; var t0=Date.now(), id=t.identifier, c={clientX:t.clientX,clientY:t.clientY,screenX:t.screenX,screenY:t.screenY,force:t.force};
+    setTimeout(function(){ if(RPEN>=t0-5||SY) return; SY={id:id,q:[]}; try{ bbG('syn',{tp:tpL().length}); }catch(x){} cv.dispatchEvent(mk('pointerdown',c)); },40); },{passive:true});
+  cv.addEventListener('touchmove',function(e){ if(!SY) return; for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(t.identifier===SY.id){ e.preventDefault(); cv.dispatchEvent(mk('pointermove',t)); } } },{passive:false});
+  function end(e){ if(!SY) return; for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(t.identifier===SY.id){ SY=null; cv.dispatchEvent(mk('pointerup',t)); } } }
+  cv.addEventListener('touchend',function(e){ dn(e,0); end(e); },{passive:true}); cv.addEventListener('touchcancel',function(e){ dn(e,0); end(e); },{passive:true}); })();
 cv.addEventListener('pointerdown',function(e){ if(cur&&cur.pid==null){ cur.pid=e.pointerId; cur.t0=Date.now(); } });   /* 12-15 · 획은 시작한 손(펜)만 이어 씀 · 손바닥이 움직이거나 떼어져도 획이 끊기거나 튀지 않음 */
 cv.addEventListener('pointermove',function(e){
   if(TZG&&e.pointerType==='touch') return;
   if(ROLE==='k'&&e.pointerType==='touch'&&cur&&!cur.touch){ e.preventDefault(); return; }   /* 12-16 · 아이: 펜으로 쓰는 동안 손바닥 움직임은 확대·옮기기로 안 읽음 */
   if(e.pointerType==='touch'&&TP[e.pointerId]){
-    var o=TP[e.pointerId]; TP[e.pointerId]={x:e.clientX,y:e.clientY};
+    var o=TP[e.pointerId]; TP[e.pointerId]={x:e.clientX,y:e.clientY,t0:o.t0,x0:o.x0,y0:o.y0,mv:o.mv};
     if(PINCH){ e.preventDefault(); pinchMove(); return; }
-    if(PAN){ e.preventDefault(); if(Z.k>1) zoomSet(Z.k,Z.x+e.clientX-o.x,Z.y+e.clientY-o.y); return; }
+    if(PAN){ e.preventDefault(); if(ROLE==='k'&&o.t0&&!o.mv){ if(Math.hypot(e.clientX-o.x0,e.clientY-o.y0)<=12) return; if(Date.now()-o.t0>300){ PAN=null; return; } TP[e.pointerId].mv=1; } if(Z.k>1) zoomSet(Z.k,Z.x+e.clientX-o.x,Z.y+e.clientY-o.y); return; }   /* 12-16 · ⓑ 0.3초 넘게 가만히 있다 움직인 손은 받친 손 → 옮기지 않음 · 12px 안 흔들림은 무시 */
   }
   if(DRAG&&DRAG.rs){ e.preventDefault(); var rp=pos(e), s2=STKR[DRAG.id]; if(!s2) return;
     if(Math.hypot(rp[0]-DRAG.sx,rp[1]-DRAG.sy)>6) DRAG.moved=true;
@@ -1387,7 +1404,7 @@ cv.addEventListener('pointermove',function(e){
   if(cur.lso){ var lp=pos(e), la=cur.p[cur.p.length-1]; if(Math.hypot(lp[0]-la[0],lp[1]-la[1])<2) return; cur.p.push(lp); cx.save(); cx.globalAlpha=0.85; cx.strokeStyle='#1E88E5'; cx.lineWidth=2.5; cx.lineCap='round'; cx.beginPath(); cx.moveTo(la[0],la[1]); cx.lineTo(lp[0],lp[1]); cx.stroke(); cx.restore(); return; }
   if(cur.shape) return;   /* 12-12 · ○□ 반듯하게 된 뒤엔 그대로 */
   if(cur.line){ cur.p[1]=lineEnd(cur.p[0],pos(e)); if(!holdSnap.rf) holdSnap.rf=requestAnimationFrame(function(){ holdSnap.rf=0; if(cur&&cur.line) drawAll(); }); liveSet({cur:enc({c:cur.c,w:cur.w,p:cur.p}),x:cur.p[1][0],y:cur.p[1][1],l:null}); return; }   /* 12-10 · 반듯한 줄 끝점 따라가기 */
-  var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; if(!evs||!evs.length) evs=[e];   /* 12-16 · 터치 길로 받은 펜(만든 이벤트)은 묶음이 비어 있음 */
   for(var i=0;i<evs.length;i++){
     var p=pos(evs[i]);
     if(cur.erase){ eraseAt(p); if(i===evs.length-1) erRing(evs[i]); continue; }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T09:03"><script src="gs.js?202612160903"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T09:57"><script src="gs.js?202612160957"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -68,8 +68,8 @@ body.port #sp span{width:50px;height:3px}
 #rq .q{background:#CCFF00;color:#141A33}
 #rq .ts{background:#7EA8E8;color:#0D1A33}
 #rq .an{background:#FFF4CC;color:#141A33}
-#rq .lv{background:#26346F;color:#fff;border:1px solid #4A5A9A}
-#rq .lv.on{background:#C8A84B;color:#141A33}
+#rq .lv{background:#1E7A46;color:#fff;border:1px solid #2FA866}   /* 12-16 원장님 「아이들 이름 초록색」 */
+#rq .lv.on{background:#3DDC84;color:#0B2A17;font-weight:700}
 #spb.on{background:#C8A84B;color:#141A33}
 #spr{position:fixed;z-index:12;display:none;flex-direction:column;background:#FFFDF6;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);border:1px solid #C9C2A8}
 #spr.on{display:flex}
@@ -200,9 +200,9 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612160903&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612160903&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612160903&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612160957&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612160957&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612160957&tv=&in=1&gt='+encodeURIComponent(GT);
   NBOK={f1:0,f2:0}; clearTimeout(load.w); load.w=setTimeout(nbWatch,30000);
 }
 /* 12-16 · 검사관 「답지 칸이 새로 열린 뒤 멈춤」 · 칸(공책 f2 · 답지 f1)이 열리면 nb_ok 를 보냄 → 30초 안에 안 오면 그 칸만 한 번 더 엶 */
@@ -212,7 +212,7 @@ function nbWatch(){ ['f1','f2'].forEach(function(id){ if(!NBOK[id]){ var f=$(id)
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612160903&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612160957&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
