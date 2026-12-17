@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T06:22"><script src="gs.js?202612170622"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T08:13"><script src="gs.js?202612170813"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -295,7 +295,7 @@ function ikNeed(){ var d=Math.min(3,window.devicePixelRatio||1); return !AFOL&&!
 function ikCv(){ if(IK.c) return IK.c; var c=document.createElement('canvas'); c.id='ik'; c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none'; $('wrap').appendChild(c); IK.c=c; IK.g=c.getContext('2d'); return c; }
 function ikOff(){ IK.on=false; if(IK.c) IK.c.style.display='none'; }
 function ikSched(ms){ if(!IK.on&&!ms) return; clearTimeout(IK.t); if(ms){ IK.t=setTimeout(ikPaint,ms); return; } if(IK.rf) return; IK.rf=requestAnimationFrame(function(){ IK.rf=0; ikPaint(); }); }
-function ikPaint(){ if(PINCH||PAN||cur){ ikOff(); ikSched(cur?450:250); return; } if(!ikNeed()){ ikOff(); return; } var c=ikCv(), wr=$('wrap').getBoundingClientRect(), r=cv.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1);
+function ikPaint(){ if(PINCH||PAN||(cur&&(cur.k==='hl'||cur.k==='pc'))){ ikOff(); ikSched(cur?450:250); return; } if(cur){ ikSched(450); return; }   /* 12-17 수업 중 · 원장님 「시온 · 글씨 쓰고 나면 화면이 흐려짐」 · 확대해 쓸 때 선명 겹을 내리지 않고 펜 토막을 겹에도 그림 */ if(!ikNeed()){ ikOff(); return; } var c=ikCv(), wr=$('wrap').getBoundingClientRect(), r=cv.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1);
   if(wr.width*wr.height*d*d>8e6) d=Math.sqrt(8e6/(wr.width*wr.height));
   var cw=Math.round(wr.width*d), ch=Math.round(wr.height*d); if(c.width!==cw) c.width=cw; if(c.height!==ch) c.height=ch;
   var g=IK.g; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cw,ch);
@@ -643,7 +643,7 @@ var PWX=1;   /* 12-15 · 미러링에서만 펜을 진하게(굵게) */
 function penPW(s,q){ if(s.k!=='pc') return penW(s)*PWX;   /* 12-14 · 원장님 「펜 두께가 일정하지 않아요」 → 아이 펜도 누르는 힘과 상관없이 같은 굵기 */ var pr=(q&&q[2]!=null)?q[2]:.5; return penW(s)*(s.a==='t'?(0.78+0.44*pr):(0.86+0.28*pr)); }   /* 12-08 · 원장님 「두껍고 펜 두께가 일정한 펜으로」 → 선생님 펜은 누르는 힘과 상관없이 같은 굵기 · 둥근 끝 */
 function mid(a,b){ return [(a[0]+b[0])/2,(a[1]+b[1])/2]; }
 /* i번째 점까지 들어왔을 때 새로 생긴 한 토막만 그림 (쓰는 동안) */
-function penPiece(c,s,i){ if(IK.on&&!IK.drawing&&c===cx){ ikOff(); }   /* 12-16 20:0x · 원장님 「글씨 갈라짐」 · 겹에 토막+통째로 두 번 그려 모양이 어긋남 → 쓰는 동안은 겹을 내리고(아래 공책 판에 씀) 펜을 뗀 뒤 0.45초 쉬면 겹을 통째로 다시 그림 */
+function penPiece(c,s,i){ if(IK.on&&!IK.drawing&&c===cx&&IK.g){ IK.drawing=1; try{ penPiece(IK.g,s,i); }catch(e){} IK.drawing=0; }   /* 12-16 20:0x · 원장님 「글씨 갈라짐」 · 겹에 토막+통째로 두 번 그려 모양이 어긋남 → 쓰는 동안은 겹을 내리고(아래 공책 판에 씀) 펜을 뗀 뒤 0.45초 쉬면 겹을 통째로 다시 그림 */
   var p=s.p; if(i<1) return; c.lineCap='round'; c.lineJoin='round'; sStyle(c,s);
   c.beginPath();
   if(i===1){ var m=mid(p[0],p[1]); c.lineWidth=penPW(s,p[0]); c.moveTo(p[0][0],p[0][1]); c.lineTo(m[0],m[1]); }
@@ -2581,7 +2581,8 @@ function clsClose(){ var d=$('clsP'); if(d) d.style.display='none'; clearInterva
 function clsSet(o){ if(!CLS.ref) return; var u={at:Date.now()}; for(var k in o) u[k]=o[k]; CLS.ref.update(u); }
 /* 12-14 · 원장님 「수업관리는 숙제 관리라고만 · 화살표 자리에 숙제관리 · 안 했으면 빨간색 체크해주세요 · 되어 있으면 초록 · 매우잘함 보통 덜함 · 중간에도 수정」 · cls/날짜/prev 그대로 씀 */
 function hwmDraw(){ var b=$('hwm'); if(!b) return; var on=NBIN&&ROLE==='t'&&!!RR&&!AFOL&&!!KEY; b.style.display=on?'':'none'; if($('tsq')) $('tsq').style.display=(on&&TQON)?'':'none'; if(!on) return; var v=(CLS.v||{}).prev;
-  b.textContent=v?('숙제 · '+v):'숙제 체크해 주세요'; b.style.background=v?'#1E8E4E':'#D93025'; b.style.borderColor=v?'#1E8E4E':'#D93025'; }
+  var hn=String(NAME||'').replace(/^시험·/,'').replace(/ *(공책|노트)$/,'').trim(); b.innerHTML=(hn?'<span style="display:block;font-size:17px;font-weight:900;line-height:1.15">'+hn.replace(/[<>&]/g,'')+'</span>':'')+(v?('숙제 · '+v):'숙제 체크해 주세요');   /* 12-17 · 원장님 「숙제 체크 빨간색 위에 아이 이름 · 박소율까지만 크게」 */
+  b.style.background=v?'#1E8E4E':'#D93025'; b.style.borderColor=v?'#1E8E4E':'#D93025'; }
 function daySync(){ clearTimeout(daySync.t); daySync.t=setTimeout(function(){ if(ROLE==='t'&&KEY) call('apiNbDaySync',[KEY],function(){}); },1800); }
 /* 12-14 · 테스트 봐주세요 · 선생님: 단원 → 쪽 → 시간 → 시작 · 아이: 위 띠에 남은 시간 · 제출 · 선생님: 점수 */
 var TQ={on:'',v:null,ref:null,tm:0,seen:''}, TQON=false;   /* 12-15 · 원장님 「테스트는 버튼을 없애고 코드에만」 · true 로 바꾸면 다시 보임 */
@@ -2663,7 +2664,8 @@ function bgImg(pg, room){
   if(!room) return bgPic(pg.f,+pg.n).then(function(im){ if(im){ bgKeep(k,im); return im; } return bgSrc(pg).then(function(S){ return pageRender(S.id, S.n); }).then(function(im2){ bgKeep(k,im2); return im2; }); });
   /* 12-10 · 원장님 「시범 미러링에 아이 문제가 너무 늦게 · 선생님 글씨만 흰 화면에」 · 왜: 미러링은 아이 쪽 그림을 PDF로 그렸음(느림) → 서울 저장소 쪽 그림을 바로(한 장 약 0.5초) · 없을 때만 예전 PDF */
   /* 12-10 · 원장님 「느린 거는 그만」 · 선생님이 다른 아이 쪽을 볼 때도 미러링처럼 서울 그림 먼저 · 없으면 PDF */
-  return (BGC?bgCacheBlob(pg.f,+pg.n):Promise.resolve(null)).then(function(b){ if(b) return b; return fbstBlob(pg.f,+pg.n).then(function(bl){ if(bl&&BGC&&bl.size>100) bgPut(pg.f,+pg.n,bl); return bl; }); }).then(function(bl){ if(!bl) return null; return new Promise(function(ok){ var u=URL.createObjectURL(bl), im=new Image(); im.onload=function(){ ok(im); }; im.onerror=function(){ ok(null); }; im.src=u; }); }).catch(function(){ return null; })
+  var bgc=BGC&&!MIR;   /* 12-17 수업 중 · 원장님 「미러링에 바닥 글씨가 하나도 안 떠요」 · 미러링 기기는 12-16 밤 전처럼 받아 둔 그림 찾기 없이 서울에서 바로 · 찾기는 1.5초 넘으면 건너뜀 */
+  return (bgc?Promise.race([bgCacheBlob(pg.f,+pg.n),new Promise(function(ok){ setTimeout(function(){ ok(null); },1500); })]):Promise.resolve(null)).then(function(b){ if(b) return b; return fbstBlob(pg.f,+pg.n).then(function(bl){ if(bl&&bgc&&bl.size>100){ try{ bgPut(pg.f,+pg.n,bl); }catch(e){} } return bl; }); }).then(function(bl){ if(!bl) return null; return new Promise(function(ok){ var u=URL.createObjectURL(bl), im=new Image(); im.onload=function(){ ok(im); }; im.onerror=function(){ ok(null); }; im.src=u; }); }).catch(function(){ return null; })
     .then(function(im){ if(im){ bgKeep(k,im); return im; } return pageRender(pg.f, pg.n, room).then(function(im2){ bgKeep(k,im2); fbUp(pg.f,+pg.n,im2); return im2; }); });
   return pageRender(pg.f, pg.n, room).then(function(im){ bgKeep(k,im); return im; });
 }
