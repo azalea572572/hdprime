@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T13:04"><script src="gs.js?202612161304"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T02:37"><script src="gs.js?202612170237"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -376,7 +376,7 @@ function fbReady(){
 }
 function start(r){
   if(!r||!r.ok){ msg(((r&&r.msg)||'공책을 열 수 없습니다')+(NBIN?' · 입구에서 다시 번호를 눌러 주세요':''),NBIN?0:4000); if(!EMB){ if(KT&&GATE&&!NBIN) setTimeout(gateGo,2500); else if(!NBIN) showHome(); } return; }
-  ROLE=r.role; fgInit(); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; } if(r.fav) FAV=r.fav; if(ROLE==='t') tcolApply(); penLoad(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) mbSet(r.mb);   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
+  ROLE=r.role; fgInit(); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; } if(r.fav) FAV=r.fav; if(ROLE==='t'){ tcolApply(); setTimeout(wipeBtn,1500); setTimeout(wipeBtn,4000); } penLoad(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) mbSet(r.mb);   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
   document.body.classList.toggle('tea', ROLE==='t'); if(ROLE==='t') setTimeout(function(){ fit.k=0; fit(); },0);   /* 12-13 · 선생님 가로 틀 */
   document.body.classList.toggle('own', OWNER); try{ $('ansV').textContent=OWNER?'교재·QR 비추기':'QR 비추기'; }catch(e){}
   $('home').style.display='none';
@@ -1526,7 +1526,7 @@ function up(){ erRingOff(); if(cur&&cur.erase&&cur.d){ actRec(null,cur.d); cur.d
   /* 12-08 · 원장님 「채점 기능은 빼주세요. 모양잡기요」 → 모양 맞춤 끔 (채점연필은 색연필 줄 그대로) */
   if(s.g){ var sh=null; delete s.g; if(sh){ raw={a:s.a,k:'pc',c:s.c,w:8,p:s.p}; s={a:ROLE,k:'st',m:sh.m,r:sh.r,c:TCOL||s.c,w:6,p:[[sh.x,sh.y,.5]]}; } else { s.k='pc'; s.w=11; } }
   else if(false&&ROLE==='t'&&!s.k&&s.p&&s.p.length>6){ var sh2=grdShape(s.p); if(sh2&&shapeAuto(sh2,s.p)){ raw={a:s.a,c:s.c,w:s.w,p:s.p}; s={a:ROLE,k:'st',m:sh2.m,r:sh2.r,c:TCOL||s.c,w:6,p:[[sh2.x,sh2.y,.5]]}; } }
-  var ref=SREF.push(); MINE.push(ref.key); REDO=[]; var es=enc(s); ref.set(es); var ao={}; ao[ref.key]=es; actRec(ao); if(raw){ SHL={key:ref.key,raw:raw,x:s.p[0][0],y:s.p[0][1],r:s.r,t:Date.now()}; } if(STK) drawAll();
+  var ref=SREF.push(); MINE.push(ref.key); REDO=[]; var es=enc(s); ref.set(es); var ao={}; ao[ref.key]=es; actRec(ao); if(WIPEM){ try{ wipeX(s,ref.key); }catch(e){} } if(raw){ SHL={key:ref.key,raw:raw,x:s.p[0][0],y:s.p[0][1],r:s.r,t:Date.now()}; } if(STK) drawAll();
   liveSet({cur:null,x:null,y:null,force:1});
 }
 function tpEnd(e){
@@ -1735,6 +1735,19 @@ function addBlank(user){
 }
 function eraAsk(){}
 var ERAB=null;
+/* 12-17 11:3x · 원장님 「아이들이 쓴 부분까지 지우고 새로 풀기 · 편집에서 엑스 크게 쓰면 그 쪽 지워지게 · 바로 · 원장만」
+   원장 계정 선생님 칸에만 「✕ 새로」 단추 · 누르면 켜짐(금색) → 쪽에 큰 X(두 획 모두 쪽 대각선의 45% 넘게 · 엇갈린 방향 · 5초 안)를 그으면 그 쪽 글씨(아이·선생님 모두)를 바로 지움
+   지운 글씨는 되돌리기로 되살리고, 방(r/아이)/wipe/쪽/시각 에도 따로 보관 · 지운 뒤 단추는 꺼짐 · 작은 X(채점)는 지우지 않음 */
+var WIPEM=false, WX=null;
+function wipeBtn(){ if(!(OWNER&&ROLE==='t')||$('wipeB')) return; var e=$('era'); if(!e||!e.parentNode) return; var b=document.createElement('button'); b.id='wipeB'; b.className=e.className; b.title='원장 · 큰 X로 이 쪽 글씨 모두 지우기'; b.textContent='✕ 새로'; b.style.cssText='font-weight:900;font-size:13px;white-space:nowrap'; e.parentNode.insertBefore(b,e.nextSibling);
+  b.addEventListener('click',function(ev){ ev.stopPropagation(); WIPEM=!WIPEM; WX=null; wipePaint(); msg(WIPEM?'이 쪽에 크게 X를 그으면 아이 글씨까지 모두 지워집니다':'X 지우기를 껐습니다',2200); }); wipePaint(); }
+function wipePaint(){ var b=$('wipeB'); if(!b) return; b.style.background=WIPEM?'#C8A84B':''; b.style.color=WIPEM?'#1B2A6B':''; }
+function wipeX(s,key){ if(!s||!s.p||s.p.length<2||s.erase||s.line) return; var a=s.p[0], z=s.p[s.p.length-1], dx=z[0]-a[0], dy=z[1]-a[1];
+  if(Math.hypot(dx,dy)<0.45*Math.hypot(W,H)||!dx||!dy){ WX=null; return; } var sg=dx*dy>0?1:-1;
+  if(WX&&Date.now()-WX.t<5000&&WX.sg!==sg){ var k0=WX.k; WX=null; wipeAll([k0,key]); WIPEM=false; wipePaint(); return; } WX={t:Date.now(),sg:sg,k:key}; }
+function wipeAll(xk){ var ks=Object.keys(STK); if(!ks.length||!SREF) return; var up={}, keep={}; ks.forEach(function(k){ up[k]=null; if(xk.indexOf(k)<0&&STK[k]) keep[k]=enc(STK[k]); });
+  var pg=curPage(); try{ if(Object.keys(keep).length) SREF.parent.parent.child('wipe/'+(pg?pg.id:'x')+'/'+Date.now()).set(keep); }catch(e){}
+  SREF.update(up); MINE=[]; actRec(null,keep); try{ bbG('wipe',{n:ks.length}); }catch(e){} msg('이 쪽 글씨를 모두 지웠습니다 · 되돌리기를 누르면 되살아나요',2500); }
 function clearPage(){
   var ks=Object.keys(STK).filter(function(k){ return STK[k].a===ROLE; });
   if(!ks.length){ msg('이 쪽에 지울 내 글씨가 없습니다'); return; }
