@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T02:56"><script src="gs.js?202612170256"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T03:00"><script src="gs.js?202612170300"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1625,7 +1625,7 @@ function act(b){
     case 'hwu': $('hwin').value=''; $('hwin').click(); break;   /* 12-14 · 숙제 올리기 */   /* 12-11 · 사진 넣기 */
     case 'clr': clearPage(); break;
     case 'wipeB': wipeTog(); break;
-    case 'era': if(WIPEM){ wipeAll([]); break; } clearPage(); break;   /* 12-14 · 원장님 「다 지우기는 한 번에」 · 되돌리기로 되살림 */
+    case 'era': if(WIPEM){ wipeAll([]); wipeIdle(); break; } clearPage(); break;   /* 12-14 · 원장님 「다 지우기는 한 번에」 · 되돌리기로 되살림 */
     case 'del': if(!OWNER) return; delPick(); break;   /* 12-09 · 쪽 지우기는 당분간 원장만 (원장님) */
     case 'url': padUrl(); break;
     case 'more': document.body.classList.toggle('more'); b.textContent=document.body.classList.contains('more')?(NBIN&&ROLE==='t'?'▲':'접기'):'더보기'; fit(); break;   /* 12-16 · 원장님 「접기는 다른 표시로」 · 관리패드는 ▲ */
@@ -1744,14 +1744,15 @@ var ERAB=null;
 var WIPEM=false, WX=null;
 function wipeBtn(){ if(!(OWNER&&ROLE==='t')||$('wipeB')) return; var e=$('era'); if(!e||!e.parentNode) return; var b=document.createElement('button'); b.id='wipeB'; b.className=e.className; b.title='원장 · 편집(형광펜만 · 다 지우기=모두 · 큰 X=쪽 빼기)'; b.textContent='편집'; b.style.cssText='font-weight:900;font-size:13px;white-space:nowrap'; e.parentNode.insertBefore(b,e.nextSibling);
   wipePaint(); }
-/* 검사관 · 단추는 도구줄 act()로(아이패드 pointerup) · 켜고 10초 지나거나 쪽을 넘기면 저절로 꺼짐(확대한 채 문제 하나에 그은 X로 쪽이 지워지지 않게) */
+/* 검사관 · 단추는 도구줄 act()로(아이패드 pointerup) · 12-17 · 마지막으로 쓴 뒤 1분이면 저절로 꺼짐(켜 둔 채 잊고 다 지우기 누르지 않게) · 쪽 넘김으로는 안 꺼짐(큰 X로 여러 쪽을 잇달아 빼게) */
 /* 12-17 11:4x · 원장님 새 설계 「편집 키 · 누르면 형광펜만(다시 풀기 표시) · 편집에서 전부 지우기 = 아이·선생님 글씨 모두 · 큰 X = 그 쪽 통째로 날아감 · ✕ 새로 자리에 편집」
    편집은 다시 누를 때까지 켜짐 · 큰 X로 뺀 쪽은 pages/쪽/x 표시(글씨·그림은 그대로 남음) · 1분 안 되돌리기로 쪽이 돌아옴 */
-function wipeTog(){ WIPEM=!WIPEM; WX=null; wipeTog.p=''; if(WIPEM){ HLM=true; ER=false; LASER=false; STMODE=false; GMODE=''; if(LSO){ LSO=false; SEL=null; drawAll(); } try{ paint(); lsoBtn(); }catch(e){} } wipePaint(); msg(WIPEM?'편집 · 형광펜만 · 다 지우기는 아이 글씨까지 · 크게 X를 그으면 이 쪽을 뺍니다':'편집을 껐습니다',2600); }
+function wipeIdle(){ clearTimeout(wipeIdle.t); if(WIPEM) wipeIdle.t=setTimeout(function(){ if(WIPEM){ WIPEM=false; WX=null; wipePaint(); msg('편집을 1분 안 써서 껐습니다',2200); } },60000); }
+function wipeTog(){ WIPEM=!WIPEM; WX=null; wipeTog.p=''; wipeIdle(); if(WIPEM){ HLM=true; ER=false; LASER=false; STMODE=false; GMODE=''; if(LSO){ LSO=false; SEL=null; drawAll(); } try{ paint(); lsoBtn(); }catch(e){} } wipePaint(); msg(WIPEM?'편집 · 형광펜만 · 다 지우기는 아이 글씨까지 · 크게 X를 그으면 이 쪽을 뺍니다':'편집을 껐습니다',2600); }
 var LASTX=null;
 function pageX(xk){ var pg=curPage(); if(!pg||!RR) return; var up={}; (xk||[]).forEach(function(k){ up[k]=null; }); if(SREF&&xk&&xk.length) SREF.update(up); RR.child('pages/'+pg.id+'/x').set(Date.now()); LASTX={id:pg.id,t:Date.now()}; try{ bbG('pagex',{}); }catch(e){} msg('이 쪽을 뺐습니다 · 1분 안에 되돌리기를 누르면 돌아와요',2600); }
 function wipePaint(){ var b=$('wipeB'); if(!b) return; b.style.background=WIPEM?'#C8A84B':''; b.style.color=WIPEM?'#1B2A6B':''; }
-function wipeX(s,key){ if(!s||!s.p||s.p.length<2||s.erase||s.line) return; var a=s.p[0], z=s.p[s.p.length-1], dx=z[0]-a[0], dy=z[1]-a[1];
+function wipeX(s,key){ wipeIdle(); if(!s||!s.p||s.p.length<2||s.erase||s.line) return; var a=s.p[0], z=s.p[s.p.length-1], dx=z[0]-a[0], dy=z[1]-a[1];
   var wr=$('wrap').getBoundingClientRect(), sd=Math.hypot(dx,dy)*(fit.k||1)*(Z.k||1);   /* 12-17 · 원장님 「화면에 맞게」 · 확대해 있어도 화면을 가로지르는 X면 됨 */
   if((Math.hypot(dx,dy)<0.45*Math.hypot(W,H)&&sd<0.45*Math.hypot(wr.width,wr.height))||!dx||!dy){ WX=null; return; } var sg=dx*dy>0?1:-1;
   if(WX&&Date.now()-WX.t<5000&&WX.sg!==sg){ var k0=WX.k; WX=null; pageX([k0,key]); return; } WX={t:Date.now(),sg:sg,k:key}; }
