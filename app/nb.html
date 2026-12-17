@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T03:04"><script src="gs.js?202612170304"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T03:09"><script src="gs.js?202612170309"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1747,7 +1747,7 @@ function wipeBtn(){ if(!(OWNER&&ROLE==='t')||$('wipeB')) return; var e=$('era');
 /* 검사관 · 단추는 도구줄 act()로(아이패드 pointerup) · 12-17 · 원장님 「편집은 편집할 때만 누르니 괜찮다」 · 저절로 꺼짐 없음 · 다시 누를 때까지 켜짐 (WIDLE=true면 1분 뒤 꺼짐) */
 /* 12-17 11:4x · 원장님 새 설계 「편집 키 · 누르면 형광펜만(다시 풀기 표시) · 편집에서 전부 지우기 = 아이·선생님 글씨 모두 · 큰 X = 그 쪽 통째로 날아감 · ✕ 새로 자리에 편집」
    편집은 다시 누를 때까지 켜짐 · 큰 X로 뺀 쪽은 pages/쪽/x 표시(글씨·그림은 그대로 남음) · 1분 안 되돌리기로 쪽이 돌아옴 */
-var WIDLE=false;
+var WIDLE=false;   /* 12-17 12시 · 관리패드 자동 새 판 살림(짓기.js가 공책이 바뀌면 관리패드도 새로 씀) */
 function wipeIdle(){ clearTimeout(wipeIdle.t); if(WIPEM&&WIDLE) wipeIdle.t=setTimeout(function(){ if(WIPEM){ WIPEM=false; WX=null; wipePaint(); msg('편집을 1분 안 써서 껐습니다',2200); } },60000); }
 function wipeTog(){ WIPEM=!WIPEM; WX=null; wipeTog.p=''; wipeIdle(); if(WIPEM){ HLM=true; ER=false; LASER=false; STMODE=false; GMODE=''; if(LSO){ LSO=false; SEL=null; drawAll(); } try{ paint(); lsoBtn(); }catch(e){} } wipePaint(); msg(WIPEM?'편집 · 형광펜만 · 다 지우기는 아이 글씨까지 · 크게 X를 그으면 이 쪽을 뺍니다':'편집을 껐습니다',2600); }
 var LASTX=null;
