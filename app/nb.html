@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T05:57"><script src="gs.js?202612170557"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T06:05"><script src="gs.js?202612170605"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -499,6 +499,7 @@ function takePages(o){
 function goPage(i, keep){
   if(!PAGES.length) return;
   i=Math.max(0,Math.min(PAGES.length-1,i));
+  if(cur&&PAGES[i]&&PAGES[P]&&PAGES[i].id!==PAGES[P].id){ try{ up(); }catch(e){ cur=null; } }   /* 12-17 · 검사관 · 펜을 댄 채 쪽이 넘어가면 그 획을 원래 쪽에 먼저 저장(다른 쪽에 찍히지 않게) */
   var same=PAGES[P]&&PAGES[i]&&PAGES[P].id===PAGES[i].id&&SREF;
   P=i; $('pg').textContent=(P+1)+'/'+PAGES.length;
   if(!KFGO&&KFOL&&ROLE==='t'&&LIVE.k&&LIVE.k.pid&&PAGES[P].id!==LIVE.k.pid) kfolSet(false);   /* 12-08 · 선생님이 다른 쪽으로 넘기면 「아이 따라가기」 저절로 꺼짐 */
