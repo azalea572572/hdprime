@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T09:19"><script src="gs.js?202612170919"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T09:35"><script src="gs.js?202612170935"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -295,7 +295,7 @@ function ikNeed(){ var d=Math.min(3,window.devicePixelRatio||1); return !AFOL&&!
 function ikCv(){ if(IK.c) return IK.c; var c=document.createElement('canvas'); c.id='ik'; c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none'; $('wrap').appendChild(c); IK.c=c; IK.g=c.getContext('2d'); return c; }
 function ikOff(){ IK.on=false; if(IK.c) IK.c.style.display='none'; }
 function ikSched(ms){ if(!IK.on&&!ms) return; clearTimeout(IK.t); if(ms){ IK.t=setTimeout(ikPaint,ms); return; } if(IK.rf) return; IK.rf=requestAnimationFrame(function(){ IK.rf=0; ikPaint(); }); }
-function ikPaint(){ if(PINCH||PAN||(cur&&(cur.k==='hl'||cur.k==='pc'))){ ikOff(); ikSched(cur?450:250); return; } if(cur){ ikSched(450); return; }   /* 12-17 · 원장님 「시온 · 확대해 쓰면 흐려짐」 · 쓰는 동안 선명 겹을 내리지 않고 펜 토막을 겹에도 그림 (어제 판에 이것만 얹음) */ if(!ikNeed()){ ikOff(); return; } var c=ikCv(), wr=$('wrap').getBoundingClientRect(), r=cv.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1);
+function ikPaint(){ if(PINCH||PAN||(cur&&(cur.k==='hl'||cur.k==='pc'||cur.erase))){ ikOff(); ikSched(cur?450:250); return; } if(cur){ ikSched(450); return; }   /* 12-17 · 원장님 「시온 · 확대해 쓰면 흐려짐」 · 쓰는 동안 선명 겹을 내리지 않고 펜 토막을 겹에도 그림 (어제 판에 이것만 얹음) */ if(!ikNeed()){ ikOff(); return; } var c=ikCv(), wr=$('wrap').getBoundingClientRect(), r=cv.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1);
   if(wr.width*wr.height*d*d>8e6) d=Math.sqrt(8e6/(wr.width*wr.height));
   var cw=Math.round(wr.width*d), ch=Math.round(wr.height*d); if(c.width!==cw) c.width=cw; if(c.height!==ch) c.height=ch;
   var g=IK.g; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cw,ch);
@@ -507,7 +507,7 @@ function goPage(i, keep){
     STK={}; MINE=[]; REDO=[]; if(PAGES[P].f) delete BGERR[PAGES[P].f+'|'+PAGES[P].n];
     SREF=RR.child('s/'+PAGES[P].id);
     SREF.on('child_added',function(s){ STK[s.key]=dec(s.val()); try{ if(ROLE==='k'&&s.val().a!=='t'){ var st=+(s.val().t||0); if(st>LPEN) LPEN=st; if(THK&&st>THK){ THK=0; RR.child('live/k').update({th:0}); } thkBtn(); } }catch(e){} if(STK[s.key].k==='hl') drawAll(); else strokeDraw(STK[s.key]); if(ROLE==='k'&&$('tpip').style.display==='block') tpipQ(); if(COVERON&&STK[s.key]&&(STK[s.key].p||[]).some(function(q){ return q[1]<640; })) drawAll(); });
-    SREF.on('child_removed',function(s){ delete STK[s.key]; drawAll(); });
+    SREF.on('child_removed',function(s){ delete STK[s.key]; if(cur&&cur.erase){ if(!drawAll.rq) drawAll.rq=requestAnimationFrame(function(){ drawAll.rq=0; drawAll(); }); } else drawAll(); });   /* 12-17 · 지우는 동안 그리기는 한 화면에 한 번 */
     if(KREF) KREF.off(); STKR={};
     KREF=RR.child('k/'+PAGES[P].id);
     KREF.on('child_added',function(s){ STKR[s.key]=s.val(); drawAll(); });
@@ -1309,7 +1309,13 @@ function sendView(){
   if(ROLE==='t'){ o.nm=String(window.TNAME||'').slice(0,10); o.tc=TCOL||''; }
   RR.child('live/'+ROLE).update(o);
 }
-function eraseAt(p){ Object.keys(STK).forEach(function(k){ var s=STK[k]; if(!s||(s.a||'k')!==ROLE) return;   /* 11-26 · 아이와 선생님은 서로의 글씨를 지우지 못함 · 12-08 누가 썼는지 없는 옛 줄은 아이 글씨로 (원장님 「선생님이 쓴 것은 선생님만 · 학생이 쓴 것은 학생만」) */ var er=(s.k==='st')?52:22; for(var i=0;i<s.p.length;i++){ if(Math.hypot(s.p[i][0]-p[0],s.p[i][1]-p[1])<er){ if(cur&&cur.erase){ cur.d=cur.d||{}; if(!cur.d[k]) cur.d[k]=enc(s); } SREF.child(k).remove(); return; } } }); }
+function eraseAt(p){ var t0=Date.now(), q=(cur&&cur.erase&&cur.ep)||p, L=Math.hypot(p[0]-q[0],p[1]-q[1]), m=Math.min(20,Math.ceil(L/10)), ps=[p]; for(var j=1;j<m;j++) ps.push([q[0]+(p[0]-q[0])*j/m,q[1]+(p[1]-q[1])*j/m]); if(cur&&cur.erase) cur.ep=p;   /* 12-17 · 원장님 「성조 지우개가 안 먹고 느림」 · 점이 아니라 선분과의 거리로 · 빨리 문질러도 사이를 메움 */
+  Object.keys(STK).forEach(function(k){ var s=STK[k]; if(!s||!s.p||(s.a||'k')!==ROLE) return;   /* 11-26 · 아이와 선생님은 서로의 글씨를 지우지 못함 · 12-08 누가 썼는지 없는 옛 줄은 아이 글씨로 */ var er=(s.k==='st')?52:22;
+    if(!s.bb){ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(var i=0;i<s.p.length;i++){ var a=s.p[i]; if(a[0]<x0)x0=a[0]; if(a[0]>x1)x1=a[0]; if(a[1]<y0)y0=a[1]; if(a[1]>y1)y1=a[1]; } s.bb=[x0,y0,x1,y1]; }
+    for(var u=0;u<ps.length;u++){ var c=ps[u]; if(c[0]<s.bb[0]-er||c[0]>s.bb[2]+er||c[1]<s.bb[1]-er||c[1]>s.bb[3]+er) continue;
+      for(var i=0;i<s.p.length;i++){ var A=s.p[i], B=s.p[i+1]||A, dx=B[0]-A[0], dy=B[1]-A[1], ll=dx*dx+dy*dy, tt=ll?Math.max(0,Math.min(1,((c[0]-A[0])*dx+(c[1]-A[1])*dy)/ll)):0;
+        if(Math.hypot(A[0]+dx*tt-c[0],A[1]+dy*tt-c[1])<er){ if(cur&&cur.erase){ cur.d=cur.d||{}; if(!cur.d[k]) cur.d[k]=enc(s); cur.en=(cur.en||0)+1; } if(IK.on) ikOff(); SREF.child(k).remove(); return; } } } });
+  if(cur&&cur.erase) cur.ems=(cur.ems||0)+Date.now()-t0; }
 /* 12-09 · 원장님 「두 화면을 동시에 짚고 벌리거나 오므리면 전체 화면이 커지고 · 이동도」 · 관리패드 칸 안에서는 손가락을 바깥(관리패드)에 알려 줌
    두 칸에 손가락이 하나씩 닿으면 관리패드가 전체를 키우고(tzg) → 이 칸은 그 손가락의 끌기·쓰기를 멈춤 · 다 떼면(tzend) 다시 */
 var TZG=false;
@@ -1490,7 +1496,7 @@ function smPt(c,q){ var f=c.sf||(c.sf=[c.p[0][0],c.p[0][1]]), d=Math.hypot(q[0]-
 function erRing(e){ try{ var d=$('erring'); if(!d){ d=document.createElement('div'); d.id='erring'; d.style.cssText='position:fixed;z-index:50;pointer-events:none;border-radius:50%;background:rgba(120,130,160,.22);border:1.5px solid rgba(27,42,107,.55);box-sizing:border-box;display:none'; document.body.appendChild(d); }
   var r=cv.getBoundingClientRect(), R=Math.max(6,22*r.width/W); d.style.width=d.style.height=(2*R)+'px'; d.style.left=(e.clientX-R)+'px'; d.style.top=(e.clientY-R)+'px'; d.style.display='block'; }catch(x){} }
 function erRingOff(){ var d=document.getElementById('erring'); if(d) d.style.display='none'; }
-function up(){ erRingOff(); if(cur&&cur.erase&&cur.d){ actRec(null,cur.d); cur.d=null; }
+function up(){ erRingOff(); if(cur&&cur.erase){ bbG('era',{n:cur.en||0,ms:cur.ems||0,z:Math.round(Z.k*100)/100}); } if(cur&&cur.erase&&cur.d){ actRec(null,cur.d); cur.d=null; }
   if(DRAG){ var d=DRAG; DRAG=null; var s1=STKR[d.id];
     if(d.rs){ if(s1) KREF.child(d.id).update({z:s1.z||1}); return; }
     if(d.moved&&s1){ KREF.child(d.id).update({x:s1.x,y:s1.y}); }
