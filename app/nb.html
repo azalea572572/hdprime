@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T03:34"><script src="gs.js?202612170334"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T03:42"><script src="gs.js?202612170342"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -525,7 +525,9 @@ function goPage(i, keep){
 }
 function curPage(){ return PAGES[P]; }
 /* 12-14 · 쪽 번호로 바로 가기 · 교재 쪽 번호(인쇄된 쪽)가 먼저 · 없으면 공책 몇째 쪽 */
-function pgJump(v){ v=parseInt(String(v||'').replace(/[^0-9]/g,''),10); if(!(v>0)||!PAGES.length) return; var i=-1, cp=curPage(), f=cp&&(cp.af||cp.f);
+function pgJump(v){ v=parseInt(String(v||'').replace(/[^0-9]/g,''),10); if(!(v>0)||!PAGES.length) return;
+  if(WIPEM&&RR){ var cpp=curPage(), ff=cpp&&(cpp.af||cpp.f), rx=Object.keys(ALLP||{}).map(function(id){ var q=ALLP[id]; return q&&q.x&&(q.b||'main')===BOOK&&+q.n===v?{id:id,x:+q.x,f:q.f===ff?1:0}:null; }).filter(Boolean).sort(function(a,b){ return (b.f-a.f)||(b.x-a.x); });   /* 12-17 · 원장님 「페이지 복원하기 쪽수 쓰면 나오게」 · 편집 중 쪽 번호를 쓰면 뺀 쪽(같은 교재 먼저 · 가장 최근 뺀 것)을 되살려 그리로 감 */
+    if(rx.length){ var rid=rx[0].id; RR.child('pages/'+rid+'/x').remove(); msg(v+'쪽을 되살렸습니다',2000); [400,1200,2500].forEach(function(ms){ setTimeout(function(){ var ri=PAGES.map(function(p){ return p.id; }).indexOf(rid); if(ri>=0&&ri!==P) goPage(ri,true); },ms); }); try{ $('pgjI').value=''; $('pgjI').blur(); }catch(x){} return; } } var i=-1, cp=curPage(), f=cp&&(cp.af||cp.f);
   if(f) for(var j=0;j<PAGES.length;j++){ var p=PAGES[j]; if(p.f===f&&!p.cr&&+p.n===v){ i=j; break; } }
   if(i<0) for(var j2=0;j2<PAGES.length;j2++){ var p2=PAGES[j2]; if(p2.f&&!p2.cr&&!p2.ph&&+p2.n===v){ i=j2; break; } }
   if(i<0&&v<=PAGES.length) i=v-1; if(i<0){ msg(v+'쪽이 이 공책에 없습니다',1800); return; } goPage(i); $('pgjI').value=''; $('pgjI').blur(); try{ $('pgrI').value=''; $('pgrI').blur(); }catch(x){} try{ pgjSync(); }catch(x){} }   /* 12-15 · 원장님 「자료는 바뀌는데 숫자는 안 바뀌네」 */
