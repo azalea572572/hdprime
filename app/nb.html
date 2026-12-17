@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T02:41"><script src="gs.js?202612170241"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T02:45"><script src="gs.js?202612170245"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1622,6 +1622,7 @@ function act(b){
     case 'phb': $('phin').value=''; $('phin').click(); break;
     case 'hwu': $('hwin').value=''; $('hwin').click(); break;   /* 12-14 · 숙제 올리기 */   /* 12-11 · 사진 넣기 */
     case 'clr': clearPage(); break;
+    case 'wipeB': wipeTog(); break;
     case 'era': clearPage(); break;   /* 12-14 · 원장님 「다 지우기는 한 번에」 · 되돌리기로 되살림 */
     case 'del': if(!OWNER) return; delPick(); break;   /* 12-09 · 쪽 지우기는 당분간 원장만 (원장님) */
     case 'url': padUrl(); break;
@@ -1740,12 +1741,14 @@ var ERAB=null;
    지운 글씨는 되돌리기로 되살리고, 방(r/아이)/wipe/쪽/시각 에도 따로 보관 · 지운 뒤 단추는 꺼짐 · 작은 X(채점)는 지우지 않음 */
 var WIPEM=false, WX=null;
 function wipeBtn(){ if(!(OWNER&&ROLE==='t')||$('wipeB')) return; var e=$('era'); if(!e||!e.parentNode) return; var b=document.createElement('button'); b.id='wipeB'; b.className=e.className; b.title='원장 · 큰 X로 이 쪽 글씨 모두 지우기'; b.textContent='✕ 새로'; b.style.cssText='font-weight:900;font-size:13px;white-space:nowrap'; e.parentNode.insertBefore(b,e.nextSibling);
-  b.addEventListener('click',function(ev){ ev.stopPropagation(); WIPEM=!WIPEM; WX=null; wipePaint(); msg(WIPEM?'이 쪽에 크게 X를 그으면 아이 글씨까지 모두 지워집니다':'X 지우기를 껐습니다',2200); }); wipePaint(); }
+  wipePaint(); }
+/* 검사관 · 단추는 도구줄 act()로(아이패드 pointerup) · 켜고 10초 지나거나 쪽을 넘기면 저절로 꺼짐(확대한 채 문제 하나에 그은 X로 쪽이 지워지지 않게) */
+function wipeTog(){ WIPEM=!WIPEM; WX=null; clearTimeout(wipeTog.t); var pg=curPage(); wipeTog.p=pg?pg.id:''; if(WIPEM) wipeTog.t=setTimeout(function(){ if(WIPEM){ WIPEM=false; WX=null; wipePaint(); } },10000); wipePaint(); msg(WIPEM?'10초 안에 이 쪽에 크게 X를 그으면 아이 글씨까지 모두 지워집니다':'X 지우기를 껐습니다',2200); }
 function wipePaint(){ var b=$('wipeB'); if(!b) return; b.style.background=WIPEM?'#C8A84B':''; b.style.color=WIPEM?'#1B2A6B':''; }
-function wipeX(s,key){ if(!s||!s.p||s.p.length<2||s.erase||s.line) return; var a=s.p[0], z=s.p[s.p.length-1], dx=z[0]-a[0], dy=z[1]-a[1];
+function wipeX(s,key){ var cp=curPage(); if(cp&&wipeTog.p&&cp.id!==wipeTog.p){ WIPEM=false; WX=null; wipePaint(); return; } if(!s||!s.p||s.p.length<2||s.erase||s.line) return; var a=s.p[0], z=s.p[s.p.length-1], dx=z[0]-a[0], dy=z[1]-a[1];
   var wr=$('wrap').getBoundingClientRect(), sd=Math.hypot(dx,dy)*(fit.k||1)*(Z.k||1);   /* 12-17 · 원장님 「화면에 맞게」 · 확대해 있어도 화면을 가로지르는 X면 됨 */
   if((Math.hypot(dx,dy)<0.45*Math.hypot(W,H)&&sd<0.45*Math.hypot(wr.width,wr.height))||!dx||!dy){ WX=null; return; } var sg=dx*dy>0?1:-1;
-  if(WX&&Date.now()-WX.t<5000&&WX.sg!==sg){ var k0=WX.k; WX=null; wipeAll([k0,key]); WIPEM=false; wipePaint(); return; } WX={t:Date.now(),sg:sg,k:key}; }
+  if(WX&&Date.now()-WX.t<5000&&WX.sg!==sg){ var k0=WX.k; WX=null; wipeAll([k0,key]); WIPEM=false; clearTimeout(wipeTog.t); wipePaint(); return; } WX={t:Date.now(),sg:sg,k:key}; }
 function wipeAll(xk){ var ks=Object.keys(STK); if(!ks.length||!SREF) return; var up={}, keep={}; ks.forEach(function(k){ up[k]=null; if(xk.indexOf(k)<0&&STK[k]) keep[k]=enc(STK[k]); });
   var pg=curPage(); try{ if(Object.keys(keep).length) SREF.parent.parent.child('wipe/'+(pg?pg.id:'x')+'/'+Date.now()).set(keep); }catch(e){}
   SREF.update(up); MINE=[]; actRec(null,keep); try{ bbG('wipe',{n:ks.length}); }catch(e){} msg('이 쪽 글씨를 모두 지웠습니다 · 되돌리기를 누르면 되살아나요',2500); }
