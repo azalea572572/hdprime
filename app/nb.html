@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T09:01"><script src="gs.js?202612170901"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T09:19"><script src="gs.js?202612170919"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -295,7 +295,7 @@ function ikNeed(){ var d=Math.min(3,window.devicePixelRatio||1); return !AFOL&&!
 function ikCv(){ if(IK.c) return IK.c; var c=document.createElement('canvas'); c.id='ik'; c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none'; $('wrap').appendChild(c); IK.c=c; IK.g=c.getContext('2d'); return c; }
 function ikOff(){ IK.on=false; if(IK.c) IK.c.style.display='none'; }
 function ikSched(ms){ if(!IK.on&&!ms) return; clearTimeout(IK.t); if(ms){ IK.t=setTimeout(ikPaint,ms); return; } if(IK.rf) return; IK.rf=requestAnimationFrame(function(){ IK.rf=0; ikPaint(); }); }
-function ikPaint(){ if(PINCH||PAN||cur){ ikOff(); ikSched(cur?450:250); return; } if(!ikNeed()){ ikOff(); return; } var c=ikCv(), wr=$('wrap').getBoundingClientRect(), r=cv.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1);
+function ikPaint(){ if(PINCH||PAN||(cur&&(cur.k==='hl'||cur.k==='pc'))){ ikOff(); ikSched(cur?450:250); return; } if(cur){ ikSched(450); return; }   /* 12-17 · 원장님 「시온 · 확대해 쓰면 흐려짐」 · 쓰는 동안 선명 겹을 내리지 않고 펜 토막을 겹에도 그림 (어제 판에 이것만 얹음) */ if(!ikNeed()){ ikOff(); return; } var c=ikCv(), wr=$('wrap').getBoundingClientRect(), r=cv.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1);
   if(wr.width*wr.height*d*d>8e6) d=Math.sqrt(8e6/(wr.width*wr.height));
   var cw=Math.round(wr.width*d), ch=Math.round(wr.height*d); if(c.width!==cw) c.width=cw; if(c.height!==ch) c.height=ch;
   var g=IK.g; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cw,ch);
@@ -636,7 +636,7 @@ var PWX=1;   /* 12-15 · 미러링에서만 펜을 진하게(굵게) */
 function penPW(s,q){ if(s.k!=='pc') return penW(s)*PWX;   /* 12-14 · 원장님 「펜 두께가 일정하지 않아요」 → 아이 펜도 누르는 힘과 상관없이 같은 굵기 */ var pr=(q&&q[2]!=null)?q[2]:.5; return penW(s)*(s.a==='t'?(0.78+0.44*pr):(0.86+0.28*pr)); }   /* 12-08 · 원장님 「두껍고 펜 두께가 일정한 펜으로」 → 선생님 펜은 누르는 힘과 상관없이 같은 굵기 · 둥근 끝 */
 function mid(a,b){ return [(a[0]+b[0])/2,(a[1]+b[1])/2]; }
 /* i번째 점까지 들어왔을 때 새로 생긴 한 토막만 그림 (쓰는 동안) */
-function penPiece(c,s,i){ if(IK.on&&!IK.drawing&&c===cx){ ikOff(); }   /* 12-16 20:0x · 원장님 「글씨 갈라짐」 · 겹에 토막+통째로 두 번 그려 모양이 어긋남 → 쓰는 동안은 겹을 내리고(아래 공책 판에 씀) 펜을 뗀 뒤 0.45초 쉬면 겹을 통째로 다시 그림 */
+function penPiece(c,s,i){ if(IK.on&&!IK.drawing&&c===cx&&IK.g){ IK.drawing=1; try{ penPiece(IK.g,s,i); }catch(e){} IK.drawing=0; }   /* 12-16 20:0x · 원장님 「글씨 갈라짐」 · 겹에 토막+통째로 두 번 그려 모양이 어긋남 → 쓰는 동안은 겹을 내리고(아래 공책 판에 씀) 펜을 뗀 뒤 0.45초 쉬면 겹을 통째로 다시 그림 */
   var p=s.p; if(i<1) return; c.lineCap='round'; c.lineJoin='round'; sStyle(c,s);
   c.beginPath();
   if(i===1){ var m=mid(p[0],p[1]); c.lineWidth=penPW(s,p[0]); c.moveTo(p[0][0],p[0][1]); c.lineTo(m[0],m[1]); }
