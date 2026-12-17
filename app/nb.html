@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T05:41"><script src="gs.js?202612170541"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T05:49"><script src="gs.js?202612170549"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1369,8 +1369,9 @@ var WIC={p:['<span style="font-size:11px;font-weight:900;letter-spacing:-.04em;p
 function wIcons(){ var k=HLM?'h':'p'; if(wIcons.k===k) return; wIcons.k=k; ['3','4.5','6'].forEach(function(w,i){ var b=document.querySelector('#bar [data-w="'+w+'"]'); if(b) b.innerHTML=WIC[k][i]; }); }
 
 var CLIP=null, HLM=false;   /* 12-12 · 형광펜(시범학생 먼저) · 글씨 아래에 비치게 · 검정이면 노랑 */
-function hlCol(){ return /^#(111111|000000|1B2A6B)$/i.test(COLOR)?'#FFD600':COLOR; }
-function hlWhole(c,s){ var p=s.p, n=p.length; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=penW(s); c.strokeStyle=s.c; c.globalAlpha=0.32; c.beginPath(); c.moveTo(p[0][0],p[0][1]); for(var j=1;j<n-1;j++){ var m=mid(p[j],p[j+1]); c.quadraticCurveTo(p[j][0],p[j][1],m[0],m[1]); } c.lineTo(p[n-1][0],p[n-1][1]); c.stroke(); c.globalAlpha=1; }
+var HLV=true;
+function hlCol(){ return /^#(111111|000000|1B2A6B)$/i.test(COLOR)?(HLV?'#FFEA00':'#FFD600'):COLOR; }
+function hlWhole(c,s){ var p=s.p, n=p.length; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=penW(s); c.strokeStyle=s.c; var hop=c.globalCompositeOperation; if(HLV){ c.globalCompositeOperation='multiply'; c.globalAlpha=0.55; } else c.globalAlpha=0.32;   /* 12-17 · 원장님 「형광펜 채도 올려 상큼하게」 · 곱하기 칠(글씨는 그대로 · 색은 진하게) · HLV=false면 예전 */ c.beginPath(); c.moveTo(p[0][0],p[0][1]); for(var j=1;j<n-1;j++){ var m=mid(p[j],p[j+1]); c.quadraticCurveTo(p[j][0],p[j][1],m[0],m[1]); } c.lineTo(p[n-1][0],p[n-1][1]); c.stroke(); c.globalAlpha=1; c.globalCompositeOperation=hop; }
 //   /* 12-12 · 올가미 복사·붙이기(시범학생 먼저) */
 function lsoBtn(){ var b=$('lso'); if(!b) return; b.style.display='';   /* 12-14 · 원장님 「올가미와 형광펜이 없어졌습니다」 → 모든 공책에 */ var hu=$('hwu'); if(hu) hu.style.display=penTry()?'':'none'; b.classList.toggle('on',LSO); var h=$('hlm'); if(h){ h.style.display=''; h.classList.toggle('on',HLM); } try{ wIcons(); }catch(e){}
   var on=LSO, sl=on&&selOn(), own=sl&&SEL.k.length>0, bk=sl&&curPage()&&curPage().f&&!curPage().cr; [['lcp',false],['ldl',false],['lps',on&&!!CLIP],['lnx',false],['lsp',false]].forEach(function(x){ var e=$(x[0]); if(e) e.style.display=x[1]?'':'none'; }); lsmShow(sl,own,bk); }
@@ -1579,7 +1580,7 @@ $('bar').addEventListener('pointerup',function(e){
   e.preventDefault(); BACT=true; act(d.b);
 });
 function act(b){
-  if(WIPEM&&/^(er|lz|lso|st|grd|wrb|qk|pen|mcol)$/.test(b.id)&&b.id!=='ovB'){ msg('편집 중에는 형광펜만 씁니다 · 편집을 누르면 꺼져요',2000); return; }   /* 12-17 · 원장 편집 · 형광펜만 */
+  if(WIPEM&&/^(lz|lso|st|grd|wrb|qk|pen|mcol)$/.test(b.id)&&b.id!=='ovB'){   /* 12-17 · 원장님 「편집 중 지우개도」 */ msg('편집 중에는 형광펜만 씁니다 · 편집을 누르면 꺼져요',2000); return; }   /* 12-17 · 원장 편집 · 형광펜만 */
   var c=b.getAttribute('data-c'), w=b.getAttribute('data-w');
   if(HLM&&/^(er|lz|lso|st|grd|wrb|qk)$/.test(b.id)){ HLM=false; lsoBtn(); }
   if(LSO&&!/^(lso|un|lcp|lps|ldl|lnx|lsp)$/.test(b.id)&&(c||w||/^(er|grd|mcol|wrb|lz|qk|st|pen)$/.test(b.id))){ LSO=false; SEL=null; lsoBtn(); drawAll(); }   /* 12-10 · 다른 도구를 고르면 올가미 끔 */
@@ -1594,7 +1595,7 @@ function act(b){
     case 'lnx': lsoNext(); break;
     case 'lsp': lsoSpring(); break;
     case 'lso': LSO=!LSO; ER=false; LASER=false; STMODE=false; GMODE=''; if(QMODE){ QMODE=false; qBtn(); } SEL=null; drawAll(); paint(); lsoBtn(); if(LSO) msg('펜으로 문제나 글씨 둘레를 빙 둘러 주세요 · 「옆 장에 붙여넣기」로 바로 뒤 쪽에서 풀 수 있습니다',2600); break;
-    case 'er': ER=!ER; LASER=false; STMODE=false; GMODE=''; paint(); break;
+    case 'er': ER=!ER; LASER=false; STMODE=false; GMODE=''; if(WIPEM&&!ER) HLM=true; paint(); break;   /* 편집 중 지우개를 끄면 형광펜으로 */
     case 'pen': ER=false; LASER=false; STMODE=false; GMODE=''; if(HLM){ HLM=false; lsoBtn(); } paint(); break;
     case 'grd': grdOpen(); break;
     case 'mcol': mcolOpen(); break;
