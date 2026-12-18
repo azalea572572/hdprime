@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T01:42"><script src="gs.js?202612180142"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T01:59"><script src="gs.js?202612180159"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -298,9 +298,10 @@ var HDON=false, HDC=null;
 var IK={on:false,c:null,g:null,rf:0,t:0};
 function ikNeed(){ var d=Math.min(3,window.devicePixelRatio||1); return !AFOL&&!PINCH&&!PAN&&!!curPage()&&(fit.k||1)*Z.k*d>CS*1.02; }   /* 12-16 20:0x · 진영 「화질이 별로」 · 판이 조금이라도 모자라면 겹 */
 function ikCv(){ if(IK.c) return IK.c; var c=document.createElement('canvas'); c.id='ik'; c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none'; $('wrap').appendChild(c); IK.c=c; IK.g=c.getContext('2d'); return c; }
-function ikOff(){ IK.on=false; if(IK.c) IK.c.style.display='none'; }
+function ikOff(){ IK.on=false; IK.z0=null; if(IK.c){ IK.c.style.display='none'; IK.c.style.transform=''; } }
 function ikSched(ms){ if(!IK.on&&!ms) return; clearTimeout(IK.t); if(ms){ IK.t=setTimeout(ikPaint,ms); return; } if(IK.rf) return; IK.rf=requestAnimationFrame(function(){ IK.rf=0; ikPaint(); }); }
-function ikPaint(){ if(PINCH||PAN||(cur&&(cur.k==='hl'||cur.k==='pc'||cur.erase))){ ikOff(); ikSched(cur?450:(PINCH||PAN)?80:250); return; } if(cur){ ikSched(450); return; }   /* 12-17 · 원장님 「시온 · 확대해 쓰면 흐려짐」 · 쓰는 동안 선명 겹을 내리지 않고 펜 토막을 겹에도 그림 (어제 판에 이것만 얹음) */ if(!ikNeed()){ ikOff(); return; } var c=ikCv(), wr=$('wrap').getBoundingClientRect(), r=cv.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1);
+function ikFollow(k,x,y){ var z=IK.z0, c=IK.c; if(!z||!c) return; var sc=k/z.k, tx=(z.bx+x)-sc*(z.bx+z.x), ty=(z.by+y)-sc*(z.by+z.y); c.style.transformOrigin='0 0'; c.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'; }
+function ikPaint(){ if((PINCH||PAN)&&IK.on&&IK.z0&&!cur){ ikSched(90); return; } if(PINCH||PAN||(cur&&(cur.k==='hl'||cur.k==='pc'||cur.erase))){ ikOff(); ikSched(cur?450:(PINCH||PAN)?80:250); return; } if(cur){ ikSched(450); return; }   /* 12-17 · 원장님 「시온 · 확대해 쓰면 흐려짐」 · 쓰는 동안 선명 겹을 내리지 않고 펜 토막을 겹에도 그림 (어제 판에 이것만 얹음) */ if(!ikNeed()){ ikOff(); return; } var c=ikCv(), wr=$('wrap').getBoundingClientRect(), r=cv.getBoundingClientRect(), d=Math.min(3,window.devicePixelRatio||1);
   if(wr.width*wr.height*d*d>8e6) d=Math.sqrt(8e6/(wr.width*wr.height));
   var cw=Math.round(wr.width*d), ch=Math.round(wr.height*d); if(c.width!==cw) c.width=cw; if(c.height!==ch) c.height=ch;
   var g=IK.g; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cw,ch);
@@ -308,7 +309,7 @@ function ikPaint(){ if(PINCH||PAN||(cur&&(cur.k==='hl'||cur.k==='pc'||cur.erase)
   g.beginPath(); g.rect(0,0,W,H); g.clip();
   var cx0=cx; IK.drawing=1; try{ cx=g; drawAll(); }catch(e){} finally{ cx=cx0; IK.drawing=0; }
   try{ g.drawImage(ov,0,0,W,H); }catch(e){}
-  c.style.display='block'; IK.on=true; }
+  c.style.transform=''; IK.z0={k:Z.k,x:Z.x,y:Z.y,bx:(r.left-wr.left)-Z.x,by:(r.top-wr.top)-Z.y}; c.style.display='block'; IK.on=true; }
 function hdOk(){ return false;   /* 12-15 오후 · 원장님 「쓰다 보면 쪽이 화면에서 없어져요」 · 선명판 겹층을 잠시 끔 */ var pg=curPage(); return !!(pg&&pg.f&&!pg.cr&&!AFOL&&BG[pg.f+'|'+pg.n]&&BG[pg.f+'|'+pg.n].naturalWidth); }
 function hdCv(){ if(HDC) return HDC; HDC=document.createElement('canvas'); HDC.id='hd'; HDC.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;mix-blend-mode:multiply;display:none'; $('wrap').appendChild(HDC); return HDC; }
 function hdSet(on){ on=!!on&&hdOk(); if(on===HDON){ if(on) hdPaint(); return; } HDON=on; drawAll(); try{ drawOv(); }catch(e){} if(on) hdPaint(); else if(HDC) HDC.style.display='none'; }
@@ -1279,7 +1280,7 @@ function tzNote(k){ if(!NBIN||ROLE!=='t'||AFOL) return; var wt=700-(Date.now()-(
 var ZRR='', ZR0=null;
 function zSave(){ if(ROLE!=='t'||AFOL||!fit.k||!PAGES[P]||!ROOM||ZRR!==ROOM) return; try{ var f0=fit.k*Z.k; localStorage.setItem('nb_z_'+ROOM,JSON.stringify({p:PAGES[P].id,k:Z.k,u:(W*fit.k/2-Z.x)/f0,v:(H*fit.k/2-Z.y)/f0})); }catch(e){} }
 function zRestore(){ if(ROLE!=='t'||AFOL||!ROOM) return; if(ZRR!==ROOM){ ZRR=ROOM; ZR0=null; try{ ZR0=JSON.parse(localStorage.getItem('nb_z_'+ROOM)||'null'); }catch(e){} } var z=ZR0; ZR0=null; if(!z||!PAGES[P]||z.p!==PAGES[P].id||!(z.k>1.02)||!fit.k) return; var fk=fit.k; zoomSet(z.k, W*fk/2-z.u*fk*z.k, H*fk/2-z.v*fk*z.k); sendView(); }
-function zoomSet(k,x,y){ var cc=zClamp(k,x,y); x=cc[0]; y=cc[1]; if(HDON&&(k!==Z.k||x!==Z.x||y!==Z.y)) hdOff(); if(k!==Z.k||x!==Z.x||y!==Z.y){ if(IK.on) ikOff(); ikSched(PINCH?400:260); } Z.k=k; Z.x=x; Z.y=y; clearTimeout(zSave.t); zSave.t=setTimeout(zSave,400); clearTimeout(CSQ); if(!PINCH) CSQ=setTimeout(cvFit,150);   /* 12-15 · 원장님 「선명해지는 시간 줄이기」 0.45→0.15초 */ sheet.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'; if(PINCH&&ROLE==='k') return; tzNote(k); $('zm').textContent=k>1.02?Math.round(k*100)+'%':'맞춤'; sendView(); }   /* 12-16 20:0x · 원장님 「확대·축소가 빨라졌는데 끊김」 · 두 손가락으로 움직이는 동안은 종이 위치(transform)만 바꿈 · 글자·알림·화면 재기는 손 뗀 뒤 한 번 */
+function zoomSet(k,x,y){ var cc=zClamp(k,x,y); x=cc[0]; y=cc[1]; if(HDON&&(k!==Z.k||x!==Z.x||y!==Z.y)) hdOff(); if(k!==Z.k||x!==Z.x||y!==Z.y){ if(IK.on&&IK.z0) ikFollow(k,x,y); else if(IK.on) ikOff(); ikSched(PINCH?400:(IK.on?90:260)); }   /* 12-18 · 원장님 「손가락 대고 있으면 흐려졌다 놓으면 진해짐 · 지금 고쳐 주세요」 · 확대·옮기는 동안 선명 겹을 내리지 않고 같이 키움 */ Z.k=k; Z.x=x; Z.y=y; clearTimeout(zSave.t); zSave.t=setTimeout(zSave,400); clearTimeout(CSQ); if(!PINCH) CSQ=setTimeout(cvFit,150);   /* 12-15 · 원장님 「선명해지는 시간 줄이기」 0.45→0.15초 */ sheet.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'; if(PINCH&&ROLE==='k') return; tzNote(k); $('zm').textContent=k>1.02?Math.round(k*100)+'%':'맞춤'; sendView(); }   /* 12-16 20:0x · 원장님 「확대·축소가 빨라졌는데 끊김」 · 두 손가락으로 움직이는 동안은 종이 위치(transform)만 바꿈 · 글자·알림·화면 재기는 손 뗀 뒤 한 번 */
 function pos(e){ var r=cv.getBoundingClientRect(), pe=(ROLE==='k'&&e.pointerType==='pen'&&typeof PCAL!=='undefined'), ox=pe?PCAL.x:0, oy=pe?PCAL.y:0; return [(e.clientX+ox-r.left)*W/r.width,(e.clientY+oy-r.top)*H/r.height,e.pressure||.5]; }   /* 12-17 · 펜 맞추기(패드마다 한 번 · 펜만) */
 function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; penSeen(); return true; } if(e.pointerType==='touch'){ if(ROLE==='k') return false; return FINGER; } return true; }   /* 12-16 · 원장님 「굿노트처럼 손가락=확대·넘기기 · 펜=쓰기 · 분리」 · 아이 공책은 손가락으로 절대 안 그어짐 (오늘 아이 획 3,500개의 누름 값이 손가락과 달라 아이 펜슬은 펜으로 읽힘) */
 /* 12-15 밤 · 원장님 「손으로 확대하면 손글씨가 써져요」「단아 글씨가 많이 망가졌어요」 · 굿노트처럼 펜 우선: 펜(애플펜슬·펜으로 읽히는 펜)을 쓴 패드는 20분 동안 손가락은 쓰지 않고 확대·옮기기만
@@ -1519,6 +1520,8 @@ cv.addEventListener('pointerdown',function(e){
   if(GMODE&&ROLE==='t'){ cur={a:ROLE,k:'pc',c:TCOL||COLOR,w:11,p:[p],g:1,touch:e.pointerType==='touch'}; return; }   /* 12-08 · 원장님 「채점하기는 누르면 색연필 두꺼운게 나오고 좀 더 채점하는 질감」 → 누르면 바로 굵은 채점 색연필(고유 색) · ○△／는 맞춰 줌 · 아니면 색연필 줄 그대로 */   /* 12-08 · 채점: 그린 모양을 알아보고 깔끔하게 (up 에서) */
   if(HLM){ cur={a:ROLE,k:'hl',c:hlCol(),w:WID>=6?28:(WID>=4.5?20:13),p:[p],touch:e.pointerType==='touch'}; holdArm(p); return; }   /* 12-12 · 형광펜 */
   cur={a:ROLE,c:COLOR,w:WID,p:[p],touch:e.pointerType==='touch',d:String(e.pointerType||'').charAt(0)}; holdArm(p);
+  /* 12-18 · 원장님 「ㄱ·ㄹ 꺾이는 곳에 흰 틈 · 사인펜처럼 일정하게」 · 기록: 꺾을 때 펜이 0.07~0.2초 떨어졌다 4~27px 옆에 다시 닿음(brk) → 그 틈을 앞 획 끝점부터 이어 그림 */
+  if(e.pointerType==='pen'&&PUP0&&PUP0.pp&&PUP0.c===COLOR&&PUP0.w===WID&&PUP0.z===Z.k&&Date.now()-PUP0.t<300&&Math.hypot(e.clientX-PUP0.x,e.clientY-PUP0.y)<30){ cur.p.unshift(PUP0.pp); PUP0.pp=null; try{ penPiece(cx,cur,1); }catch(x){} }
 });
 /* 12-16 18:3x · 굿노트처럼 종이 바깥(회색 둘레)에서 시작한 손가락도 확대·옮기기에 셈 · 그 손가락 동작을 종이(cv)에 그대로 넘김 */
 (function(){ var W0=$('wrap'), F={}; function fw(e){ try{ var ev=new PointerEvent(e.type,{pointerId:e.pointerId,pointerType:'touch',isPrimary:e.isPrimary,clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,width:e.width,height:e.height,pressure:e.pressure,bubbles:false,cancelable:true}); cv.dispatchEvent(ev); }catch(x){} }
@@ -1622,7 +1625,7 @@ function tpEnd(e){
 /* 12-16 19:4x · 검사관 「19:38:54~56 2초에 펜이 20~40ms 떨어졌다 붙기 16번 · 그사이 획 0개」 → 아이 펜이 떨어진 뒤 60ms 안에 5px 안에 다시 닿으면 새 획이 아니라 앞 획에 이어 씀 */
 var UPD=0;
 cv.addEventListener('pointerdown',function(e){ if(ROLE!=='k'||!UPD||!cur||!cur.held) return; if(e.pointerType!=='pen'||!PUP0){ clearTimeout(UPD); UPD=0; cur.held=0; up(); return; } if(Date.now()-PUP0.t<=60&&Math.hypot(e.clientX-PUP0.x,e.clientY-PUP0.y)<=5){ clearTimeout(UPD); UPD=0; cur.held=0; cur.pid=e.pointerId; e.stopImmediatePropagation(); e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} try{ bbG('join',{ms:Date.now()-PUP0.t}); }catch(x){} return; } clearTimeout(UPD); UPD=0; if(cur&&cur.held){ cur.held=0; up(); } },true);
-cv.addEventListener('pointerup',function(e){ ikSched(e.pointerType==='touch'?60:450);   /* 12-18 · 원장님 「확대하면 흐렸다 진해짐」 · 손을 떼면 0.45초 → 0.06초 뒤 선명하게 */ if(e.pointerType==='pen'){ penSeen(); PUP0={t:Date.now(),x:e.clientX,y:e.clientY,h:'up'}; } tpEnd(e); if(ROLE==='k'&&cur&&cur.pid!=null&&e.pointerId!==cur.pid) return;
+cv.addEventListener('pointerup',function(e){ ikSched(e.pointerType==='touch'?60:450);   /* 12-18 · 원장님 「확대하면 흐렸다 진해짐」 · 손을 떼면 0.45초 → 0.06초 뒤 선명하게 */ if(e.pointerType==='pen'){ penSeen(); PUP0={t:Date.now(),x:e.clientX,y:e.clientY,h:'up',pp:(cur&&cur.p&&cur.p.length&&!cur.k&&cur.c)?cur.p[cur.p.length-1].slice(0):null,c:cur&&cur.c,w:cur&&cur.w,z:Z.k}; } tpEnd(e); if(ROLE==='k'&&cur&&cur.pid!=null&&e.pointerId!==cur.pid) return;
   if(ROLE==='k'&&e.pointerType==='pen'&&cur&&cur.p&&!cur.erase&&!cur.lso&&!cur.line&&!cur.shape&&!PINCH){ cur.held=1; clearTimeout(UPD); UPD=setTimeout(function(){ UPD=0; if(cur&&cur.held){ cur.held=0; up(); } },60); return; }
   if(!PINCH) up(); });
 cv.addEventListener('pointercancel',function(e){ if(ROLE==='k'&&cur&&cur.p) bbG('pcan',{t:e.pointerType,mine:cur.pid===e.pointerId?1:0,n:cur.p.length,tp:tpL().length}); tpEnd(e); if(ROLE==='k'&&cur&&cur.pid!=null&&e.pointerId!==cur.pid) return; up(); });   /* 12-16 · 원장님 「진영이 손 대고 쓰면 글씨가 끊김」 · 펜 획이 「취소」로 끊기는지 기록 */
@@ -2822,7 +2825,7 @@ var BKP={}, BKREF=null, BKGO='', BKOPEN='', BKWAIT=false;
 /* 12-08 · 원장님 「앱을 빠져나갔다가 다시 들어와도 아이가 최종으로 본 쪽으로 기본 세팅 · 파일별로」
    공책을 열 때: 마지막에 보던 파일(bkp/역할/_b)의 마지막 쪽으로 · 선생님은 그 아이가 마지막에 본 파일·쪽(bkp/k)으로 · 찾기 전엔 쪽을 적지 않음(1쪽으로 덮어쓰지 않게) */
 function bkpOpen(){ if(!RR||AFOL) return; BKWAIT=true; var room=ROOM;
-  RR.child('bkp/'+(ROLE==='t'?'k':ROLE)).once('value').then(function(s){ if(room!==ROOM) return; var v=s.val()||{}, b=v._b||BOOK;
+  RR.child('bkp/'+(ROLE==='t'?'k':ROLE)).once('value').then(function(s){ if(room!==ROOM) return; var v=s.val()||{}, b=v._b||BOOK; if(!v._b&&BOOK==='main'&&ROLE==='k'){ try{ var L0=bookList(); var mn=0, an=0; Object.keys(ALLP).forEach(function(k){ var p=ALLP[k]; if(p&&!p.x){ an++; if((p.b||'main')==='main') mn++; } }); if(an&&!mn&&L0.length>1&&L0[0].id!=='main'&&!bkLocked(L0[0].id)) b=L0[0].id; }catch(e){} }   /* 12-18 · 처음 여는 아이 공책은 빈 「기본 공책」 대신 붙은 책으로 · 기본 공책에 쪽이 하나도 없을 때만 (원장님 손 줄이기 · 김하랑 시범) */
     if(b!==BOOK&&(b==='main'||(BOOKS[b]&&!BOOKS[b].x&&!bkLocked(b))||!Object.keys(BOOKS).length)){ BOOK=b; try{ localStorage.setItem('nbb_'+ROOM,b); }catch(e){} try{ bkLabel(); }catch(e){} }
     var pid=v[BOOK]||''; BKWAIT=false;
     if(pid&&Object.keys(ALLP).length){ var i=-1; PAGES=[]; BKOPEN=pid; P=0; if(SREF){ SREF.off(); SREF=null; } takePages(ALLP); } else if(pid){ BKOPEN=pid; } else if(Object.keys(ALLP).length&&PAGES.length&&(PAGES[0].b||'main')!==BOOK){ P=0; if(SREF){ SREF.off(); SREF=null; } takePages(ALLP); }
