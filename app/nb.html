@@ -1,11 +1,11 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T07:03"><script src="gs.js?202612180703"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T07:07"><script src="gs.js?202612180707"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
 #bar{position:fixed;top:0;left:0;right:0;min-height:58px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;padding-top:calc(6px + var(--sat, env(safe-area-inset-top, 0px)));background:#141A33;z-index:10;color:#fff}   /* 11-27 · 아이패드 위 시계 줄 아래로 (위가 흐리던 것) */
 #bar b{color:#E4C877;font-size:24px;font-weight:900;white-space:nowrap;margin-right:4px;flex-shrink:0}
-body:not(.nbin) #bar #who{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}
-body:not(.nbin) #bar #bk{max-width:10.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* 12-18 · 원장님 「제목에 따라 메뉴가 아래로 밀림」 · 이름·책 칸 길이 고정 */
+body.x-nouse:not(.nbin) #bar #who{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}
+body.x-nouse:not(.nbin) #bar #bk{max-width:10.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* 12-18 · 원장님 「제목에 따라 메뉴가 아래로 밀림」 · 이름·책 칸 길이 고정 */
 body.barm:not(.nbin) #bar .c,body.barm:not(.nbin) #bar #mcol,body.barm:not(.nbin) #bar [data-w],body.barm:not(.nbin) #bar .sep,body.barm:not(.nbin) #bar #fg{display:none!important}
 #bar #barf{font-weight:900;font-size:18px;min-width:40px}
 body.nbin #bar #barf{display:none!important}   /* 12-18 · 알파샘 「위 메뉴에 펜·채점이 없어짐」 · 선생님 옆 줄에 ⋯·전체 단추가 늘어 펜·채점이 아래로 밀림 → 선생님 칸엔 ⋯ 숨김 · 전체는 한 줄로 */
@@ -1319,7 +1319,8 @@ function ovInk(t){ var pg=t.pg, c=t.c; if(!c||!RR) return; if(!pg.f&&c.width<300
   return get.then(function(o){ if(!$('ovW')) return; var g=c.getContext('2d'), sc=c.width/W, ks=Object.keys(o||{}); c._ink=ks.length; if(!ks.length) return; g.save(); g.setTransform(sc,0,0,sc,0,0);
     ks.forEach(function(k){ if(o[k]&&o[k].k==='hl') try{ strokeDraw(o[k],g); }catch(e){} }); ks.forEach(function(k){ if(o[k]&&o[k].k!=='hl') try{ strokeDraw(o[k],g); }catch(e){} }); g.restore(); }); }
 /* 12-18 · 원장님 「메뉴가 아래까지 밀려 공간이 부족 · 접기」 · 메뉴가 두 줄을 넘으면 저절로 접음 · 「⋯」로 접고 폄(패드에 기억) */
-function barFold(tog){ try{ var b=document.body, bar=$('bar'); if(!bar||b.classList.contains('nbin')) return; var m=null; try{ m=localStorage.getItem('nb_barm'); }catch(e){}
+var BARF=false;   /* 12-18 16시 · 선생님 메뉴가 안 보임 · 메뉴 접기 통째로 끔(스위치) */
+function barFold(tog){ if(!BARF){ try{ document.body.classList.remove('barm'); var bf=$('barf'); if(bf) bf.style.display='none'; }catch(e){} return; } try{ var b=document.body, bar=$('bar'); if(!bar||b.classList.contains('nbin')) return; var m=null; try{ m=localStorage.getItem('nb_barm'); }catch(e){}
   if(tog){ var on=!b.classList.contains('barm'); b.classList.toggle('barm',on); try{ localStorage.setItem('nb_barm',on?'1':'0'); }catch(e){} }
   else if(m==='1'||m==='0') b.classList.toggle('barm',m==='1');
   else { b.classList.remove('barm'); if(bar.offsetHeight>118) b.classList.add('barm'); }
