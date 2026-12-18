@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T01:06"><script src="gs.js?202612180106"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T01:17"><script src="gs.js?202612180117"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1532,7 +1532,7 @@ cv.addEventListener('pointermove',function(e){
   if(ROLE==='k'&&e.pointerType==='touch'&&cur&&!cur.touch){ e.preventDefault(); return; }   /* 12-16 · 아이: 펜으로 쓰는 동안 손바닥 움직임은 확대·옮기기로 안 읽음 */
   if(e.pointerType==='touch'&&TP[e.pointerId]){
     var o=TP[e.pointerId]; TP[e.pointerId]={x:e.clientX,y:e.clientY,t0:o.t0,x0:o.x0,y0:o.y0,mv:o.mv,w:Math.max(o.w||0,tw(e)),w0:o.w0,id:o.id};
-    if(INP2&&ROLE==='k'&&tw(e)>=PWM){ e.preventDefault(); delete TP[e.pointerId]; bbG('tc',{w0:o.w0||0,wx:tw(e),ms:Date.now()-o.t0,c:'palm-up',z:Math.round(Z.k*100)/100}); rollback('palm'); return; }   /* 12-17 · 닿은 뒤 넓어진 손 = 손바닥 · 하던 확대·옮기기를 처음으로 */
+    if(INP2&&ROLE==='k'&&tw(e)>=((PINCH&&PINCH.ids&&PINCH.ids.indexOf(e.pointerId)>=0)?125:PWM)){   /* 12-18 v738 뒤 · 기록: 확대하던 엄지가 104까지 눌려 손바닥으로 잡혀 되돌려짐(8번) → 확대 중인 손가락은 125부터 손바닥 */ e.preventDefault(); delete TP[e.pointerId]; bbG('tc',{w0:o.w0||0,wx:tw(e),ms:Date.now()-o.t0,c:'palm-up',z:Math.round(Z.k*100)/100}); rollback('palm'); return; }   /* 12-17 · 닿은 뒤 넓어진 손 = 손바닥 · 하던 확대·옮기기를 처음으로 */
     if(INP2&&ROLE==='k'&&RBL){ e.preventDefault(); return; }
     if(PINCH){ e.preventDefault(); pinchMove(); return; }
     if(PAN){ e.preventDefault(); if(ROLE==='k'&&o.t0&&!o.mv){ if(Math.hypot(e.clientX-o.x0,e.clientY-o.y0)<=12) return; if(Date.now()-o.t0>300){ PAN=null; return; } TP[e.pointerId].mv=1; } if(Z.k>1){ PAN.mvd=1; zoomSet(Z.k,Z.x+e.clientX-o.x,Z.y+e.clientY-o.y); } return; }   /* 12-16 · ⓑ 0.3초 넘게 가만히 있다 움직인 손은 받친 손 → 옮기지 않음 · 12px 안 흔들림은 무시 */
