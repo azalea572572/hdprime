@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T02:31"><script src="gs.js?202612180231"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T02:42"><script src="gs.js?202612180242"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1309,7 +1309,7 @@ function barFold(tog){ try{ var b=document.body, bar=$('bar'); if(!bar||b.classL
   try{ fit(); }catch(e){} }catch(e){} }
 window.addEventListener('resize',function(){ setTimeout(function(){ barFold(0); },300); });
 /* 12-17 밤 · 펜입력_설계_1217 · INP2 = 새 손 판정(손바닥 이름표·되돌리기·펜 뗀 뒤 0.6초·한 손 옮기기 1초) · false면 v733 그대로 */
-var WIDE=null, IGN=[];   /* 12-18 v739 뒤 · 원장님 「엄지 처음엔 안 잡히고 톡톡톡 하면 잡힘」 · 기록: 엄지가 104로 닿으면 말없이 버려져 검지 하나만 움직임 → 100~124 손은 0.25초 기다렸다 두 번째 손가락이 오면 확대 손가락으로 */
+var WIDE=null, IGN=[], PJOIN=false;   /* 12-18 v744 뒤 · 원장님 「글씨 붙음 또」 · 기록: 빨리 쓸 때 다른 획도 0.06~0.16초·7~26px 로 떨어져 꺾임과 구별 안 됨 → 이어쓰기 끔(스위치) */   /* 12-18 v739 뒤 · 원장님 「엄지 처음엔 안 잡히고 톡톡톡 하면 잡힘」 · 기록: 엄지가 104로 닿으면 말없이 버려져 검지 하나만 움직임 → 100~124 손은 0.25초 기다렸다 두 번째 손가락이 오면 확대 손가락으로 */
 var INP2=true, PW=100, PWM=100,   /* 12-18 v737 뒤 · 힘 뺀 엄지는 닿는 순간부터 83 → 손바닥은 104부터 */ PG=600,   /* 12-18 · 원장님 「엄지·검지로 힘 빼고 확대가 잘 안 됨」 · 기록: 엄지가 63→83으로 넓어져 손바닥으로 잡혀 23번 되돌려짐 → 닿은 뒤 넓어짐은 104부터만 손바닥 */ RBL=false, PCAL={x:0,y:0}; try{ var pc0=JSON.parse(localStorage.getItem('nb_pcal')||'null'); if(pc0&&isFinite(pc0.x)&&isFinite(pc0.y)) PCAL=pc0; }catch(e){}
 function tw(e){ return Math.round(Math.max(e.width||0,e.height||0)); }
 function rollback(why){ if(!PINCH&&!PAN) return; var k0=Z.k; if(PINCH){ if(PINCH.raf) cancelAnimationFrame(PINCH.raf); zoomSet(PINCH.k,PINCH.zx,PINCH.zy); } else if(PAN.zx!=null) zoomSet(PAN.k,PAN.zx,PAN.zy); PINCH=null; PAN=null; RBL=true; bbG('rb',{why:why,k0:Math.round(k0*100)/100,k:Math.round(Z.k*100)/100}); }
@@ -1521,7 +1521,7 @@ cv.addEventListener('pointerdown',function(e){
   if(HLM){ cur={a:ROLE,k:'hl',c:hlCol(),w:WID>=6?28:(WID>=4.5?20:13),p:[p],touch:e.pointerType==='touch'}; holdArm(p); return; }   /* 12-12 · 형광펜 */
   cur={a:ROLE,c:COLOR,w:WID,p:[p],touch:e.pointerType==='touch',d:String(e.pointerType||'').charAt(0)}; holdArm(p);
   /* 12-18 · 원장님 「ㄱ·ㄹ 꺾이는 곳에 흰 틈 · 사인펜처럼 일정하게」 · 기록: 꺾을 때 펜이 0.07~0.2초 떨어졌다 4~27px 옆에 다시 닿음(brk) → 그 틈을 앞 획 끝점부터 이어 그림 */
-  if(e.pointerType==='pen'&&PUP0&&PUP0.pp&&PUP0.c===COLOR&&PUP0.w===WID&&PUP0.z===Z.k&&Date.now()-PUP0.t<110&&Math.hypot(e.clientX-PUP0.x,e.clientY-PUP0.y)<14){ cur.p.unshift(PUP0.pp);   /* 12-18 v743 뒤 · 원장님 「글씨가 붙어버림」 → 0.3초·30px 를 0.11초·14px 로 좁힘 */ PUP0.pp=null; try{ penPiece(cx,cur,1); }catch(x){} }
+  if(PJOIN&&e.pointerType==='pen'&&PUP0&&PUP0.pp&&PUP0.c===COLOR&&PUP0.w===WID&&PUP0.z===Z.k&&Date.now()-PUP0.t<110&&Math.hypot(e.clientX-PUP0.x,e.clientY-PUP0.y)<14){ cur.p.unshift(PUP0.pp);   /* 12-18 v743 뒤 · 원장님 「글씨가 붙어버림」 → 0.3초·30px 를 0.11초·14px 로 좁힘 */ PUP0.pp=null; try{ penPiece(cx,cur,1); }catch(x){} }
 });
 /* 12-16 18:3x · 굿노트처럼 종이 바깥(회색 둘레)에서 시작한 손가락도 확대·옮기기에 셈 · 그 손가락 동작을 종이(cv)에 그대로 넘김 */
 (function(){ var W0=$('wrap'), F={}; function fw(e){ try{ var ev=new PointerEvent(e.type,{pointerId:e.pointerId,pointerType:'touch',isPrimary:e.isPrimary,clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,width:e.width,height:e.height,pressure:e.pressure,bubbles:false,cancelable:true}); cv.dispatchEvent(ev); }catch(x){} }
