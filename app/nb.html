@@ -1,9 +1,13 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-17T12:06"><script src="gs.js?202612171206"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T00:33"><script src="gs.js?202612180033"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
 #bar{position:fixed;top:0;left:0;right:0;min-height:58px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;padding-top:calc(6px + var(--sat, env(safe-area-inset-top, 0px)));background:#141A33;z-index:10;color:#fff}   /* 11-27 · 아이패드 위 시계 줄 아래로 (위가 흐리던 것) */
 #bar b{color:#E4C877;font-size:24px;font-weight:900;white-space:nowrap;margin-right:4px;flex-shrink:0}
+body:not(.nbin) #bar #who{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}
+body:not(.nbin) #bar #bk{max-width:10.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* 12-18 · 원장님 「제목에 따라 메뉴가 아래로 밀림」 · 이름·책 칸 길이 고정 */
+body.barm:not(.nbin) #bar .c,body.barm:not(.nbin) #bar #mcol,body.barm:not(.nbin) #bar [data-w],body.barm:not(.nbin) #bar .sep,body.barm:not(.nbin) #bar #fg{display:none!important}
+#bar #barf{font-weight:900;font-size:18px;min-width:40px}   /* 12-18 · 메뉴 접기 · 색·굵기 등은 접고 펜·지우개·되돌리기·쪽은 남김 */
 @media (max-width:600px){ body:not(.nbin):not(.mir) #bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;min-height:48px;padding:4px 8px;padding-top:calc(4px + var(--sat, env(safe-area-inset-top, 0px)))} body:not(.nbin):not(.mir) #bar::-webkit-scrollbar{display:none} body:not(.nbin):not(.mir) #bar > *{flex-shrink:0} body:not(.nbin):not(.mir) #bar b{font-size:17px} body:not(.nbin):not(.mir) #bar #bk{height:36px;font-size:15px;padding:0 8px} }   /* 12-08 · 원장님 「폰 세로에서 공책이 반만」 · 폰에서는 메뉴를 한 줄(옆으로 밀어 보기)로 · 종이를 크게 */
 .t{flex-shrink:0;border:1px solid rgba(255,255,255,.25);background:#1F2747;color:#fff;border-radius:10px;height:40px;min-width:40px;padding:0 10px;font-size:15px;font-weight:700;cursor:pointer}
 /* 11-27 · 위 줄: 아이 이름 · 공책 이름은 크게, 다른 단추는 작게 (원장님 말씀) */
@@ -225,6 +229,7 @@ html:not(.afq) body.nbin.tea:not(.afol) #bar #mtv,html:not(.afq) body.nbin.tea:n
   <span class="sep"></span>
   <button class="t" id="pv">◀</button><span id="pg">-/-</span><button class="t" id="nx">▶</button>
   <button class="t" id="zm" style="min-width:66px">맞춤</button>
+  <button class="t" id="barf" title="메뉴 접기·펴기">⋯</button>
   <button class="t" id="fg">손가락 X</button>
   <span class="sep tonly"></span>
   <button class="t tonly" id="hwm" style="display:none">숙제 관리</button><button class="t tonly" id="tsq" style="display:none">교사용 테스트</button>
@@ -376,7 +381,7 @@ function fbReady(){
 }
 function start(r){
   if(!r||!r.ok){ msg(((r&&r.msg)||'공책을 열 수 없습니다')+(NBIN?' · 입구에서 다시 번호를 눌러 주세요':''),NBIN?0:4000); if(!EMB){ if(KT&&GATE&&!NBIN) setTimeout(gateGo,2500); else if(!NBIN) showHome(); } return; }
-  ROLE=r.role; fgInit(); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; } if(r.fav) FAV=r.fav; if(ROLE==='t') tcolApply(); penLoad(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) mbSet(r.mb);   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
+  ROLE=r.role; fgInit(); setTimeout(function(){ try{ ovBtn(); barFold(0); }catch(e){} },1500); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; } if(r.fav) FAV=r.fav; if(ROLE==='t') tcolApply(); penLoad(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) mbSet(r.mb);   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
   document.body.classList.toggle('tea', ROLE==='t'); if(ROLE==='t') setTimeout(function(){ fit.k=0; fit(); },0);   /* 12-13 · 선생님 가로 틀 */
   document.body.classList.toggle('own', OWNER); try{ $('ansV').textContent=OWNER?'교재·QR 비추기':'QR 비추기'; }catch(e){}
   $('home').style.display='none';
@@ -1280,6 +1285,28 @@ function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; penSeen(); return true; 
 /* 12-15 밤 · 원장님 「손으로 확대하면 손글씨가 써져요」「단아 글씨가 많이 망가졌어요」 · 굿노트처럼 펜 우선: 펜(애플펜슬·펜으로 읽히는 펜)을 쓴 패드는 20분 동안 손가락은 쓰지 않고 확대·옮기기만
    왜: 펜으로 쓰기 시작한 직후 손바닥이 닿으면 손바닥이 새 획을 시작해 펜 획을 지우고 엉뚱한 줄을 그었음 · 손가락 둘로 확대할 때 첫 손가락이 글씨로 그어졌음 · 펜이 손가락으로 읽히는 짭슬 펜슬은 그대로 손가락 쓰기 */
 var PENT=0; try{ PENT=+(localStorage.getItem('nb_pent')||0)||0; }catch(e){}
+/* 12-17 13시 · 원장님 「굿노트처럼 전체를 보는 화면 · 누르면 그리로 이동」(승인) · 원장 칸 「전체」 단추 → 쪽 작은 그림 목록 · 누르면 그 쪽
+   그림은 패드에 받아 둔 것(nbimg3)을 먼저 · 없으면 서울에서 한 번 받아 남김 · 보이는 칸만 차례로(동시에 3장) · 작은 그림으로 줄여 메모리 아낌 */
+function ovBtn(){ if($('ovB')) return;   /* 12-17 · 원장님 「아이들도 선생님들도」 */   /* 12-17 · 원장님 「선생님들께도」 */ var e=$('wipeB')||$('era'); if(!e||!e.parentNode) return; var b=document.createElement('button'); b.id='ovB'; b.className=e.className; b.title='전체 페이지 · 눌러서 바로 가기'; b.innerHTML='전체<br>페이지'; b.style.cssText='font-weight:900;font-size:10px;line-height:1.1;white-space:nowrap;padding:2px 4px';   /* 칸에 맞게 두 줄 */ e.parentNode.insertBefore(b,e.nextSibling); }
+function ovOpen(){ var old=$('ovW'); if(old){ old.remove(); return; } var w=document.createElement('div'); w.id='ovW'; w.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(20,26,51,.96);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:56px 12px 24px'; ['pointerdown','pointermove','pointerup','touchstart'].forEach(function(t){ w.addEventListener(t,function(e){ e.stopPropagation(); },false); });
+  var hd=document.createElement('div'); hd.style.cssText='position:fixed;left:0;right:0;top:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#1B2A6B;color:#fff;font-weight:900;font-size:16px;z-index:1'; hd.innerHTML='<span>전체 페이지 · '+PAGES.length+'쪽 · 누르면 바로 가기</span>'; var x=document.createElement('button'); x.textContent='닫기'; x.style.cssText='background:#C8A84B;color:#1B2A6B;border:0;border-radius:10px;padding:8px 16px;font-weight:900;font-size:15px'; x.onclick=function(){ w.remove(); }; hd.appendChild(x); w.appendChild(hd);
+  var g=document.createElement('div'); g.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px'; w.appendChild(g); document.body.appendChild(w);
+  var Q=[], run=0; function next(){ while(run<3&&Q.length){ (function(t){ run++; var pg=t.pg; (pg.f?bgCacheBlob(pg.f,+pg.n).then(function(b){ if(b) return b; return fbstBlob(pg.f,+pg.n).then(function(bl){ if(bl&&bl.size>100) bgPut(pg.f,+pg.n,bl); return bl; }); }):Promise.resolve(null)).then(function(b){ if(!b||!$('ovW')) return; return new Promise(function(ok){ var u=URL.createObjectURL(b), im=new Image(); im.onload=function(){ var c=t.c; c.width=Math.min(im.naturalWidth,Math.round((c.clientWidth||180)*Math.min(3,(window.devicePixelRatio||2))*1.2)); var k=c.width/im.naturalWidth; var cg=c.getContext('2d'); cg.imageSmoothingEnabled=true; cg.imageSmoothingQuality='high';   /* 12-17 · 원장님 「해상도 올려주세요」 · 받아 둔 같은 그림을 칸 크기×화면 화소로 그림(새로 받는 장수 그대로) */ c.height=Math.round(im.naturalHeight*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); ok(); }; im.onerror=function(){ URL.revokeObjectURL(u); ok(); }; im.src=u; }); }).catch(function(){}).then(function(){ return ovInk(t); }).catch(function(){}).then(function(){ run--; next(); }); })(Q.shift()); } }
+  var io=window.IntersectionObserver?new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting&&e.target._t&&!e.target._q){ e.target._q=1; Q.push(e.target._t); next(); } }); },{root:w,rootMargin:'300px'}):null;
+  PAGES.forEach(function(pg,i){ var d=document.createElement('div'); d.style.cssText='cursor:pointer;text-align:center;color:#fff;font-size:12px;font-weight:700'; var c=document.createElement('canvas'); c.width=180; c.height=254; c.style.cssText='width:100%;height:auto;background:#fff;border-radius:6px;display:block;border:'+(i===P?'4px solid #C8A84B':'1px solid #3A4570'); var lb=document.createElement('div'); lb.style.cssText='margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; lb.textContent=(i+1)+' · '+pgLabel(pg); d.appendChild(c); d.appendChild(lb); d.onclick=function(){ w.remove(); goPage(i,true); }; g.appendChild(d); d._t={pg:pg,c:c}; if(io) io.observe(d); else if(i<30){ Q.push(d._t); } });
+  if(!io) next(); var cur=g.children[P]; if(cur) setTimeout(function(){ try{ cur.scrollIntoView({block:'center'}); }catch(e){} },50); }
+/* 12-17 · 원장님 「전체 페이지에서 필기한 것도 같이 보여야」 · 쪽마다 글씨(s/쪽)를 한 번 읽어 작은 그림 위에 그림 · 지금 쪽은 화면에 있는 글씨 그대로 · 글씨는 작은 글자 자료라 그림보다 훨씬 가벼움 */
+function ovInk(t){ var pg=t.pg, c=t.c; if(!c||!RR) return; if(!pg.f&&c.width<300){ c.width=Math.round((c.clientWidth||180)*Math.min(3,(window.devicePixelRatio||2))*1.2); c.height=Math.round(c.width*H/W); var g0=c.getContext('2d'); g0.fillStyle='#fff'; g0.fillRect(0,0,c.width,c.height); }
+  var cur0=curPage(), get=(cur0&&cur0.id===pg.id)?Promise.resolve(STK):new Promise(function(ok){ RR.child('s/'+pg.id).once('value',function(sn){ var v=sn.val()||{}, o={}; Object.keys(v).forEach(function(k){ try{ o[k]=dec(v[k]); }catch(e){} }); ok(o); },function(){ ok({}); }); });
+  return get.then(function(o){ if(!$('ovW')) return; var g=c.getContext('2d'), sc=c.width/W, ks=Object.keys(o||{}); c._ink=ks.length; if(!ks.length) return; g.save(); g.setTransform(sc,0,0,sc,0,0);
+    ks.forEach(function(k){ if(o[k]&&o[k].k==='hl') try{ strokeDraw(o[k],g); }catch(e){} }); ks.forEach(function(k){ if(o[k]&&o[k].k!=='hl') try{ strokeDraw(o[k],g); }catch(e){} }); g.restore(); }); }
+/* 12-18 · 원장님 「메뉴가 아래까지 밀려 공간이 부족 · 접기」 · 메뉴가 두 줄을 넘으면 저절로 접음 · 「⋯」로 접고 폄(패드에 기억) */
+function barFold(tog){ try{ var b=document.body, bar=$('bar'); if(!bar||b.classList.contains('nbin')) return; var m=null; try{ m=localStorage.getItem('nb_barm'); }catch(e){}
+  if(tog){ var on=!b.classList.contains('barm'); b.classList.toggle('barm',on); try{ localStorage.setItem('nb_barm',on?'1':'0'); }catch(e){} }
+  else if(m==='1'||m==='0') b.classList.toggle('barm',m==='1');
+  else { b.classList.remove('barm'); if(bar.offsetHeight>118) b.classList.add('barm'); }
+  try{ fit(); }catch(e){} }catch(e){} }
+window.addEventListener('resize',function(){ setTimeout(function(){ barFold(0); },300); });
 /* 12-17 밤 · 펜입력_설계_1217 · INP2 = 새 손 판정(손바닥 이름표·되돌리기·펜 뗀 뒤 0.6초·한 손 옮기기 1초) · false면 v733 그대로 */
 var INP2=true, PW=80, PG=600, RBL=false, PCAL={x:0,y:0}; try{ var pc0=JSON.parse(localStorage.getItem('nb_pcal')||'null'); if(pc0&&isFinite(pc0.x)&&isFinite(pc0.y)) PCAL=pc0; }catch(e){}
 function tw(e){ return Math.round(Math.max(e.width||0,e.height||0)); }
@@ -1289,7 +1316,7 @@ document.addEventListener('focusout',function(){ setTimeout(function(){ vpFix('f
 if(window.visualViewport){ visualViewport.addEventListener('resize',function(){ setTimeout(function(){ vpFix('vr'); },200); }); visualViewport.addEventListener('scroll',function(){ vpFix('vs'); }); }
 window.addEventListener('scroll',function(){ vpFix('ws'); },{passive:true});
 window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='vpsh'&&(!vpFix.s||vpFix.s<20)){ vpFix.s=(vpFix.s||0)+1; bbG('vp',{sh:1,sy:d.sy||0,ot:d.ot||0,h:d.h||0}); } });
-/* 12-17 · 펜 맞추기 (설계 2-D) · 사제 펜슬은 잡는 각도만큼 늘 같은 만큼 어긋남 → 패드마다 한 번 · 선생님이 아이 공책 위 쪽 번호(1/9)를 2.5초 안에 5번 톡 · 십자 셋을 펜으로 두 번씩 */
+/* 12-17 · 펜 맞추기 (설계 2-D) · 사제 펜슬은 잡는 각도만큼 늘 같은 만큼 어긋남 → 패드마다 한 번 · 선생님이 아이 공책 위 이름 글자를 2.5초 안에 5번 톡 · 십자 셋을 펜으로 두 번씩 */
 function pcalOpen(){ if($('pcal')) return; var d=document.createElement('div'); d.id='pcal'; d.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(255,255,255,.97);touch-action:none;font:600 17px -apple-system,sans-serif;color:#1B2A6B';
   var T=[[0.25,0.32],[0.5,0.62],[0.75,0.42]], i=0, got=[], tip=document.createElement('div'); tip.style.cssText='position:absolute;left:0;right:0;top:18px;text-align:center'; d.appendChild(tip);
   var bx=document.createElement('div'); bx.style.cssText='position:absolute;left:0;right:0;bottom:22px;text-align:center'; bx.innerHTML='<button id="pcal0" style="font-size:16px;padding:10px 18px;margin:0 8px;border-radius:10px;border:1.5px solid #1B2A6B;background:#fff">원래대로(0)</button><button id="pcalX" style="font-size:16px;padding:10px 18px;margin:0 8px;border-radius:10px;border:0;background:#1B2A6B;color:#fff">닫기</button>'; d.appendChild(bx);
@@ -1303,7 +1330,7 @@ function pcalOpen(){ if($('pcal')) return; var d=document.createElement('div'); 
     PCAL={x:cl(sx),y:cl(sy)}; try{ localStorage.setItem('nb_pcal',JSON.stringify(PCAL)); }catch(x){} bbG('pcal',{x:PCAL.x,y:PCAL.y,n:got.length}); shut(); msg('펜 맞춤 저장 · 옆 '+PCAL.x+' · 아래 '+PCAL.y,2200); },true);
   d.querySelector('#pcal0').onclick=function(){ PCAL={x:0,y:0}; try{ localStorage.removeItem('nb_pcal'); }catch(x){} bbG('pcal',{x:0,y:0,n:0}); shut(); msg('펜 맞춤을 원래대로',1600); };
   d.querySelector('#pcalX').onclick=shut; document.body.appendChild(d); show(); }
-(function(){ var tq=[]; function on(){ var el=document.getElementById('pg'); if(!el){ return setTimeout(on,500); } el.addEventListener('pointerup',function(){ if(ROLE!=='k') return; var n=Date.now(); tq=tq.filter(function(t){ return n-t<2500; }); tq.push(n); if(tq.length>=5){ tq=[]; pcalOpen(); } }); } on(); })();
+(function(){ var tq=[]; function on(){ var el=document.getElementById('who'); if(!el){ return setTimeout(on,500); }   /* 12-18 · 검사관 · 아이 화면엔 쪽 번호가 숨김 → 이름 글자 5번 톡 */ el.addEventListener('pointerup',function(){ if(ROLE!=='k') return; var n=Date.now(); tq=tq.filter(function(t){ return n-t<2500; }); tq.push(n); if(tq.length>=5){ tq=[]; pcalOpen(); } }); } on(); })();
 function penSeen(){ var n=Date.now(); if(n-PENT>30000){ try{ localStorage.setItem('nb_pent',String(n)); }catch(e){} } PENT=n; }
 function penRecent(){ return Date.now()-PENT<20*60000; }
 function curLenPx(){ var p=cur&&cur.p; if(!p||p.length<2) return 0; var L=0; for(var i=1;i<p.length;i++) L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]); return L*(fit.k||1)*Z.k; }   /* 12-15 · 원장님 「아이 패드 글씨가 밀려요」 · 짭슬 펜슬 쓸 때 손바닥(넓게 닿는 것)은 무시 */
@@ -1586,7 +1613,7 @@ cv.addEventListener('pointerup',function(e){ ikSched(450); if(e.pointerType==='p
   if(ROLE==='k'&&e.pointerType==='pen'&&cur&&cur.p&&!cur.erase&&!cur.lso&&!cur.line&&!cur.shape&&!PINCH){ cur.held=1; clearTimeout(UPD); UPD=setTimeout(function(){ UPD=0; if(cur&&cur.held){ cur.held=0; up(); } },60); return; }
   if(!PINCH) up(); });
 cv.addEventListener('pointercancel',function(e){ if(ROLE==='k'&&cur&&cur.p) bbG('pcan',{t:e.pointerType,mine:cur.pid===e.pointerId?1:0,n:cur.p.length,tp:tpL().length}); tpEnd(e); if(ROLE==='k'&&cur&&cur.pid!=null&&e.pointerId!==cur.pid) return; up(); });   /* 12-16 · 원장님 「진영이 손 대고 쓰면 글씨가 끊김」 · 펜 획이 「취소」로 끊기는지 기록 */
-document.addEventListener('touchmove',function(e){ if(!e.target.closest('#bar,#lst,#bv,#lib,#ansB,#areq,#dqp')) e.preventDefault(); },{passive:false});
+document.addEventListener('touchmove',function(e){ if(!e.target.closest('#bar,#lst,#bv,#lib,#ansB,#areq,#dqp,#ovW')) e.preventDefault(); },{passive:false});
 document.addEventListener('contextmenu',function(e){ if(!e.target.closest('input,textarea')) e.preventDefault(); });   /* 12-01 · 길게 누르기 메뉴(주소 복사·새 탭) 막기 */
 /* 11-27 · 아이패드 사파리가 앱 확대와 함께 화면 자체를 확대하며 떨던 것 막기 */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ e.preventDefault(); },{passive:false}); });
@@ -1629,6 +1656,8 @@ function act(b){
     case 'grd': grdOpen(); break;
     case 'mcol': mcolOpen(); break;
     case 'wrb': wrbOpen(); break;
+    case 'ovB': ovOpen(); break;
+    case 'barf': barFold(1); break;
     case 'un': actUndo(); break;   /* 12-16 · 옛 MINE 하나씩 되돌리기는 끔(백업 500_되돌리기한일단위전) */
     case 'rd': actRedo(); break;
     case 'pv': case 'pgrP': goPage(P-1); break;
