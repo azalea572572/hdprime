@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T05:43"><script src="gs.js?202612180543"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T05:49"><script src="gs.js?202612180549"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1388,7 +1388,7 @@ function sendView(){
   RR.child('live/'+ROLE).update(o);
 }
 function eraseAt(p){ var t0=Date.now(), q=(cur&&cur.erase&&cur.ep)||p, L=Math.hypot(p[0]-q[0],p[1]-q[1]), m=Math.min(20,Math.ceil(L/10)), ps=[p]; for(var j=1;j<m;j++) ps.push([q[0]+(p[0]-q[0])*j/m,q[1]+(p[1]-q[1])*j/m]); if(cur&&cur.erase) cur.ep=p;   /* 12-17 · 원장님 「성조 지우개가 안 먹고 느림」 · 점이 아니라 선분과의 거리로 · 빨리 문질러도 사이를 메움 */
-  Object.keys(STK).forEach(function(k){ var s=STK[k]; if(!s||!s.p||(s.a||'k')!==ROLE) return;   /* 11-26 · 아이와 선생님은 서로의 글씨를 지우지 못함 · 12-08 누가 썼는지 없는 옛 줄은 아이 글씨로 */ var er=(s.k==='st')?52:22;
+  Object.keys(STK).forEach(function(k){ var s=STK[k]; if(!s||!s.p||((s.a||'k')!==ROLE&&!WIPEM)) return;   /* 12-18 · 원장님 「편집은 전체를 만짐」 · 편집 중엔 아이 글씨도 지움 */   /* 11-26 · 아이와 선생님은 서로의 글씨를 지우지 못함 · 12-08 누가 썼는지 없는 옛 줄은 아이 글씨로 */ var er=(s.k==='st')?52:22;
     if(!s.bb){ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(var i=0;i<s.p.length;i++){ var a=s.p[i]; if(a[0]<x0)x0=a[0]; if(a[0]>x1)x1=a[0]; if(a[1]<y0)y0=a[1]; if(a[1]>y1)y1=a[1]; } s.bb=[x0,y0,x1,y1]; }
     for(var u=0;u<ps.length;u++){ var c=ps[u]; if(c[0]<s.bb[0]-er||c[0]>s.bb[2]+er||c[1]<s.bb[1]-er||c[1]>s.bb[3]+er) continue;
       for(var i=0;i<s.p.length;i++){ var A=s.p[i], B=s.p[i+1]||A, dx=B[0]-A[0], dy=B[1]-A[1], ll=dx*dx+dy*dy, tt=ll?Math.max(0,Math.min(1,((c[0]-A[0])*dx+(c[1]-A[1])*dy)/ll)):0;
