@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T06:06"><script src="gs.js?202612180606"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T06:13"><script src="gs.js?202612180613"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -463,6 +463,7 @@ function openRoom(room,key,name){
   RR.child('books').on('value',function(s){ BOOKS=s.val()||{}; if(BOOK!=='main'&&(!BOOKS[BOOK]||BOOKS[BOOK].x||bkLocked(BOOK))) setBook('main'); bkLabel(); });
   WRG={}; RR.child('wrong').on('value',function(s){ WRG=s.val()||{}; if(curPage()) drawAll(); });   /* 12-08 · 다시 풀 문제 표시 */
   RR.child('pages').on('value',function(s){ ALLP=s.val()||{}; takePages(ALLP); if(AFOL) afolFollow(); });
+  if(ROLE==='k'&&!window.HPTEST){ var kt0=Date.now(), kref=RR.child('kick'); kref.on('value',function(s){ var v=+s.val()||0; if(v>kt0){ kref.off(); msg('선생님이 공책을 닫았습니다',2500); setTimeout(function(){ try{ goBack(true); }catch(e){} },900); } }); }   /* 12-18 · 원장님 「아이들 접속도 선생님이 끊게」 */
   RR.child('live').on('value',function(s){ LIVE=s.val()||{}; liveFix(LIVE.k); liveFix(LIVE.t); drawOv(); if(AFOL) afolFollow(); tpip(); kfolAuto(); try{ tchip(); }catch(e){} });
   QS={}; RR.child('q').on('value',function(s){ QS=s.val()||{}; qBtn(); drawAll(); qxMark(); });
   TST={}; RR.child('tst').on('value',function(s){ TST=s.val()||{}; drawAll(); if($('tsp')&&$('tsp').style.display==='block') tsOpen(); });   /* 12-08 · 테스트 본 쪽 · 점수 */
@@ -2595,6 +2596,7 @@ $('areq').onclick=function(e){
 };
 /* 관리패드 맨 위 요청 단추를 누르면 (hp_go) 그 아이 공책 · 그 쪽으로 */
 function goPid(pid,tries){ if(!pid) return; var i=PAGES.map(function(p){ return p.id; }).indexOf(pid); if(i>=0){ goPage(i,true); return; } var q=ALLP[pid]; if(q&&!q.x&&(q.b||'main')!==BOOK){ setBook(q.b||'main'); } if((tries||0)<8) setTimeout(function(){ goPid(pid,(tries||0)+1); },400); }
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='hp_kick'&&ROLE==='t'&&DB){ var kk=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(kk){ DB.ref('r/'+kk.room+'/kick').set(Date.now()); DB.ref('r/'+kk.room+'/live/k').remove(); KLIVE[kk.key]=false; try{ kRedraw(); }catch(x){} msg(kk.name+' 접속을 끊었습니다',1800); } } });   /* 12-18 · 관리패드 이름 옆 ✕ */
 window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='hp_go'||ROLE!=='t'||AFOL||!HOMEMODE) return;
   var k=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(!k) return;
   if(k.key!==KEY) openKid(k.key);
