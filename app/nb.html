@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T00:56"><script src="gs.js?202612180056"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T01:06"><script src="gs.js?202612180106"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1308,7 +1308,7 @@ function barFold(tog){ try{ var b=document.body, bar=$('bar'); if(!bar||b.classL
   try{ fit(); }catch(e){} }catch(e){} }
 window.addEventListener('resize',function(){ setTimeout(function(){ barFold(0); },300); });
 /* 12-17 밤 · 펜입력_설계_1217 · INP2 = 새 손 판정(손바닥 이름표·되돌리기·펜 뗀 뒤 0.6초·한 손 옮기기 1초) · false면 v733 그대로 */
-var INP2=true, PW=80, PWM=100, PG=600,   /* 12-18 · 원장님 「엄지·검지로 힘 빼고 확대가 잘 안 됨」 · 기록: 엄지가 63→83으로 넓어져 손바닥으로 잡혀 23번 되돌려짐 → 닿은 뒤 넓어짐은 104부터만 손바닥 */ RBL=false, PCAL={x:0,y:0}; try{ var pc0=JSON.parse(localStorage.getItem('nb_pcal')||'null'); if(pc0&&isFinite(pc0.x)&&isFinite(pc0.y)) PCAL=pc0; }catch(e){}
+var INP2=true, PW=100, PWM=100,   /* 12-18 v737 뒤 · 힘 뺀 엄지는 닿는 순간부터 83 → 손바닥은 104부터 */ PG=600,   /* 12-18 · 원장님 「엄지·검지로 힘 빼고 확대가 잘 안 됨」 · 기록: 엄지가 63→83으로 넓어져 손바닥으로 잡혀 23번 되돌려짐 → 닿은 뒤 넓어짐은 104부터만 손바닥 */ RBL=false, PCAL={x:0,y:0}; try{ var pc0=JSON.parse(localStorage.getItem('nb_pcal')||'null'); if(pc0&&isFinite(pc0.x)&&isFinite(pc0.y)) PCAL=pc0; }catch(e){}
 function tw(e){ return Math.round(Math.max(e.width||0,e.height||0)); }
 function rollback(why){ if(!PINCH&&!PAN) return; var k0=Z.k; if(PINCH){ if(PINCH.raf) cancelAnimationFrame(PINCH.raf); zoomSet(PINCH.k,PINCH.zx,PINCH.zy); } else if(PAN.zx!=null) zoomSet(PAN.k,PAN.zx,PAN.zy); PINCH=null; PAN=null; RBL=true; bbG('rb',{why:why,k0:Math.round(k0*100)/100,k:Math.round(Z.k*100)/100}); }
 function vpFix(why){ try{ var ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae&&ae.isContentEditable) return; var vv=window.visualViewport, sy=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0, ot=vv?Math.round(vv.offsetTop):0; if(sy||ot||window.scrollX){ if(!vpFix.n||vpFix.n<20){ vpFix.n=(vpFix.n||0)+1; bbG('vp',{sy:Math.round(sy),ot:ot,why:why||''}); } window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; } }catch(e){} }   /* 12-17 · 은영 「펜도 단추도 아래를 눌러야」 · 글자판 뒤 화면이 밀린 채 남는 것 되돌림 (3초 타이머 없이) */
