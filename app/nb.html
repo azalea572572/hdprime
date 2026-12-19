@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T06:10"><script src="gs.js?202612190610"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T06:44"><script src="gs.js?202612190644"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2603,7 +2603,7 @@ $('areq').onclick=function(e){
 };
 /* 관리패드 맨 위 요청 단추를 누르면 (hp_go) 그 아이 공책 · 그 쪽으로 */
 function goPid(pid,tries){ if(!pid) return; var i=PAGES.map(function(p){ return p.id; }).indexOf(pid); if(i>=0){ goPage(i,true); return; } var q=ALLP[pid]; if(q&&!q.x&&(q.b||'main')!==BOOK){ setBook(q.b||'main'); } if((tries||0)<8) setTimeout(function(){ goPid(pid,(tries||0)+1); },400); }
-window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='hp_kick'&&ROLE==='t'&&DB){ var kk=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(kk){ DB.ref('r/'+kk.room+'/kick').set(Date.now()); DB.ref('r/'+kk.room+'/live/k').remove(); KLIVE[kk.key]=false; try{ kRedraw(); }catch(x){} msg(kk.name+' 접속을 끊었습니다',1800); } } });   /* 12-18 · 관리패드 이름 옆 ✕ */
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='hp_kick'&&ROLE==='t'&&DB){ var kk=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(kk){ DB.ref('r/'+kk.room+'/kick').set(Date.now()); DB.ref('r/'+kk.room+'/live/k').remove(); try{ if(MIRB||MYBOARD) DB.ref('r/'+(MIRB||MYBOARD)+'/mir/'+kk.room).remove(); }catch(x){} KLIVE[kk.key]=false;   /* 12-19 · 원장님 「미러링엔 접속된 아이만」 · 끊으면 미러링 칸에서도 뺌 */ try{ kRedraw(); }catch(x){} msg(kk.name+' 접속을 끊었습니다',1800); } } });   /* 12-18 · 관리패드 이름 옆 ✕ */
 window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='hp_go'||ROLE!=='t'||AFOL||!HOMEMODE) return;
   var k=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(!k) return;
   if(k.key!==KEY) openKid(k.key);
