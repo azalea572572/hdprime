@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-18T07:07"><script src="gs.js?202612180707"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T03:44"><script src="gs.js?202612190344"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1398,7 +1398,7 @@ function sendView(){
   RR.child('live/'+ROLE).update(o);
 }
 function eraseAt(p){ var t0=Date.now(), q=(cur&&cur.erase&&cur.ep)||p, L=Math.hypot(p[0]-q[0],p[1]-q[1]), m=Math.min(20,Math.ceil(L/10)), ps=[p]; for(var j=1;j<m;j++) ps.push([q[0]+(p[0]-q[0])*j/m,q[1]+(p[1]-q[1])*j/m]); if(cur&&cur.erase) cur.ep=p;   /* 12-17 · 원장님 「성조 지우개가 안 먹고 느림」 · 점이 아니라 선분과의 거리로 · 빨리 문질러도 사이를 메움 */
-  Object.keys(STK).forEach(function(k){ var s=STK[k]; if(!s||!s.p||((s.a||'k')!==ROLE&&!WIPEM)) return;   /* 12-18 · 원장님 「편집은 전체를 만짐」 · 편집 중엔 아이 글씨도 지움 */   /* 11-26 · 아이와 선생님은 서로의 글씨를 지우지 못함 · 12-08 누가 썼는지 없는 옛 줄은 아이 글씨로 */ var er=(s.k==='st')?52:22;
+  Object.keys(STK).forEach(function(k){ var s=STK[k]; if(!s||!s.p||((s.a||'k')!==ROLE&&!WIPEM)) return;   /* 12-18 · 원장님 「편집은 전체를 만짐」 · 편집 중엔 아이 글씨도 지움 */   /* 11-26 · 아이와 선생님은 서로의 글씨를 지우지 못함 · 12-08 누가 썼는지 없는 옛 줄은 아이 글씨로 */ var er=(s.k==='st')?Math.max(52,ERS):ERS;
     if(!s.bb){ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(var i=0;i<s.p.length;i++){ var a=s.p[i]; if(a[0]<x0)x0=a[0]; if(a[0]>x1)x1=a[0]; if(a[1]<y0)y0=a[1]; if(a[1]>y1)y1=a[1]; } s.bb=[x0,y0,x1,y1]; }
     for(var u=0;u<ps.length;u++){ var c=ps[u]; if(c[0]<s.bb[0]-er||c[0]>s.bb[2]+er||c[1]<s.bb[1]-er||c[1]>s.bb[3]+er) continue;
       for(var i=0;i<s.p.length;i++){ var A=s.p[i], B=s.p[i+1]||A, dx=B[0]-A[0], dy=B[1]-A[1], ll=dx*dx+dy*dy, tt=ll?Math.max(0,Math.min(1,((c[0]-A[0])*dx+(c[1]-A[1])*dy)/ll)):0;
@@ -1598,8 +1598,9 @@ cv.addEventListener('pointermove',function(e){
 });
 function smPt(c,q){ var f=c.sf||(c.sf=[c.p[0][0],c.p[0][1]]), d=Math.hypot(q[0]-f[0],q[1]-f[1])*Math.max(1,Z.k), a=Math.min(1,0.5+d*0.08);   /* 12-16 19:4x · 진영 「펜이 위에 써짐」 · 부드럽게 따라가기가 펜 끝보다 늦게 따라와(0.3) 글씨가 펜 뒤(위)에 남음 → 0.5로 덜 늦게 */ f[0]+=(q[0]-f[0])*a; f[1]+=(q[1]-f[1])*a; c.sr=q; return [f[0],f[1],q[2]]; }
 /* 12-16 · 원장님 「지우개 크기가 안 보여 어디까지 지워지는지 모름 · 그림자로」(시온 의견) · 지우는 동안 펜 끝에 지우개 크기(지우는 거리 22) 반투명 동그라미 */
+var ERS=22; try{ var ers0=+localStorage.getItem('nb_ers'); if(ers0===12||ers0===22||ers0===44) ERS=ers0; }catch(e){}   /* 12-19 · 원장님 「지우개 크기를 정할 수 있게」 · 지우개를 켠 채 한 번 더 누르면 작게 12 → 중간 22 → 크게 44 */
 function erRing(e){ try{ var d=$('erring'); if(!d){ d=document.createElement('div'); d.id='erring'; d.style.cssText='position:fixed;z-index:50;pointer-events:none;border-radius:50%;background:rgba(120,130,160,.22);border:1.5px solid rgba(27,42,107,.55);box-sizing:border-box;display:none'; document.body.appendChild(d); }
-  var r=cv.getBoundingClientRect(), R=Math.max(6,22*r.width/W); d.style.width=d.style.height=(2*R)+'px'; d.style.left=(e.clientX-R)+'px'; d.style.top=(e.clientY-R)+'px'; d.style.display='block'; }catch(x){} }
+  var r=cv.getBoundingClientRect(), R=Math.max(6,ERS*r.width/W); d.style.width=d.style.height=(2*R)+'px'; d.style.left=(e.clientX-R)+'px'; d.style.top=(e.clientY-R)+'px'; d.style.display='block'; }catch(x){} }
 function erRingOff(){ var d=document.getElementById('erring'); if(d) d.style.display='none'; }
 function up(){ erRingOff(); if(cur&&cur.erase){ bbG('era',{n:cur.en||0,ms:cur.ems||0,z:Math.round(Z.k*100)/100}); } if(cur&&cur.erase&&cur.d){ actRec(null,cur.d); cur.d=null; }
   if(DRAG){ var d=DRAG; DRAG=null; var s1=STKR[d.id];
@@ -1677,6 +1678,7 @@ function act(b){
   if(LSO&&!/^(lso|un|lcp|lps|ldl|lnx|lsp)$/.test(b.id)&&(c||w||/^(er|grd|mcol|wrb|lz|qk|st|pen)$/.test(b.id))){ LSO=false; SEL=null; lsoBtn(); drawAll(); }   /* 12-10 · 다른 도구를 고르면 올가미 끔 */
   if(b.classList&&b.classList.contains('fe')){ mcolOpen(); return; }   /* 12-09 · 빈 모아두기 칸 */
   if(c){ COLOR=c; ER=false; LASER=false; STMODE=false; GMODE=''; if(QMODE){ QMODE=false; qBtn(); } paint(); return; }
+  if(w&&ER){ ERS=+w<=3?12:(+w<=4.5?22:44); try{ localStorage.setItem('nb_ers',ERS); }catch(e){} msg('지우개 '+(ERS<=12?'작게':(ERS<=22?'중간':'크게')),1200); return; }   /* 12-19 · 원장님 「지우개 크기」 · 지우개를 켠 채 굵기 단추 = 지우개 크기 (지우개 단추는 예전처럼 켜고 끄기) */
   if(w){ WID=+w; ER=false; GMODE=''; paint(); return; }
   switch(b.id){
     case 'hlm': if(WIPEM){ HLM=true; paint(); break; } HLM=!HLM; ER=false; LASER=false; STMODE=false; GMODE=''; if(LSO){ LSO=false; SEL=null; drawAll(); } paint(); lsoBtn(); if(HLM) msg('형광펜 · 색을 고르면 그 색 · 검정은 노랑',1800); break;
@@ -1686,7 +1688,7 @@ function act(b){
     case 'lnx': lsoNext(); break;
     case 'lsp': lsoSpring(); break;
     case 'lso': LSO=!LSO; ER=false; LASER=false; STMODE=false; GMODE=''; if(QMODE){ QMODE=false; qBtn(); } SEL=null; drawAll(); paint(); lsoBtn(); if(LSO) msg('펜으로 문제나 글씨 둘레를 빙 둘러 주세요 · 「옆 장에 붙여넣기」로 바로 뒤 쪽에서 풀 수 있습니다',2600); break;
-    case 'er': ER=!ER; LASER=false; STMODE=false; GMODE=''; if(WIPEM&&!ER) HLM=true; paint(); break;   /* 편집 중 지우개를 끄면 형광펜으로 */
+    case 'er': ER=!ER; if(ER) msg('지우개 · 굵기 단추로 크기를 고릅니다',1400); LASER=false; STMODE=false; GMODE=''; if(WIPEM&&!ER) HLM=true; paint(); break;   /* 편집 중 지우개를 끄면 형광펜으로 */
     case 'pen': ER=false; LASER=false; STMODE=false; GMODE=''; if(HLM){ HLM=false; lsoBtn(); } paint(); break;
     case 'grd': grdOpen(); break;
     case 'mcol': mcolOpen(); break;
