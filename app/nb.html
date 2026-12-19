@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T04:49"><script src="gs.js?202612190449"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T06:10"><script src="gs.js?202612190610"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -298,7 +298,8 @@ var HDON=false, HDC=null;
    고침(굿노트처럼 선 데이터로): 판이 모자랄 만큼 확대했을 때, 손을 뗀 뒤 보이는 부분만 화면 화소 그대로(배율×화면 촘촘함) 공책 전체(바탕·필기)를 겹 캔버스에 다시 그림
    확대·옮기는 동안은 숨김(아래 판이 보임) · 쓰는 동안은 펜 토막을 겹에도 같이 그림 · 겹은 화면 크기 한 장(최대 800만 화소) */
 var IK={on:false,c:null,g:null,rf:0,t:0};
-function ikNeed(){ var d=Math.min(3,window.devicePixelRatio||1); return !AFOL&&!PINCH&&!PAN&&!!curPage()&&(fit.k||1)*Z.k*d>CS*1.02; }   /* 12-16 20:0x · 진영 「화질이 별로」 · 판이 조금이라도 모자라면 겹 */
+var IKT=false;   /* 12-19 · 원장님 「선생님 공책만 크랙(유리 깨진 듯) · 확대하면 비 내리듯」 · 선생님 공책(ROLE t)에선 선명 겹을 끔(스위치 · 아이 공책은 그대로) */
+function ikNeed(){ if(ROLE==='t'&&!IKT) return false; var d=Math.min(3,window.devicePixelRatio||1); return !AFOL&&!PINCH&&!PAN&&!!curPage()&&(fit.k||1)*Z.k*d>CS*1.02; }   /* 12-16 20:0x · 진영 「화질이 별로」 · 판이 조금이라도 모자라면 겹 */
 function ikCv(){ if(IK.c) return IK.c; var c=document.createElement('canvas'); c.id='ik'; c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none'; $('wrap').appendChild(c); IK.c=c; IK.g=c.getContext('2d'); return c; }
 function ikOff(){ IK.on=false; IK.z0=null; if(IK.c){ IK.c.style.display='none'; IK.c.style.transform=''; } }
 function ikSched(ms){ if(!IK.on&&!ms) return; clearTimeout(IK.t); if(ms){ IK.t=setTimeout(ikPaint,ms); return; } if(IK.rf) return; IK.rf=requestAnimationFrame(function(){ IK.rf=0; ikPaint(); }); }
@@ -389,7 +390,7 @@ function fbReady(){
 }
 function start(r){
   if(!r||!r.ok){ msg(((r&&r.msg)||'공책을 열 수 없습니다')+(NBIN?' · 입구에서 다시 번호를 눌러 주세요':''),NBIN?0:4000); if(!EMB){ if(KT&&GATE&&!NBIN) setTimeout(gateGo,2500); else if(!NBIN) showHome(); } return; }
-  ROLE=r.role; fgInit(); setTimeout(function(){ try{ ovBtn(); barFold(0); }catch(e){} },1500); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; } if(r.fav) FAV=r.fav; if(ROLE==='t'){ tcolApply(); setTimeout(function(){ try{ wipeBtn(); }catch(e){} },1500); setTimeout(function(){ try{ wipeBtn(); }catch(e){} },4000); } penLoad(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) mbSet(r.mb);   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
+  ROLE=r.role; fgInit(); setTimeout(function(){ try{ ovBtn(); barFold(0); }catch(e){} },1500); CFG=r.cfg; PADURL=r.pad||''; OWNER=!!r.owner; if(r.tc&&r.tc.c){ TCOL=r.tc.c; window.TNAME=r.tc.n||''; try{ localStorage.setItem('nb_tcol',JSON.stringify(r.tc)); }catch(e){} } else if(r.role==='t'){ try{ var tc0=JSON.parse(localStorage.getItem('nb_tcol')||'null'); if(tc0&&tc0.c){ TCOL=tc0.c; window.TNAME=tc0.n||''; } }catch(e){} }   /* 12-19 · 원장님 「채점펜이 갑자기 검정」 · 고유 색이 비어 오면 이 패드에 기억한 색 */ if(r.fav) FAV=r.fav; if(ROLE==='t'){ tcolApply(); setTimeout(function(){ try{ wipeBtn(); }catch(e){} },1500); setTimeout(function(){ try{ wipeBtn(); }catch(e){} },4000); } penLoad(); if(r.boards) BOARDS=r.boards; if(r.board) MYBOARD=r.board; if(r.mb) mbSet(r.mb);   /* 12-15 · 원장님 「어느 앱에서 넣어도 같은 미러링」 · 미러링 자리는 학원 공용(원장 자리) */
   document.body.classList.toggle('tea', ROLE==='t'); if(ROLE==='t') setTimeout(function(){ fit.k=0; fit(); },0);   /* 12-13 · 선생님 가로 틀 */
   document.body.classList.toggle('own', OWNER); try{ $('ansV').textContent=OWNER?'교재·QR 비추기':'QR 비추기'; }catch(e){}
   $('home').style.display='none';
