@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>학생용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T04:40"><script src="gs.js?202612160440"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>학생용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T09:09"><script src="gs.js?202612190909"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;min-height:100%;background:#141A33;color:#E4C877;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -58,8 +58,10 @@ $('pad').onclick=function(e){ var k=e.target&&e.target.getAttribute('data-k'); i
   if(REG){ if(V.length===6) regSend(); return; }
   if(V.length===4) send(); };
 function run(fn,args,cb){ var r=google.script.run.withSuccessHandler(cb).withFailureHandler(function(){ cb({ok:false,msg:'연결이 잠깐 끊겼어요 · 다시 눌러 주세요'}); }); r[fn].apply(r,args); }
+function hpPid(){ var p=''; try{ p=localStorage.getItem('hp_pid')||''; if(!p){ p=('p'+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,32); localStorage.setItem('hp_pid',p); } }catch(e){} return p; }   /* 12-19 · 아이 개별 공책 · 이 기기 이름표 */
+(function(){ var p=hpPid(); if(!p) return; google.script.run.withSuccessHandler(function(r){ if(r&&r.ok&&r.url){ $('m').textContent=(r.name||'')+' 개별 공책을 여는 중이에요'; go(r.url); } }).apiPersOpen(p); })();
 function send(){ BUSY=true; $('m').textContent='찾는 중이에요';
-  run('apiKgEnter',[V,DEV],function(r){ BUSY=false;
+  run('apiKgEnter',[V,DEV,hpPid()],function(r){ BUSY=false;
     if(r&&r.reg){ try{ localStorage.removeItem('hp_gate'); }catch(e){} DEV=''; regMode(true); $('m').textContent=r.msg||''; return; }
     if(!r||!r.ok||!r.list||!r.list.length){ $('m').textContent=(r&&r.msg)||'번호를 다시 확인해 주세요'; V=''; draw(); return; }
     $('m').textContent='';

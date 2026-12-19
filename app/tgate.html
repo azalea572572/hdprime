@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-16T04:40"><script src="gs.js?202612160440"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T09:09"><script src="gs.js?202612190909"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;min-height:100%;background:#F7F5EF;color:#1B2A6B;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -52,7 +52,9 @@ $('pad').onclick=function(e){ var k=e.target&&e.target.getAttribute('data-k'); i
   if(REG){ if(V.length===6) regSend(); return; }
   if(V.length===4) send(); };
 function send(){ BUSY=true; $('m').style.color='#5A6488'; $('m').textContent='확인하는 중입니다';
-  google.script.run.withSuccessHandler(done).withFailureHandler(function(){ done({ok:false,msg:'연결이 잠깐 끊겼습니다 · 다시 눌러 주세요'}); }).apiTgEnter(V,DEV); }
+  google.script.run.withSuccessHandler(done).withFailureHandler(function(){ done({ok:false,msg:'연결이 잠깐 끊겼습니다 · 다시 눌러 주세요'}); }).apiTgEnter(V,DEV,hpPid()); }
+function hpPid(){ var p=''; try{ p=localStorage.getItem('hp_pid')||''; if(!p){ p=('p'+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,32); localStorage.setItem('hp_pid',p); } }catch(e){} return p; }   /* 12-19 · 개별 공책 · 이 기기 이름표 */
+(function(){ var p=hpPid(); if(!p) return; google.script.run.withSuccessHandler(function(r){ if(r&&r.ok&&r.url){ $('m').style.color='#5A6488'; $('m').textContent=(r.name||'')+' 선생님 개별 공책을 여는 중입니다'; go(r.url); } else if(r&&r.wait){ $('m').style.color='#B0412E'; $('m').textContent=r.msg; } }).apiPersOpen(p); })();   /* 12-19 · 개별 공책 발급된 패드는 번호 없이 바로 교사용앱 */
 function done(r){ BUSY=false;
   if(r&&r.reg){ try{ localStorage.removeItem('hp_gate'); }catch(e){} DEV=''; regMode(true); $('m').textContent=r.msg||''; return; }
   if(!r||!r.ok||!r.url){ $('m').style.color='#B0412E'; $('m').textContent=(r&&r.msg)||'열지 못했습니다'; V=''; draw(); return; }
