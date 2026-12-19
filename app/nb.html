@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T03:49"><script src="gs.js?202612190349"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T04:07"><script src="gs.js?202612190407"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -659,7 +659,7 @@ function penPiece(c,s,i){ if(IK.on&&!IK.drawing&&c===cx&&IK.g){ IK.drawing=1; tr
   var p=s.p; if(i<1) return; c.lineCap='round'; c.lineJoin='round'; sStyle(c,s);
   c.beginPath();
   if(i===1){ var m=mid(p[0],p[1]); c.lineWidth=penPW(s,p[0]); c.moveTo(p[0][0],p[0][1]); c.lineTo(m[0],m[1]); }
-  else { var m0=mid(p[i-2],p[i-1]), m1=mid(p[i-1],p[i]); c.lineWidth=penPW(s,p[i-1]); c.moveTo(m0[0],m0[1]); c.quadraticCurveTo(p[i-1][0],p[i-1][1],m1[0],m1[1]); }
+  else { var m0=mid(p[i-2],p[i-1]), m1=mid(p[i-1],p[i]); c.lineWidth=penPW(s,p[i-1]); c.moveTo(m0[0],m0[1]); if(Math.hypot(p[i-1][0]-m0[0],p[i-1][1]-m0[1])+Math.hypot(m1[0]-p[i-1][0],m1[1]-p[i-1][1])<c.lineWidth*1.5){ c.lineTo(p[i-1][0],p[i-1][1]); c.lineTo(m1[0],m1[1]); } else c.quadraticCurveTo(p[i-1][0],p[i-1][1],m1[0],m1[1]); }   /* 12-19 · 원장님·루아 「쓸 때 펜이 갈라짐(획 속 흰 금)」 · 천천히 쓸 때 점이 앞뒤로 흔들려 아주 짧은 곡선이 꺾이면 아이패드가 그 곡선을 비게 그림 → 짧은 토막은 곧은 줄로 */
   if(s.k==='pc') pcStroke(c,s,p[i-1]); else c.stroke();
 }
 /* 12-09 · 원장님 「채점색연필 퀄을 좀 올려주세요」 · 누르는 힘만큼 진하게(0.55~0.95) · 가장자리는 넓고 옅은 결 한 번 더(종이에 긁힌 테두리) */
@@ -809,7 +809,7 @@ function strokeDraw(s, c){
   if(n===1&&s.k!=='hl'){ c.globalAlpha=1; c.fillStyle=s.k==='pc'?pcPat(c,s.c):s.c; c.beginPath(); c.arc(p[0][0],p[0][1],penPW(s,p[0])*.55,0,7); c.fill(); return; }
   if(s.k==='pc'){ pcWhole(c,s); return; }
   if(s.k==='hl'){ if(n===1) s={k:'hl',a:s.a,c:s.c,w:s.w,p:[p[0],[p[0][0]+0.5,p[0][1]]]}; hlWhole(c,s); return; }
-  if(s.k!=='pc'&&s.k!=='hl'){ c.globalAlpha=1; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=penPW(s,p[0]); c.strokeStyle=s.c; c.beginPath(); c.moveTo(p[0][0],p[0][1]); for(var j=1;j<n-1;j++){ var m2=mid(p[j],p[j+1]); c.quadraticCurveTo(p[j][0],p[j][1],m2[0],m2[1]); } c.lineTo(p[n-1][0],p[n-1][1]); c.stroke(); return; }   /* 12-14 · 원장님 「펜 쓰는 게 두께가 이상해요」 · 토막마다 따로 칠해 이음매가 들쭉날쭉 → 굵기가 같으니 한 획을 한 줄로 */
+  if(s.k!=='pc'&&s.k!=='hl'){ c.globalAlpha=1; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=penPW(s,p[0]); c.strokeStyle=s.c; c.beginPath(); c.moveTo(p[0][0],p[0][1]); var lw0=c.lineWidth*1.5; for(var j=1;j<n-1;j++){ var m2=mid(p[j],p[j+1]); if(Math.abs(p[j+1][0]-p[j][0])+Math.abs(p[j+1][1]-p[j][1])<lw0) c.lineTo(p[j][0],p[j][1]); else c.quadraticCurveTo(p[j][0],p[j][1],m2[0],m2[1]); } c.lineTo(p[n-1][0],p[n-1][1]); c.stroke(); return; }   /* 12-19 · 짧은 토막은 곧은 줄로(흰 금 막기) */   /* 12-14 · 원장님 「펜 쓰는 게 두께가 이상해요」 · 토막마다 따로 칠해 이음매가 들쭉날쭉 → 굵기가 같으니 한 획을 한 줄로 */
   for(var i=1;i<n;i++) penPiece(c,s,i);
   var e=mid(p[n-2],p[n-1]); penSeg(c,s,e,p[n-1]);   /* 끝 토막 */
 }
