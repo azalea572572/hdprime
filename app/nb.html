@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T03:44"><script src="gs.js?202612190344"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T03:49"><script src="gs.js?202612190349"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1104,7 +1104,8 @@ function prefetchNext(){
 var BGERR={}, BGORD=[];
 function bgKeep(k,im){ var pv=BG[k]; if(pv&&pv!==im&&pv.src&&pv.src.indexOf('blob:')===0) try{ URL.revokeObjectURL(pv.src); }catch(e){} BG[k]=im; BGORD=BGORD.filter(function(x){ return x!==k; }); BGORD.push(k);
   var ck=''; try{ var cpg=curPage(); if(cpg&&cpg.f) ck=cpg.f+'|'+cpg.n; }catch(e){}   /* 12-15 오후 · 원장님 「아이 공책 화면이 없어져요」 · 지금 보는 쪽 그림은 버리지 않고 · 패드 메모리를 아끼려 4장만 */
-  while(BGORD.length>4){ var ok0=BGORD.shift(); if(ok0===ck){ BGORD.push(ok0); ok0=BGORD.shift(); } var o0=BG[ok0]; if(o0&&o0.src&&o0.src.indexOf('blob:')===0) try{ URL.revokeObjectURL(o0.src); }catch(e){} delete BG[ok0]; } }
+  var BGMX=4; try{ if(typeof KG!=='undefined'&&KG&&KG.kids) BGMX=Math.max(4,KG.kids.length*2+2); }catch(e){}   /* 12-19 · 원장님 「미러링 바닥 화면이 날아가요」 · 왜: 미러링은 아이 4~6명 쪽을 한꺼번에 그리는데 그림을 4장만 기억 → 서로 밀어내 바닥이 지워졌다 다시 받음 · 미러링은 아이 수×2+2장 */
+  while(BGORD.length>BGMX){ var ok0=BGORD.shift(); if(ok0===ck){ BGORD.push(ok0); ok0=BGORD.shift(); } var o0=BG[ok0]; if(o0&&o0.src&&o0.src.indexOf('blob:')===0) try{ URL.revokeObjectURL(o0.src); }catch(e){} delete BG[ok0]; } }
 function pdfDrop(id){ delete DOCS[id]; try{ caches.open('nbpdf').then(function(c){ c.delete('/f/'+id); }).catch(function(){}); }catch(e){} }
 function pageRender(id, n, room){
   return getDoc(id, room).then(function(doc){
@@ -3210,7 +3211,7 @@ function kgPaint(){ KG.lp=Date.now(); var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width
   for(var i=0;i<NC;i++){ var o=S[i], x0=Math.round(XS[i]), w0=Math.round(XS[i+1])-x0-(i<NC-1?4:0);
     /* 12-15 · 원장님 「무조건 세로형」 · 칸이 넓어도 공책 세로 비율로 가운데 */ var wmx=Math.round((CH-hh)*0.72); if(w0>wmx){ x0+=Math.round((w0-wmx)/2); w0=wmx; }
     g.setTransform(1,0,0,1,0,0); g.fillStyle='#1B2A6B'; g.fillRect(x0,0,w0,hh); var fz=Math.round(Math.min(hh*0.42,w0/7)); g.font='900 '+fz+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
-    if(o){ var sp=kgSpeed(o), pn=o.pg?(o.pg.f&&!o.pg.ph?((o.pg.an||o.pg.n)+'쪽'):'빈 쪽'):''; g.font='800 '+Math.round(Math.min(hh*0.5,w0/9))+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillStyle=sp[1]; g.fillText('● '+sp[0]+(pn?'  ·  '+pn:''),x0+w0/2,hh*0.52);
+    if(o){ var sp=kgSpeed(o), pn=o.pg?(o.pg.f&&!o.pg.ph?((o.pg.an||o.pg.n)+'쪽'):'빈 쪽'):''; g.font='800 '+Math.round(Math.min(hh*0.5,w0/9))+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillStyle=sp[1]; g.fillText((o.n?o.n+'  ':'')+'● '+sp[0]+(pn?'  ·  '+pn:''),x0+w0/2,hh*0.52);   /* 12-19 · 원장님 「아이들 미러링에 이름」 */
       if(o.tch){ var tn=tNickK(o.tch.nm); g.fillStyle=(o.tl&&o.tl.tc)||'#D7261E'; g.fillRect(x0,0,w0,hh); g.fillStyle='#fff'; g.font='900 '+Math.round(Math.min(hh*0.52,w0/8))+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.fillText('✎ '+tn+' 설명 중'+(o.tch.pid&&o.pid&&o.tch.pid!==o.pid?' · 다른 쪽':''),x0+w0/2,hh*0.52); } }
     else { g.fillStyle='#5B6587'; g.fillText('빈 자리',x0+w0/2,hh/2); }
     g.textAlign='start'; g.textBaseline='alphabet';
