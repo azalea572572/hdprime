@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-20T01:45"><script src="gs.js?202612200145"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-20T02:06"><script src="gs.js?202612200206"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -386,7 +386,7 @@ function fbReady(){
     if(!firebase.apps.length) firebase.initializeApp(CFG);
     var A=firebase.auth();
     return A.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){ return A.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function(){}); }).then(function(){ return new Promise(function(ok){ var un=A.onAuthStateChanged(function(u){ un(); ok(u); }); }); }).then(function(u){ return u||A.signInAnonymously(); });
-  }).then(function(){ DB=firebase.database(); try{ if(NBIN){ var m={note:'nb_ok',af:(AFQ||AFOL)?1:0}, w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage(m,'*'); }catch(x){} } } }catch(e){} });   /* 12-16 · 관리패드에 「이 칸 열림」 알림 · 안 오면 바깥이 한 번 더 엶 */
+  }).then(function(){ DB=firebase.database(); try{ pwPatch(); }catch(e){} try{ if(NBIN){ var m={note:'nb_ok',af:(AFQ||AFOL)?1:0}, w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage(m,'*'); }catch(x){} } } }catch(e){} });   /* 12-16 · 관리패드에 「이 칸 열림」 알림 · 안 오면 바깥이 한 번 더 엶 */
 }
 function start(r){
   if(!r||!r.ok){ msg(((r&&r.msg)||'공책을 열 수 없습니다')+(NBIN?' · 입구에서 다시 번호를 눌러 주세요':''),NBIN?0:4000); if(!EMB){ if(KT&&GATE&&!NBIN) setTimeout(gateGo,2500); else if(!NBIN) showHome(); } return; }
@@ -454,6 +454,10 @@ function trialClick(){
 }
 var WARMON=true, WARM=[], SWT=0;
 function warmKeep(refs){ refs.forEach(function(r){ var k=r.toString(); WARM=WARM.filter(function(o){ if(o.k===k){ try{ o.r.off('child_added',o.f); }catch(e){} return false; } return true; }); var f=function(){}; r.on('child_added',f); WARM.push({k:k,r:r,f:f}); }); while(WARM.length>12){ var o=WARM.shift(); try{ o.r.off('child_added',o.f); }catch(e){} } }
+/* 12-20 · 검사관 「껍데기가 30초 뒤 저장 확인 없이 새로 엶」 · 서버에 아직 안 들어간 쓰기 수(PWN)를 맨 바깥 껍데기에 알림 · 껍데기는 0일 때만 새로 엶 */
+var PWN=0; function pwSay(){ try{ window.top.postMessage({note:'hp_sv',n:PWN},'*'); }catch(e){} }
+function pwPatch(){ var R=firebase.database.Reference&&firebase.database.Reference.prototype; if(!R||R.__pw) return; R.__pw=1; ['set','update','remove'].forEach(function(m){ var o=R[m]; if(typeof o!=='function') return; R[m]=function(){ var pr=o.apply(this,arguments); try{ if(pr&&pr.then){ PWN++; if(PWN===1) pwSay(); var dn=function(){ PWN=Math.max(0,PWN-1); if(!PWN) pwSay(); }; pr.then(dn,dn); } }catch(e){} return pr; }; }); }
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='hp_sv?') pwSay(); });
 function openRoom(room,key,name){
   if(typeof kfolSet==='function'){ kfolSet(true); KFPID=''; }   /* 12-08 · 아이 공책을 새로 열면 「학생화면」 다시 켜짐 */
   if(RR){ RR.child('pages').off(); RR.child('live').off(); RR.child('books').off(); RR.child('ansok').off(); RR.child('q').off(); RR.child('dq').off(); RR.child('hwreq').off(); RR.child('treq').off(); RR.child('tst').off(); RR.child('hwok').off(); RR.child('qx').off(); RR.child('fbst').off(); if(ROLE==='t'&&!AFOL) RR.child('live/t').remove(); }
@@ -542,12 +546,25 @@ function goPage(i, keep){
   if(window.ANS&&ANS.on&&!ANS.kid) ansLoad(curPage());   /* 11-27 · 답지를 펴 두었으면 쪽을 넘길 때 따라감 */
 }
 function curPage(){ return PAGES[P]; }
+/* 12-20 · 쪽 채우기 · 지금 보는 교재(f)의 v쪽이 공책에 없으면 그 한 쪽만 교재 쪽 순서 자리에 끼워 넣고 그리로 감 · 원장님이 뺀 쪽(x)은 되살리지 않음(편집 중 쪽 번호로만) */
+function pgFill(f,v,cp){ try{ $('pgjI').value=''; $('pgjI').blur(); }catch(x){}
+  var dead=Object.keys(ALLP||{}).some(function(id){ var q=ALLP[id]; return q&&q.x&&q.f===f&&+q.n===v&&(q.b||'main')===BOOK; });
+  if(dead){ msg(v+'쪽은 뺀 쪽입니다'+(OWNER&&ROLE==='t'?' · 편집 중에 쪽 번호를 쓰면 되살아납니다':''),2500); return; }
+  if(pgFill.busy) return; pgFill.busy=1; setTimeout(function(){ pgFill.busy=0; },3000);
+  pgCount(f).then(function(doc){ var N=doc&&doc.numPages||0; if(!(v<=N)){ msg(v+'쪽이 이 교재에 없습니다'+(N?' · '+N+'쪽까지':''),2200); return; }
+    var ix=PAGES.map(function(p,j){ return {p:p,j:j}; }).filter(function(x){ return x.p.f===f&&!x.p.cr&&+x.p.n>0; }), lo=null, hi=null;
+    ix.forEach(function(x){ if(+x.p.n<v&&(!lo||+x.p.n>+lo.p.n)) lo=x; if(+x.p.n>v&&(!hi||+x.p.n<+hi.p.n)) hi=x; });
+    var o; if(lo){ var nx=PAGES[lo.j+1]; o=nx?(+lo.p.o+(+nx.o))/2:+lo.p.o+1; } else if(hi){ var pv=PAGES[hi.j-1]; o=pv?(+pv.o+(+hi.p.o))/2:+hi.p.o-1; } else { o=(PAGES.length?+PAGES[PAGES.length-1].o:0)+1; }
+    var id=RR.child('pages').push().key, up={}; up[id]={o:o,f:f,n:v,t:cp.t||'자료',b:BOOK}; RR.child('pages').update(up); try{ bbG('pfill',{n:v}); }catch(x){}
+    msg(v+'쪽을 채웠습니다',1600); [300,900,2000].forEach(function(ms){ setTimeout(function(){ var k=PAGES.map(function(p){ return p.id; }).indexOf(id); if(k>=0&&k!==P) goPage(k,true); },ms); });
+  }).catch(function(){ msg('교재를 열지 못했습니다',2000); }); }
 /* 12-14 · 쪽 번호로 바로 가기 · 교재 쪽 번호(인쇄된 쪽)가 먼저 · 없으면 공책 몇째 쪽 */
 function pgJump(v){ v=parseInt(String(v||'').replace(/[^0-9]/g,''),10); if(!(v>0)||!PAGES.length) return;
   if(WIPEM&&RR){ var cpp=curPage(), ff=cpp&&(cpp.af||cpp.f), rx=Object.keys(ALLP||{}).map(function(id){ var q=ALLP[id]; return q&&q.x&&(q.b||'main')===BOOK&&+q.n===v?{id:id,x:+q.x,f:q.f===ff?1:0}:null; }).filter(Boolean).sort(function(a,b){ return (b.f-a.f)||(b.x-a.x); });   /* 12-17 · 원장님 「페이지 복원하기 쪽수 쓰면 나오게」 · 편집 중 쪽 번호를 쓰면 뺀 쪽(같은 교재 먼저 · 가장 최근 뺀 것)을 되살려 그리로 감 */
     if(rx.length){ var rid=rx[0].id; RR.child('pages/'+rid+'/x').remove(); msg(v+'쪽을 되살렸습니다',2000); [400,1200,2500].forEach(function(ms){ setTimeout(function(){ var ri=PAGES.map(function(p){ return p.id; }).indexOf(rid); if(ri>=0&&ri!==P) goPage(ri,true); },ms); }); try{ $('pgjI').value=''; $('pgjI').blur(); }catch(x){} return; } } var i=-1, cp=curPage(), f=cp&&(cp.af||cp.f);
   if(f) for(var j=0;j<PAGES.length;j++){ var p=PAGES[j]; if(p.f===f&&!p.cr&&+p.n===v){ i=j; break; } }
   if(i<0) for(var j2=0;j2<PAGES.length;j2++){ var p2=PAGES[j2]; if(p2.f&&!p2.cr&&!p2.ph&&+p2.n===v){ i=j2; break; } }
+  if(i<0&&f&&cp&&!cp.cr&&!cp.ph&&RR){ pgFill(f,v,cp); return; }   /* 12-20 · 원장님 「전권 채우기는 무겁다 · 쪽 채우기로 그 페이지를 쓸 수 있게」 */
   if(i<0&&v<=PAGES.length) i=v-1; if(i<0){ msg(v+'쪽이 이 공책에 없습니다',1800); return; } goPage(i); $('pgjI').value=''; $('pgjI').blur(); try{ $('pgrI').value=''; $('pgrI').blur(); }catch(x){} try{ pgjSync(); }catch(x){} }   /* 12-15 · 원장님 「자료는 바뀌는데 숫자는 안 바뀌네」 */
 /* 12-14 · 원장님 「미러링 1과 미러링 2는 선생님이 선택해서 올릴 수 있게」 · 아이 공책에서 「TV 올리기」 누를 때마다 끔 → 미러링 1 → 미러링 2 → 끔 · 선생님 설명판(MYBOARD)/mir 에 적음 */
 var MTV={}, MTC={};
