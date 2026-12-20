@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-19T06:44"><script src="gs.js?202612190644"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-20T01:24"><script src="gs.js?202612200124"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -452,11 +452,15 @@ function trialClick(){
         o.remove(); TRIAL0={room:ROOM,key:KEY,name:NAME}; try{ BB.log('trial',{to:q.room.slice(0,6)}); }catch(e){} openRoom(q.room,'','시험·'+t.getAttribute('data-n')); }); };
   });
 }
+var WARMON=true, WARM=[], SWT=0;
+function warmKeep(refs){ refs.forEach(function(r){ var k=r.toString(); WARM=WARM.filter(function(o){ if(o.k===k){ try{ o.r.off('child_added',o.f); }catch(e){} return false; } return true; }); var f=function(){}; r.on('child_added',f); WARM.push({k:k,r:r,f:f}); }); while(WARM.length>12){ var o=WARM.shift(); try{ o.r.off('child_added',o.f); }catch(e){} } }
 function openRoom(room,key,name){
   if(typeof kfolSet==='function'){ kfolSet(true); KFPID=''; }   /* 12-08 · 아이 공책을 새로 열면 「학생화면」 다시 켜짐 */
   if(RR){ RR.child('pages').off(); RR.child('live').off(); RR.child('books').off(); RR.child('ansok').off(); RR.child('q').off(); RR.child('dq').off(); RR.child('hwreq').off(); RR.child('treq').off(); RR.child('tst').off(); RR.child('hwok').off(); RR.child('qx').off(); RR.child('fbst').off(); if(ROLE==='t'&&!AFOL) RR.child('live/t').remove(); }
   if(window.ANS&&ANS.on){ ANS.kid=null; ansClose(); }   /* 11-27 · 다른 공책으로 가면 답지 닫기 */
   if(SREF) SREF.off(); if(KREF) KREF.off(); SREF=null; KREF=null;
+  if(RR){ RR.child('wrong').off(); if(ROLE==='t'&&!AFOL&&WARMON){ try{ var wp=PAGES[P]&&PAGES[P].id; warmKeep([RR.child('pages')].concat(wp?[RR.child('s/'+wp),RR.child('k/'+wp)]:[])); }catch(e){} } }   /* 12-20 · 원장님 「관리패드가 좀 더 쾌적해야」 · 다시 풀 문제 듣기가 아이 바꿀 때마다 쌓였음 → 끔 · 방금 본 아이 4명은 받아 둔 채로 두어 다시 누르면 바로 */
+  SWT=Date.now();
   PAGES=[]; P=0; STK={}; STKR={}; LIVE={}; ALLP={}; BOOKS={}; MINE=[];
   ROOM=room; KEY=key; NAME=name; RR=DB.ref('r/'+ROOM); try{ BB.start(RR); }catch(e){} try{ setTimeout(trialBtn,0); }catch(e){} SEL=null; LSO=false; try{ lsoBtn(); }catch(e){}   /* 12-10 · 올가미 단추는 시범학생 공책에만 */
   if(ROLE==='k'){ FAV=[]; RR.child('fav').once('value').then(function(s){ var v=s.val(); FAV=Array.isArray(v)?v:[]; favDraw(); }).catch(function(){}); }   /* 12-10 · 아이 모아 둔 색 */
@@ -465,7 +469,7 @@ function openRoom(room,key,name){
   $('who').textContent=/^BOARD_/.test(KEY)?NAME:NAME+' 공책'; $('lib').style.display='none'; drawKids();
   RR.child('books').on('value',function(s){ BOOKS=s.val()||{}; if(BOOK!=='main'&&(!BOOKS[BOOK]||BOOKS[BOOK].x||bkLocked(BOOK))) setBook('main'); bkLabel(); });
   WRG={}; RR.child('wrong').on('value',function(s){ WRG=s.val()||{}; if(curPage()) drawAll(); });   /* 12-08 · 다시 풀 문제 표시 */
-  RR.child('pages').on('value',function(s){ ALLP=s.val()||{}; takePages(ALLP); if(AFOL) afolFollow(); });
+  RR.child('pages').on('value',function(s){ ALLP=s.val()||{}; takePages(ALLP); if(AFOL) afolFollow(); if(SWT){ try{ BB.log('sw',{ms:Date.now()-SWT,r:ROLE}); }catch(e){} SWT=0; } });   /* 12-20 · 아이 바꾸고 쪽 목록이 오기까지 걸린 시간 */
   if(ROLE==='k'&&!window.HPTEST){ var kt0=Date.now(), kref=RR.child('kick'); kref.on('value',function(s){ var v=+s.val()||0; if(v>kt0){ kref.off(); msg('선생님이 공책을 닫았습니다',2500); setTimeout(function(){ try{ goBack(true); }catch(e){} },900); } }); }   /* 12-18 · 원장님 「아이들 접속도 선생님이 끊게」 */
   RR.child('live').on('value',function(s){ LIVE=s.val()||{}; liveFix(LIVE.k); liveFix(LIVE.t); drawOv(); if(AFOL) afolFollow(); tpip(); kfolAuto(); try{ tchip(); }catch(e){} });
   QS={}; RR.child('q').on('value',function(s){ QS=s.val()||{}; qBtn(); drawAll(); qxMark(); });
