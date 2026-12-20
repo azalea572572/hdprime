@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-20T02:31"><script src="gs.js?202612200231"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-20T03:18"><script src="gs.js?202612200318"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2578,16 +2578,21 @@ function kidAnsOk(s){
 }
 /* 12-08 · 아이 요청 모으기 (원장님 「제일 위칸에 숙제 승인 · 질문 · 테스트」) · 답지 승인(ansreq) + 숙제 검사(hwreq) + 테스트(treq) + 승인한 숙제(hwok · 카톡 예정 단추)
    관리패드 안(NBIN)이면 요청을 바깥 맨 위 줄로 올려 보냄(hp_rq) · 상자는 지금 연 아이 것만 · 그 밖(선생님 앱)은 예전처럼 모든 아이 */
-var HWQ={}, TRQ={}, HWOK={};
+var HWQ={}, TRQ={}, HWOK={}, GRQ={}, AKQ={}, CLK={};   /* 12-20 · 알림판 · 채점·질문 · 아이별 오늘 cls */
 function watchAnsReq(){
   var fresh=function(v,m){ return v&&Date.now()-(v.at||0)<m*60000; };
   KIDS.forEach(function(k){ if(k.board) return;
     DB.ref('r/'+k.room+'/ansreq').on('value',function(s){ var v=s.val(); if(v&&v.pid&&fresh(v,30)) AREQ[k.room]={k:k,v:v}; else delete AREQ[k.room]; drawAreq(); });
     DB.ref('r/'+k.room+'/hwreq').on('value',function(s){ var v=s.val(); if(fresh(v,240)) HWQ[k.room]={k:k,v:v}; else delete HWQ[k.room]; drawAreq(); });
     DB.ref('r/'+k.room+'/treq').on('value',function(s){ var v=s.val(); if(fresh(v,240)) TRQ[k.room]={k:k,v:v}; else delete TRQ[k.room]; drawAreq(); });
+    if(typeof ALIM_KIDS!=='undefined'&&(ALIM_ALL||ALIM_KIDS.test(String(k.name||'')))){
+      DB.ref('r/'+k.room+'/grq').on('value',function(s){ var v=s.val(); if(fresh(v,240)) GRQ[k.room]={k:k,v:v}; else delete GRQ[k.room]; drawAreq(); });
+      DB.ref('r/'+k.room+'/ask').on('value',function(s){ var v=s.val(); if(fresh(v,240)) AKQ[k.room]={k:k,v:v}; else delete AKQ[k.room]; drawAreq(); });
+      DB.ref('r/'+k.room+'/cls/'+clsYmd()).on('value',function(s){ var v=s.val(); if(v) CLK[k.room]={k:k,v:v}; else delete CLK[k.room]; drawAreq(); }); }
     DB.ref('r/'+k.room+'/hwok').on('value',function(s){ var v=s.val(); if(v&&!v.done&&fresh(v,120)) HWOK[k.room]={k:k,v:v}; else delete HWOK[k.room]; drawAreq(); });
   });
 }
+setInterval(function(){ try{ if(ROLE==='t'&&Object.keys(CLK).length) rqSend(); }catch(e){} },30000);
 function rqSend(){
   if(!NBIN||AFOL) return; var L=[];
   Object.keys(HWQ).forEach(function(r){ L.push({k:'hw',key:HWQ[r].k.key,name:HWQ[r].k.name,at:HWQ[r].v.at}); });
@@ -2595,7 +2600,12 @@ function rqSend(){
   QA.sort(function(a,b){ return a.at-b.at; }).forEach(function(x,i){ x.no=i+1; L.push(x); });   /* 12-08 · 질문은 하나씩 · 먼저 한 순서대로 번호 (원장님 「질문 순서대로 눌러보기」) */
   Object.keys(TRQ).forEach(function(r){ L.push({k:'ts',key:TRQ[r].k.key,name:TRQ[r].k.name,at:TRQ[r].v.at}); });
   Object.keys(AREQ).forEach(function(r){ L.push({k:'an',key:AREQ[r].k.key,name:AREQ[r].k.name,at:AREQ[r].v.at}); });
-  if(!AFOL) kidsSorted().forEach(function(k){ if(!k.board&&KLIVE[k.key]) L.push({k:'lv',key:k.key,name:k.name,on:k.key===KEY?1:0}); });   /* 12-16 · 원장님 「공책 위에 지금 접속한 아이들 이름 · 누르면 바로 동기화까지」 */
+  var nm0=clsNowMin(); Object.keys(CLK).forEach(function(r){ var c=CLK[r], v=c.v||{}, I=v.info||{}; if(!I.tin||I.tout) return;   /* 12-20 · 원장님 「온 지 30분 안에 숙제 체크해 주세요 깜박 · 하원 30분 전부터 오늘 숙제 체크·승인 깜박」 · 승인될 때까지 */
+    if(!v.prevOk) L.push({k:'ck',key:c.k.key,name:c.k.name,at:0});
+    else if(!v.nextOk&&I.from&&nm0>=clsMin(I.from)-30) L.push({k:'ap',key:c.k.key,name:c.k.name,at:0}); });
+  if(!AFOL) kidsSorted().forEach(function(k){ if(!k.board&&KLIVE[k.key]) L.push({k:'lv',key:k.key,name:k.name,on:k.key===KEY?1:0,gr:GRQ[k.room]?1:0,ak:AKQ[k.room]?1:0}); });
+  Object.keys(GRQ).forEach(function(r){ if(!KLIVE[GRQ[r].k.key]) L.push({k:'gr',key:GRQ[r].k.key,name:GRQ[r].k.name,at:GRQ[r].v.at}); });
+  Object.keys(AKQ).forEach(function(r){ if(!KLIVE[AKQ[r].k.key]) L.push({k:'ak',key:AKQ[r].k.key,name:AKQ[r].k.name,at:AKQ[r].v.at}); });   /* 12-16 · 원장님 「공책 위에 지금 접속한 아이들 이름 · 누르면 바로 동기화까지」 */
   var m={note:'hp_rq',list:L}, w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage(m,'*'); }catch(e){} }
 }
 function drawAreq(){
@@ -2629,7 +2639,10 @@ window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='hp
 window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='hp_go'||ROLE!=='t'||AFOL||!HOMEMODE) return;
   var k=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(!k) return;
   if(k.key!==KEY) openKid(k.key);
+  if(d.kind==='lv'&&(GRQ[k.room]||AKQ[k.room])) d.kind=GRQ[k.room]?'gr':'ak';
   if(d.kind==='lv'){ var fl=function(n){ if(KEY===k.key&&LIVE.k&&LIVE.k.pid&&PAGES.length){ follow(); rqSend(); } else if(n<12) setTimeout(function(){ fl(n+1); },400); }; setTimeout(function(){ fl(0); },300); return; }
+  if(d.kind==='ck'||d.kind==='ap'){ setTimeout(function(){ try{ clsOpen(); }catch(e){} },k.key!==KEY?1200:50); return; }   /* 12-20 · 깜박이를 누르면 그 아이 알림판 */
+  if(d.kind==='gr'||d.kind==='ak'){ var g=(d.kind==='gr'?GRQ:AKQ)[k.room]; DB.ref('r/'+k.room+'/'+(d.kind==='gr'?'grq':'ask')).remove(); setTimeout(function(){ if(g&&g.v&&g.v.pid) goPid(g.v.pid); },k.key!==KEY?900:50); return; }   /* 채점·질문 · 누르면 그 아이 그 쪽 · 표는 지움 */
   setTimeout(function(){ var v=(d.kind==='hw'?HWQ:d.kind==='ts'?TRQ:d.kind==='an'?AREQ:{})[k.room]; if(d.kind==='q'){ var qq=d.qid&&(KQD[k.key]||{})[d.qid]; if(qq&&qq.pid) goPid(qq.pid); else qGo(); } else if(v&&v.v&&v.v.pid) goPid(v.v.pid); drawAreq(); },k.key!==KEY?900:50); });
 /* 관리패드 아이 공책 칸 · 처음부터 아이 공책 (원장님 「아이가 푼 쪽 볼 수 있고」) · 요청한 아이 → 지난번 아이(공부 중이면) → 공부 중인 아이 → 지난번 아이 → 명단 */
 function kidAuto(){ showLib(); setTimeout(function(){ if(KEY) return; var L=kidsSorted().filter(function(k){ return !k.board; }); if(!L.length) return; var last=''; try{ last=localStorage.getItem('nbk_last')||''; }catch(e){}
@@ -2655,12 +2668,28 @@ var CLS={v:{},info:null,ref:null};
 /* 12-20 · 원장님 「아이들 공책 첫 페이지에 알림 · 숙제 · 오늘 해야 할 일 순서 · 아이들과 선생님이 읽게 · 지각하면 갈 수 있는 시간」 · 있던 「숙제 관리」 칸을 「알림」으로 · 시범학생 먼저(ALIM_ALL=true 면 모든 아이) · 하원하기 단추는 끔(하원은 현관) */
 var ALIM_ON=true, ALIM_ALL=false, ALIM_KIDS=/시범/;
 function alimOn(){ return ALIM_ON&&(ALIM_ALL||ALIM_KIDS.test(String(NAME||''))); }
-function alimTodo(){ var v=CLS.v||{}, I=CLS.info, pg=curPage(), L=[];
-  L.push([!!v.prev,'지난 숙제 검사 받기'+(v.prev?' · '+v.prev:'')]);
+function alimGate(kid,al,v){ var K=$('clsK'), A=$('clsA'); if(!K||!A) return;
+  K.style.display=(al&&kid)?'flex':'none'; A.style.display=(al&&!kid)?'block':'none'; if(!al) return;
+  if(kid){ var lk1=!!v.prevOk, lk2=!v.prevOk||!!v.nextOk;   /* 하나씩 · 지난 숙제는 선생님 확인 뒤 잠김 · 오늘 숙제는 확인 뒤에 열림 */
+    [].forEach.call(document.querySelectorAll('#clsP [data-p]'),function(b){ b.disabled=lk1; b.style.opacity=lk1?.6:1; });
+    $('clsN').disabled=lk2; $('clsS').disabled=lk2; $('clsN').style.opacity=$('clsS').style.opacity=lk2?.5:1;
+    if(!v.prevOk&&!v.prev) $('clsH').textContent='① 먼저 지난 숙제를 얼마나 했는지 눌러 주세요';
+    else if(!v.prevOk) $('clsH').textContent='① 선생님이 지난 숙제를 확인하면 ② 오늘 숙제를 적을 수 있어요';
+    RR&&RR.child('grq').once('value',function(x){ $('clsGr').classList.toggle('on',!!x.val()); $('clsGr').textContent=x.val()?'채점 기다리는 중 (누르면 취소)':'채점해 주세요'; });
+    RR&&RR.child('ask').once('value',function(x){ $('clsAk').classList.toggle('on',!!x.val()); $('clsAk').textContent=x.val()?'질문 기다리는 중 (누르면 취소)':'질문 있어요'; });
+    return; }
+  $('clsPo').textContent=v.prevOk?'✓ 지난 숙제 확인함 (누르면 취소)':'지난 숙제 확인'+(v.prev?' · '+v.prev:''); $('clsPo').classList.toggle('on',!!v.prevOk);
+  $('clsNo').textContent=v.nextOk?'✓ 오늘 숙제 승인함 (누르면 취소)':'오늘 숙제 승인'; $('clsNo').classList.toggle('on',!!v.nextOk);
+  var mg=$('clsMg'); if(document.activeElement!==mg){ mg.value=v.msg||alimMsg(v); } $('clsMo').textContent=v.msgOk?'✓ 문자 승인함':'문자 승인'; $('clsMo').classList.toggle('on',!!v.msgOk); }
+function alimMsg(v){ var I=v.info||CLS.info||{}, L=['[흥덕프라임] '+(NAME||'')+' 하원 안내','등원 '+(I.tin||'-')+' · 하원 (하원 때 시각)'];
+  if(I.late) L.push('지각 '+I.late+'분 → '+I.add+'분 추가됨'+(I.why?'':' (연락 없음)'));
+  L.push('지난 숙제 · '+(v.prev||'체크 안 함')); L.push('이번 숙제 · '+(v.next||'-')); return L.join(String.fromCharCode(10)); }
+function alimTodo(){ var v=CLS.v||{}, I=CLS.info, pg=curPage(), L=[], bd=(I&&I.board)?'<div style="white-space:pre-wrap;background:#F6F1E1;border:1px solid #E4D3A0;border-radius:10px;padding:10px 12px;margin:6px 0 4px;font-size:15px;line-height:1.55;color:#141A33">'+String(I.board).replace(/[<&]/g,'')+'</div>':'';   /* 12-20 · 알림판 지침(원장님 글) */
+  L.push([!!v.prevOk,'지난 숙제 체크'+(v.prev?' · '+v.prev:'')+(v.prev&&!v.prevOk?' · 선생님 확인 기다리는 중':'')]);
   L.push([false,'오늘 공부'+(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/[<&]/g,'')+'」 '+(+pg.n||'')+'쪽부터':'')]);
-  L.push([!!v.next,'다음 숙제 적기'+(v.next?' · '+String(v.next).replace(/[<&]/g,''):'')]);
+  L.push([!!v.nextOk,'오늘 숙제 적기'+(v.next?' · '+String(v.next).replace(/[<&]/g,''):'')+(v.next&&!v.nextOk?' · 선생님 승인 기다리는 중':'')]);
   L.push([!!(I&&I.tout),'하원'+(I&&I.from?' · '+I.from+'부터 가능':'')]);
-  return '<div style="margin:8px 0 6px;font-weight:900;color:#1B2A6B;font-size:16px">오늘 할 일 순서</div>'+L.map(function(x,i){ return '<div style="display:flex;gap:8px;align-items:center;font-size:16px;margin:5px 0;color:'+(x[0]?'#1E8E4E':'#141A33')+'"><b style="width:24px;height:24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:'+(x[0]?'#1E8E4E':'#1B2A6B')+';color:#fff">'+(x[0]?'✓':(i+1))+'</b><span>'+x[1]+'</span></div>'; }).join(''); }
+  return bd+((I&&I.late)?'<div style="color:#C0392B;font-weight:800;font-size:15px;margin:4px 0">지각 '+I.late+'분 → 하원 '+I.add+'분 늦춰짐'+(I.lateWhy?'':' (연락 없음 · 두 배)')+'</div>':'')+'<div style="margin:8px 0 6px;font-weight:900;color:#1B2A6B;font-size:16px">오늘 할 일 순서</div>'+L.map(function(x,i){ return '<div style="display:flex;gap:8px;align-items:center;font-size:16px;margin:5px 0;color:'+(x[0]?'#1E8E4E':'#141A33')+'"><b style="width:24px;height:24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:'+(x[0]?'#1E8E4E':'#1B2A6B')+';color:#fff">'+(x[0]?'✓':(i+1))+'</b><span>'+x[1]+'</span></div>'; }).join(''); }
 function clsYmd(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 function clsBtn(){ try{ tqWatch(); }catch(e){} var b=$('clsb'); if(!b) return; var on=!!RR&&((ROLE==='k'&&GM==='k')||ROLE==='t'); b.style.display=on?'':'none'; CLS.info=null; try{ document.body.classList.toggle('alim',on&&alimOn()); b.textContent=alimOn()?'알림':'숙제 관리'; }catch(e){} hwmDraw();
   if(on&&alimOn()&&ROLE==='k'&&!window.HPTEST){ var ak='alim_'+ROOM+'_'+clsYmd(); try{ if(!localStorage.getItem(ak)){ localStorage.setItem(ak,'1'); setTimeout(clsOpen,1500); } }catch(e){} }   /* 12-20 · 하루 처음 열 때 알림을 먼저 보여 줌 */
@@ -2674,20 +2703,30 @@ function clsOpen(){
       '<div id="clsT" style="margin:10px 0 4px;font-size:16px;font-weight:800;color:#1B2A6B;line-height:1.6"></div><div id="clsTd"></div>'+
       '<div class="clsr" id="clsTs"><span class="clsl">테스트</span><button class="clsc" id="clsTq">테스트 부탁하기</button></div>'+
       '<div class="clsr"><span class="clsl">지난 숙제</span><button class="clsc" data-p="매우 잘함">매우 잘함</button><button class="clsc" data-p="보통">보통</button><button class="clsc" data-p="덜함">덜함</button></div>'+
-      '<div class="clsr" style="flex-wrap:wrap"><span class="clsl">다음 숙제</span><input id="clsN" placeholder="예) RPM 40~45쪽" style="flex:1;min-width:150px;font-size:17px;padding:10px 12px;border:2px solid #D5D9E6;border-radius:10px;-webkit-user-select:text;user-select:text"><button class="clsc" id="clsS" style="background:#1B2A6B;color:#fff;border-color:#1B2A6B">저장</button></div>'+
+      '<div class="clsr" style="flex-wrap:wrap"><span class="clsl">다음 숙제</span><input id="clsN" placeholder="오늘 숙제 · 예) 유형편 12~23쪽" style="flex:1;min-width:150px;font-size:17px;padding:10px 12px;border:2px solid #D5D9E6;border-radius:10px;-webkit-user-select:text;user-select:text"><button class="clsc" id="clsS" style="background:#1B2A6B;color:#fff;border-color:#1B2A6B">저장</button></div>'+
       '<div id="clsH" style="font-size:14px;color:#5A6385;margin:2px 0 10px;min-height:18px"></div>'+
+      '<div id="clsK" style="display:none;gap:8px;margin:4px 0 10px"><button class="clsc" id="clsGr" style="flex:1">채점해 주세요</button><button class="clsc" id="clsAk" style="flex:1">질문 있어요</button></div>'+
+      '<div id="clsA" style="display:none;border-top:2px dashed #E4D3A0;padding-top:8px;margin:4px 0 10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="clsc" id="clsPo" style="flex:1">지난 숙제 확인</button><button class="clsc" id="clsNo" style="flex:1">오늘 숙제 승인</button></div>'+
+        '<div style="font-weight:800;color:#1B2A6B;margin:10px 0 4px;font-size:15px">하원 문자 확인 (시범: 원장님만)</div><textarea id="clsMg" rows="6" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px;border:2px solid #D5D9E6;border-radius:10px;-webkit-user-select:text;user-select:text"></textarea><button class="clsc" id="clsMo" style="width:100%;margin-top:6px">문자 승인</button></div>'+
       '<button id="clsO" style="width:100%;font-size:20px;font-weight:900;padding:14px;border-radius:14px;border:0">하원하기</button>'+
       '<div id="clsM" style="text-align:center;font-size:15px;font-weight:800;color:#C0392B;margin-top:8px;min-height:20px"></div></div>';
     var st=document.createElement('style'); st.textContent='.clsr{display:flex;align-items:center;gap:6px;margin:10px 0}.clsl{width:72px;flex-shrink:0;font-weight:800;color:#1B2A6B;font-size:15px}.clsc{font-size:16px;font-weight:800;padding:9px 12px;border-radius:10px;border:2px solid #D5D9E6;background:#F6F7FB;color:#1B2A6B}.clsc.on{background:#C8A84B;border-color:#C8A84B;color:#141A33}';
     d.appendChild(st); document.body.appendChild(d);
     d.addEventListener('click',function(e){ if(e.target===d) clsClose(); });
     $('clsX').onclick=clsClose;
-    [].forEach.call(d.querySelectorAll('[data-p]'),function(b){ b.onclick=function(){ var v=b.getAttribute('data-p'); clsSet({prev:CLS.v.prev===v?null:v}); }; });
-    $('clsS').onclick=function(){ var t=$('clsN').value.trim(); if(!t){ $('clsM').textContent='다음 숙제를 적어 주세요 (교재 · 쪽)'; return; } clsSet({next:t,nextBy:ROLE,nextAt:Date.now()}); $('clsN').blur(); msg('다음 숙제를 저장했어요',1800); };
+    [].forEach.call(d.querySelectorAll('[data-p]'),function(b){ b.onclick=function(){ var v=b.getAttribute('data-p'); clsSet({prev:CLS.v.prev===v?null:v,prevOk:ROLE==='t'?(CLS.v.prevOk||null):null,msgOk:null}); }; });
+    $('clsS').onclick=function(){ var t=$('clsN').value.trim(); if(!t){ $('clsM').textContent='다음 숙제를 적어 주세요 (교재 · 쪽)'; return; } clsSet({next:t,nextBy:ROLE,nextAt:Date.now(),nextOk:ROLE==='t'?(CLS.v||{}).nextOk||null:null,msgOk:null}); $('clsN').blur(); msg('다음 숙제를 저장했어요',1800); };
     $('clsTq').onclick=function(){ kReq('treq'); setTimeout(clsDraw,300); };
+    /* 12-20 · 알림판 미션 · 아이 「채점해 주세요」「질문 있어요」(관리패드 아이 이름에 빨간 표) · 선생님 확인 두 번 + 문자 승인 */
+    $('clsGr').onclick=function(){ if(!RR) return; var pg=curPage(); RR.child('grq').once('value',function(x){ if(x.val()){ RR.child('grq').remove(); msg('채점 부탁을 취소했어요',1600); } else { RR.child('grq').set({at:Date.now(),pid:pg?pg.id:''}); msg('선생님께 채점을 부탁했어요',2000); } setTimeout(clsDraw,300); }); };
+    $('clsAk').onclick=function(){ if(!RR) return; var pg=curPage(); RR.child('ask').once('value',function(x){ if(x.val()){ RR.child('ask').remove(); msg('질문을 취소했어요',1600); } else { RR.child('ask').set({at:Date.now(),pid:pg?pg.id:''}); msg('선생님께 질문이 있다고 알렸어요',2000); } setTimeout(clsDraw,300); }); };
+    $('clsPo').onclick=function(){ var v=CLS.v||{}; if(!v.prev){ $('clsM').textContent='아이가 고른 것이 없으면 위에서 골라 주세요'; return; } clsSet({prevOk:v.prevOk?null:Date.now()}); };
+    $('clsNo').onclick=function(){ var v=CLS.v||{}, t=$('clsN').value.trim()||v.next; if(!t){ $('clsM').textContent='오늘 숙제가 비어 있어요'; return; } clsSet({next:t,nextOk:v.nextOk?null:Date.now()}); };
+    $('clsMo').onclick=function(){ var t=$('clsMg').value.trim(); if(!t) return; clsSet({msg:t,msgOk:Date.now()}); msg('문자를 승인했어요 · 하원 때 나갑니다(시범: 원장님만)',2400); };
+    $('clsMg').oninput=function(){ clsSet({msgOk:null}); };
     $('clsO').onclick=clsOut; }
   d.style.display='flex'; $('clsN').value=CLS.v.next||''; $('clsM').textContent=''; CLS.info=CLS.info||null; clsDraw();
-  if(ROLE==='k'&&GM==='k'&&KT){ $('clsT').textContent='출석 · 하원 시각을 불러오는 중이에요'; call('apiKgClass',[KT],function(r){ if(r&&r.ok) CLS.info=r; else $('clsM').textContent=(r&&r.msg)||''; clsDraw(); }); }
+  if(ROLE==='k'&&GM==='k'&&KT){ $('clsT').textContent='출석 · 하원 시각을 불러오는 중이에요'; call('apiKgClass',[KT],function(r){ if(r&&r.ok){ CLS.info=r; try{ if(alimOn()) clsSet({info:{tin:r.tin||'',from:r.from||'',late:r.late||0,add:r.add||0,why:r.lateWhy||'',tout:r.tout||''}}); }catch(e){} } else $('clsM').textContent=(r&&r.msg)||''; clsDraw(); }); }
   clearInterval(CLS.tm); CLS.tm=setInterval(function(){ if($('clsP')&&$('clsP').style.display!=='none') clsDraw(); else clearInterval(CLS.tm); },20000);
 }
 function clsClose(){ var d=$('clsP'); if(d) d.style.display='none'; clearInterval(CLS.tm); }
@@ -2749,25 +2788,28 @@ function clsDraw(){ try{ hwmDraw(); }catch(e){}
   $('clsH').textContent=v.next?('적힌 다음 숙제 · '+v.next+(v.nextBy==='t'?' (선생님)':'')):'다음 숙제가 아직 없어요';
   $('clsTs').style.display=kid?'flex':'none'; $('clsTq').textContent=KRQ.treq?'테스트 기다리는 중 (누르면 취소)':'테스트 부탁하기'; $('clsTq').classList.toggle('on',!!KRQ.treq);
   var al=alimOn(); try{ d.querySelector('b').textContent=al?'알림':'숙제 관리'; $('clsTd').innerHTML=al?alimTodo():''; }catch(e){}
-  var o=$('clsO'); o.style.display=(kid&&GM==='k'&&!al)?'block':'none';
+  var o=$('clsO'); o.style.display=(kid&&GM==='k'&&(!al||(I&&I.outOn)))?'block':'none';   /* 12-20 · 알림판 하원 버튼(서버 ALIM.out) */
   if(!kid&&al&&KEY&&!CLS.info&&!clsDraw.tq){ clsDraw.tq=1; call('apiNbAlimInfo',[KEY],function(r){ clsDraw.tq=0; if(r&&r.ok){ CLS.info=r; clsDraw(); } }); }   /* 12-20 · 선생님도 그 아이 출석·하원 가능 시각을 읽음 */
   if(!kid&&!(al&&CLS.info)){ $('clsT').textContent=(NAME||'아이')+' · 숙제를 적어 줄 수 있어요'; return; }
   if(I){ $('clsT').innerHTML='출석 '+(I.tin||'<span style="color:#C0392B">기록 없음</span>')+(I.from?' · 하원 <span style="color:#B8860B">'+I.from+'</span>부터 가능':'')+(I.tout?'<br>하원 '+I.tout+' 찍힘':''); }
-  var ready=!I||!I.from||clsNowMin()>=clsMin(I.from)||!!(I&&I.tout);
+  var ready=!I||!I.from||clsNowMin()>=clsMin(I.from)||!!(I&&I.tout); if(al&&I&&I.outOn&&!v.nextOk&&!(I&&I.tout)) ready=false;   /* 12-20 · 오늘 숙제를 선생님이 승인해야 */
+  alimGate(kid,al,v);
   o.disabled=false; o.dataset.ready=ready?'1':'';
   o.style.background=ready?'#C8A84B':'#C9CDD8'; o.style.color=ready?'#141A33':'#7A8199';
-  if(!o.sure) o.textContent=ready?'하원하기':('하원하기 · '+(I&&I.from?I.from+'부터':''));
+  if(!o.sure) o.textContent=ready?'하원하기':((al&&I&&I.outOn&&!v.nextOk)?(v.next?'하원하기 · 선생님 숙제 승인 기다리는 중':'하원하기 · 오늘 숙제를 먼저 적어요'):('하원하기 · '+(I&&I.from?I.from+'부터':'')));
 }
 function clsOut(){
   var o=$('clsO'), I=CLS.info, v=CLS.v||{};
+  if(o.dataset.ready!=='1'&&v.next&&!v.nextOk&&alimOn()){ $('clsM').textContent='선생님이 오늘 숙제를 승인하면 하원할 수 있어요'; return; }
+  if(o.dataset.ready!=='1'&&!v.next&&alimOn()){ $('clsM').textContent='오늘 숙제를 먼저 적어 주세요 (예: 유형편 12~23쪽)'; return; }
   if(o.dataset.ready!=='1'){ $('clsM').textContent='하원은 '+(I&&I.from?I.from:'수업 시간이 끝난 뒤')+'부터 할 수 있어요'; return; }
   if(!v.next){ $('clsM').textContent='숙제가 입력이 안 되었어요. 선생님께 말씀해 주세요'; return; }
   if(!o.sure){ o.sure=1; o.textContent='한 번 더 누르면 하원해요'; clearTimeout(o.tm); o.tm=setTimeout(function(){ o.sure=0; clsDraw(); },4000); return; }
   clearTimeout(o.tm); o.sure=0; o.disabled=true; o.textContent='하원을 찍는 중이에요'; $('clsM').textContent='';
-  call('apiKgOut',[KT,{prev:v.prev||'',next:v.next||'',etc:v.etc||''}],function(r){ o.disabled=false; clsDraw();
+  call('apiKgOut',[KT,{prev:v.prev||'',next:v.next||'',etc:v.etc||'',nextOk:!!v.nextOk,msg:v.msgOk?(v.msg||''):''}],function(r){ o.disabled=false; clsDraw();
     if(!r||!r.ok){ $('clsM').textContent=(r&&r.msg)||'하원을 찍지 못했어요'; return; }
     if(!r.done&&r.key){ try{ google.script.run.apiCheckOutAnswers(r.key,''); }catch(e){} }
-    clsClose(); gateBye('퇴근이 기록되었습니다','','현관에서 누르지 않고 가셔도 됩니다',function(){ goBack(true); }); });
+    clsClose(); gateBye(r.done&&!r.tout?'숙제를 저장했어요':'하원이 기록되었습니다',r.tout||'','현관에서 또 누르지 않아도 됩니다',function(){ goBack(true); }); });
 }
 
 /* ── 쪽 그림 (지운 쪽 · 지운 공책을 파일로) ── */
