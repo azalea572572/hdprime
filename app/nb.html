@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T03:24"><script src="gs.js?202612210324"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T06:35"><script src="gs.js?202612210635"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1557,7 +1557,7 @@ cv.addEventListener('pointerdown',function(e){
     if(ROLE==='k'&&tpL().length>=2){ var L2=tpL().sort(function(a,b){ return a.t0-b.t0; }), f0=L2[0]; if(L2[1].t0-f0.t0>250){ e.preventDefault(); PAN=null; try{ bbG('palm2',{gap:L2[1].t0-f0.t0,mv:Math.round(Math.hypot(f0.x-f0.x0,f0.y-f0.y0))}); }catch(x){} return; } }
     if(tpL().length>=2){ e.preventDefault(); if(DRAG){ DRAG=null; drawAll(); } if(cur&&cur.touch){ clearTimeout(HLD); holdArm.p=null; cur=null; drawAll(); liveSet({cur:null,force:1}); } PAN=null; pinchStart(); return; }
     if((STMODE||ROLE==='t')&&curPage()&&stickerGrab(pos(e))){   /* 11-29 · 선생님은 붙인 스티커를 손가락으로 다시 만지면 옮기기·크기·떼기 (원장님 말씀) */ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} return; }
-    if(ROLE==='k'&&tpL().length<=1&&curPage()&&typeof stkOn==='function'&&stkOn()&&(STK2.mode||stkHit(pos(e)))){ e.preventDefault(); if(stkDown(pos(e))) return; }   /* 12-21 · 원장님 「스티커가 잘 안 붙어요」 · 손가락으로 눌러도 붙고 떼짐 (손가락 X여도) */
+    if(ROLE==='k'&&tpL().length<=1&&curPage()&&typeof stkOn==='function'&&stkOn()&&(STK2.mode||STK2.mv||stkHit(pos(e)))){ e.preventDefault(); if(stkDown(pos(e))) return; }   /* 12-21 · 원장님 「스티커가 잘 안 붙어요」 · 손가락으로 눌러도 붙고 떼짐 (손가락 X여도) */
     if(!okPtr(e)){ if(ROLE==='k'&&Z.k>1.05&&Date.now()-PENT<(INP2?1000:12000)){ try{ bbG('pan1',{z:Math.round(Z.k*100)/100,sp:Math.min(99999,Date.now()-PENT),w:Math.round(Math.max(e.width||0,e.height||0))}); }catch(x){} return; }   /* 12-16 19:4x · 검사관 「진영이는 5~10초 쉬며 손을 얹어 둠 · 그 손이 확대한 종이를 600px 밀어 다음 글씨가 위에 찍힘」 → 펜을 쓴 패드는 확대한 동안 한 손가락으로 안 옮김(두 손가락으로만 옮기기·확대) · 20:0x 진영이가 1분 넘게 안 쓰고 한 손가락으로 옮기려다 18번 막힘 → 펜 뗀 뒤 12초 넘으면 한 손가락 옮기기 됨(손바닥 밀기는 4.5~9.8초) */
       PAN={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,k:Z.k,zx:Z.x,zy:Z.y,t0:Date.now(),w:Math.max(e.width||0,e.height||0)}; return; }
   }
@@ -2660,7 +2660,7 @@ window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='hp
   if(d.kind==='lv'&&(GRQ[k.room]||AKQ[k.room])) d.kind=GRQ[k.room]?'gr':'ak';
   if(d.kind==='lv'){ var fl=function(n){ if(KEY===k.key&&LIVE.k&&LIVE.k.pid&&PAGES.length){ follow(); rqSend(); } else if(n<12) setTimeout(function(){ fl(n+1); },400); }; setTimeout(function(){ fl(0); },300); return; }
   if(d.kind==='ck'||d.kind==='ap'){ setTimeout(function(){ try{ clsOpen(); }catch(e){} },k.key!==KEY?1200:50); return; }   /* 12-20 · 깜박이를 누르면 그 아이 알림판 */
-  if(d.kind==='gr'||d.kind==='ak'){ var g=(d.kind==='gr'?GRQ:AKQ)[k.room]; setTimeout(function(){ if(g&&g.v&&g.v.pid) goPid(g.v.pid); },k.key!==KEY?900:50); return; }   /* 채점·질문 · 누르면 그 아이 그 쪽 스티커로 · 표는 「해결」 때 지움 (12-21) */
+  if(d.kind==='gr'||d.kind==='ak'){ var g=(d.kind==='gr'?GRQ:AKQ)[k.room]; DB.ref('r/'+k.room+'/'+(d.kind==='gr'?'grq':'ask')).remove(); setTimeout(function(){ if(g&&g.v&&g.v.pid) goPid(g.v.pid); },k.key!==KEY?900:50); return; }   /* 채점·질문 · 누르면 그 아이 그 쪽 스티커로 · 표는 「해결」 때 지움 (12-21) */
   setTimeout(function(){ var v=(d.kind==='hw'?HWQ:d.kind==='ts'?TRQ:d.kind==='an'?AREQ:{})[k.room]; if(d.kind==='q'){ var qq=d.qid&&(KQD[k.key]||{})[d.qid]; if(qq&&qq.pid) goPid(qq.pid); else qGo(); } else if(v&&v.v&&v.v.pid) goPid(v.v.pid); drawAreq(); },k.key!==KEY?900:50); });
 /* 관리패드 아이 공책 칸 · 처음부터 아이 공책 (원장님 「아이가 푼 쪽 볼 수 있고」) · 요청한 아이 → 지난번 아이(공부 중이면) → 공부 중인 아이 → 지난번 아이 → 명단 */
 function kidAuto(){ showLib(); setTimeout(function(){ if(KEY) return; var L=kidsSorted().filter(function(k){ return !k.board; }); if(!L.length) return; var last=''; try{ last=localStorage.getItem('nbk_last')||''; }catch(e){}
@@ -2694,20 +2694,33 @@ function stkTick(){ var on=stkOn(); if(!on){ if(STK2.ref){ STK2.ref.off(); STK2.
   if(STK2.room!==ROOM){ if(STK2.ref) STK2.ref.off(); STK2.room=ROOM; STK2.v={}; STK2.mode=''; STK2.ref=RR.child('stk'); STK2.ref.on('value',function(x){ STK2.v=x.val()||{}; stkDraw(); try{ drawAll(); }catch(e){} }); }
   var pg=curPage(), id=pg?pg.id:''; if(id!==STK2.pid){ STK2.pid=id; stkDraw(); } }
 function stkHere(){ var pg=curPage(), o=(pg&&STK2.v[pg.id])||{}; return Object.keys(o).map(function(k){ var a=o[k]; return a&&{id:k,k:a.k,x:+a.x,y:+a.y,d:a.d||0}; }).filter(Boolean); }
+function stkW(a){ return a.k==='g'?330:166; }
+function stkH(a){ return a.k==='g'?54:40; }
 function stkCanvas(){ if(!stkOn()) return; stkHere().forEach(function(a){ if(a.d){ cx.save(); cx.globalAlpha=0.35; cx.fillStyle=a.k==='g'?'#D93025':'#7B4FD6'; cx.beginPath(); cx.arc(a.x+8,a.y-8,8,0,6.3); cx.fill(); cx.globalAlpha=0.6; cx.fillStyle='#fff'; cx.font='bold 12px sans-serif'; cx.fillText(a.k==='g'?'♥':'★',a.x+2,a.y-3); cx.restore(); return; }   /* 12-21 · 해결한 스티커는 작은 흐린 표식으로 남김 */
-    var t=a.k==='g'?'♥ 채점해 주세요':'★ 질문할게요', w=stkW(a), h=40, x=a.x, y=a.y-h;   /* 12-21 · 원장님 「채점해주세요 하트 · 질문할께요 별표」 */
-    cx.save(); cx.globalAlpha=1; cx.fillStyle=a.k==='g'?'#D93025':'#7B4FD6'; cx.strokeStyle='#fff'; cx.lineWidth=3; var r=12;
+    var t=a.k==='g'?'♥ 이 페이지 채점해 주세요':'★ 질문할게요', w=stkW(a), h=stkH(a), x=a.x, y=a.y-h, mv=STK2.mv===a.id;   /* 12-21 · 원장님 「채점은 이 페이지 채점해 주세요 · 한 쪽에 하나 · 크게」 */
+    cx.save(); cx.globalAlpha=mv?0.5:1; cx.fillStyle=a.k==='g'?'#D93025':'#7B4FD6'; cx.strokeStyle='#fff'; cx.lineWidth=3; var r=12;
     cx.beginPath(); cx.moveTo(x+r,y); cx.lineTo(x+w-r,y); cx.quadraticCurveTo(x+w,y,x+w,y+r); cx.lineTo(x+w,y+h-r); cx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); cx.lineTo(x+r,y+h); cx.quadraticCurveTo(x,y+h,x,y+h-r); cx.lineTo(x,y+r); cx.quadraticCurveTo(x,y,x+r,y); cx.closePath(); cx.fill(); cx.stroke();
-    cx.fillStyle='#fff'; cx.font='bold 22px sans-serif'; cx.fillText(t,x+12,y+28); cx.restore(); }); }
-function stkW(a){ return a.k==='g'?196:166; }
-function stkHit(p){ var L=stkHere().filter(function(a){ return !a.d; }); for(var i=L.length-1;i>=0;i--){ var a=L[i], w=stkW(a); if(p[0]>=a.x-6&&p[0]<=a.x+w+6&&p[1]>=a.y-46&&p[1]<=a.y+6) return a; } return null; }
-function stkDown(p){ if(!stkOn()) return false; var pg=curPage(); if(!pg) return false;
-  if(STK2.mode){ var k=STK2.mode; STK2.mode=''; RR.child('stk/'+pg.id).push({k:k,x:Math.round(p[0]),y:Math.round(p[1]),t:Date.now()}); RR.child(k==='g'?'grq':'ask').set({at:Date.now(),pid:pg.id}); msg(k==='g'?'♥ 「채점해 주세요」를 붙였어요':'★ 「질문할게요」를 붙였어요',1800); stkDraw(); return true; }
+    cx.fillStyle='#fff'; cx.font='bold '+(a.k==='g'?28:22)+'px sans-serif'; cx.fillText(t,x+12,y+h/2+(a.k==='g'?10:8)); cx.restore(); }); }
+function stkHit(p){ var L=stkHere().filter(function(a){ return !a.d; }); for(var i=L.length-1;i>=0;i--){ var a=L[i], w=stkW(a), h=stkH(a); if(p[0]>=a.x-6&&p[0]<=a.x+w+6&&p[1]>=a.y-h-6&&p[1]<=a.y+6) return a; } return null; }
+function stkFlag(a,pid){ var fl=a.k==='g'?'grq':'ask'; RR.child(fl).once('value',function(x){ var v=x.val(); if(v&&v.pid===pid) RR.child(fl).remove(); }); }
+function stkDown(p){ if(!stkOn()) return false; var pg=curPage(); if(!pg) return false; var X=Math.round(p[0]), Y=Math.round(p[1]);
+  if(STK2.mv){ var id=STK2.mv; STK2.mv=''; RR.child('stk/'+pg.id+'/'+id).update({x:X,y:Y}); msg('옮겼어요',1400); return true; }   /* 12-21 · 옮기기: 다음에 누른 자리로 */
+  if(STK2.mode){ var k=STK2.mode; STK2.mode='';
+    var old=(k==='g')?stkHere().filter(function(a){ return a.k==='g'&&!a.d; })[0]:null;   /* 채점은 한 쪽에 하나 · 이미 있으면 그 자리로 옮김 */
+    if(old) RR.child('stk/'+pg.id+'/'+old.id).update({x:X,y:Y,t:Date.now()}); else RR.child('stk/'+pg.id).push({k:k,x:X,y:Y,t:Date.now()});
+    RR.child(k==='g'?'grq':'ask').set({at:Date.now(),pid:pg.id}); msg(k==='g'?'♥ 「이 페이지 채점해 주세요」를 붙였어요':'★ 「질문할게요」를 붙였어요',1800); stkDraw(); return true; }
   var a=stkHit(p); if(!a) return false;
-  if(ROLE!=='k'&&ROLE!=='t') return false;   /* 12-21 오후 · 원장님 「해결된 것은 선생님도 누를 수 있고 학생도」 · 두 번 눌러 해결 */
-  if(stkDown.a!==a.id||Date.now()-(stkDown.t||0)>3000){ stkDown.a=a.id; stkDown.t=Date.now(); msg('해결했으면 한 번 더 눌러 주세요 (해결)',2400); return true; }
-  stkDown.a=''; RR.child('stk/'+pg.id+'/'+a.id+'/d').set(Date.now()); var fl=a.k==='g'?'grq':'ask'; RR.child(fl).once('value',function(x){ var v=x.val(); if(v&&v.pid===pg.id) RR.child(fl).remove(); });
-  msg('해결 · 작은 표시로 남겨 두었어요',2000); return true; }
+  if(ROLE!=='k'&&ROLE!=='t') return false;
+  stkMenu(a,pg.id); return true; }
+/* 12-21 · 원장님 「다시 눌러서 옮기기가 되거나 지우기 누르면 지워지게」 · 스티커를 누르면 아래에 옮기기 · 해결 · 지우기 */
+function stkMenu(a,pid){ var d=$('stkM'); if(!d){ d=document.createElement('div'); d.id='stkM'; d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;background:#141A33;padding:8px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.4)'; document.body.appendChild(d); }
+  var b=function(k,t,c){ return '<button data-m="'+k+'" style="font-size:16px;font-weight:900;padding:10px 16px;border-radius:12px;border:0;background:'+c+';color:#fff">'+t+'</button>'; };
+  d.innerHTML=b('mv','옮기기','#1B4FD8')+b('ok','해결','#1E8E4E')+b('rm','지우기','#D93025')+b('x','닫기','#5B6587'); d.style.display='flex';
+  d.onclick=function(e){ var t=e.target.closest('[data-m]'); if(!t) return; var m=t.getAttribute('data-m'); d.style.display='none';
+    if(m==='mv'){ STK2.mv=a.id; msg('옮길 자리를 눌러 주세요',2200); drawAll(); }
+    else if(m==='ok'){ RR.child('stk/'+pid+'/'+a.id+'/d').set(Date.now()); stkFlag(a,pid); msg('해결 · 작은 표시로 남겨 두었어요',2000); }
+    else if(m==='rm'){ if(a.k==='q') RR.child('qlog/'+pid+'/'+a.id).set({x:a.x,y:a.y,t:Date.now()});   /* 질문했던 자리는 따로 남김(원장 편집 화면용) */ RR.child('stk/'+pid+'/'+a.id).remove(); stkFlag(a,pid); msg('지웠어요',1400); } };
+  clearTimeout(stkMenu.t); stkMenu.t=setTimeout(function(){ d.style.display='none'; },8000); }
 function stkDraw(){ var b=$('stkB'); if(!b){ b=document.createElement('div'); b.id='stkB'; b.style.cssText='position:fixed;right:10px;z-index:31;display:flex;gap:6px;flex-direction:column;align-items:flex-end;pointer-events:none';
     b.addEventListener('click',function(e){ var t=e.target.closest('[data-sk]'); if(!t) return; var k=t.getAttribute('data-sk'); STK2.mode=STK2.mode===k?'':k; if(STK2.mode) msg('스티커를 붙일 문제 자리를 눌러 주세요',2200); stkDraw(); }); document.body.appendChild(b); }
   if(!stkOn()||ROLE!=='k'){ b.style.display='none'; return; }
