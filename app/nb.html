@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T12:12"><script src="gs.js?202612211212"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T12:17"><script src="gs.js?202612211217"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -351,7 +351,9 @@ function actDo(o,back){ var up={}; Object.keys(o.a).forEach(function(k){ up[k]=b
   Object.keys(back?o.a:o.d).forEach(function(k){ var mi=MINE.indexOf(k); if(mi>=0) MINE.splice(mi,1); }); Object.keys(back?o.d:o.a).forEach(function(k){ if(MINE.indexOf(k)<0) MINE.push(k); }); }
 function actUndo(){ (pageX.tm||[]).forEach(clearTimeout); pageX.tm=[]; var xt=XST[XST.length-1], ul=UND[actPid()]||[], uo=ul[ul.length-1]; if(xt&&RR&&(!uo||xt.s>uo.s)){ XST.pop(); if(xt.ids){ xt.ids.forEach(function(id){ RR.child('pages/'+id+'/x').remove(); }); msg('뺀 '+xt.ids.length+'쪽을 되돌렸습니다',1800); return; } var xid=xt.id; RR.child('pages/'+xid+'/x').remove(); msg('뺀 쪽을 되돌렸습니다',1800); setTimeout(function(){ var i=PAGES.map(function(p){ return p.id; }).indexOf(xid); if(i>=0) goPage(i,true); },900); return; }   /* 12-17 · 원장 편집 큰 X로 뺀 쪽 되살리기 */
   var pid=actPid(), L=UND[pid]||[], o=L.pop(); try{ bbG('undo',{n:L.length+(o?1:0),a:o?Object.keys(o.a).length:0,d:o?Object.keys(o.d).length:0}); }catch(e){} if(!o||!SREF){ msg('되돌릴 것이 없습니다'); return; } actDo(o,true); (RDO[pid]=RDO[pid]||[]).push(o); }
-function actRedo(){ var pid=actPid(), L=RDO[pid]||[], o=L.pop(); try{ bbG('redo',{n:L.length+(o?1:0)}); }catch(e){} if(!o||!SREF){ msg('다시 할 것이 없습니다'); return; } actDo(o,false); (UND[pid]=UND[pid]||[]).push(o); }
+function actClr(){ var L=UND[actPid()]; if(L&&L.length) L[L.length-1].clr=Date.now(); }
+/* 12-21 · 원장님 「다 지우기를 되살리는 게 안 됨」(다 지운 뒤 「다시」를 누름) · 다 지운 뒤 1분 안에 「다시」를 누르면, 다시 할 것이 없을 때 다 지운 것을 되살림 · 아이·선생님 공책 같게 */
+function actRedo(){ var pid=actPid(), L=RDO[pid]||[], U0=UND[pid]||[], u0=U0[U0.length-1]; if(!L.length&&u0&&u0.clr&&Date.now()-u0.clr<60000){ actUndo(); msg('다 지운 글씨를 되살렸습니다',1800); return; } if(L.length&&L[L.length-1].clr){ msg('되살린 글씨는 그대로 둡니다 · 다시 지우려면 「다 지우기」',2200); return; }   /* 건병 공책: 되살린 뒤 「다시」로 또 지워지던 것 */ var o=L.pop(); try{ bbG('redo',{n:L.length+(o?1:0)}); }catch(e){} if(!o||!SREF){ msg('다시 할 것이 없습니다'); return; } actDo(o,false); (UND[pid]=UND[pid]||[]).push(o); }
 function encK(k){ return STK[k]?enc(STK[k]):null; }
 var DB=null, RR=null, PAGES=[], P=0, STK={}, SREF=null, MINE=[], COLOR='#111111', WID=3, ER=false, FINGER=false, LASER=false;
 var BG={};   /* 쪽 바탕 그림 · 'f|n' -> Image */
@@ -1901,11 +1903,11 @@ function wipeX(s,key){ wipeIdle(); if(!s||!s.p||s.p.length<2||s.erase||s.line) r
   if(WX&&Date.now()-WX.t<5000&&WX.sg!==sg){ var k0=WX.k; WX=null; pageX([k0,key]); return; } WX={t:Date.now(),sg:sg,k:key}; }
 function wipeAll(xk){ var ks=Object.keys(STK); if(!ks.length||!SREF) return; var up={}, keep={}; ks.forEach(function(k){ up[k]=null; if(xk.indexOf(k)<0&&STK[k]) keep[k]=enc(STK[k]); });
   var pg=curPage(); try{ if(Object.keys(keep).length) SREF.parent.parent.child('wipe/'+(pg?pg.id:'x')+'/'+Date.now()).set(keep); }catch(e){}
-  SREF.update(up); MINE=[]; actRec(null,keep); try{ bbG('wipe',{n:ks.length}); }catch(e){} msg('이 쪽 글씨를 모두 지웠습니다 · 되돌리기를 누르면 되살아나요',2500); }
+  SREF.update(up); MINE=[]; actRec(null,keep); actClr(); try{ bbG('wipe',{n:ks.length}); }catch(e){} msg('이 쪽 글씨를 모두 지웠습니다 · 되돌리기를 누르면 되살아나요',2500); }
 function clearPage(){
   var ks=Object.keys(STK).filter(function(k){ return STK[k].a===ROLE; });
   if(!ks.length){ msg('이 쪽에 지울 내 글씨가 없습니다'); return; }
-  var up={}, keep={}; ks.forEach(function(k){ up[k]=null; keep[k]=enc(STK[k]); }); actRec(null,keep); try{ bbG('era',{n:ks.length}); }catch(e){} ERAB={r:String(SREF),v:keep,k:MINE.slice()}; SREF.update(up); MINE=[]; msg('내 글씨를 다 지웠습니다 · 되돌리기를 누르면 되살아나요',2200);
+  var up={}, keep={}; ks.forEach(function(k){ up[k]=null; keep[k]=enc(STK[k]); }); actRec(null,keep); actClr(); try{ bbG('era',{n:ks.length}); }catch(e){} ERAB={r:String(SREF),v:keep,k:MINE.slice()}; SREF.update(up); MINE=[]; msg('내 글씨를 다 지웠습니다 · 되돌리기를 누르면 되살아나요',2200);
 }
 function delPage(){
   if(!delPage.ok){ delPage.ok=1; msg('한 번 더 누르면 이 페이지를 삭제합니다 (지운 쪽에 보관)',2500); setTimeout(function(){ delPage.ok=0; },2500); return; }
