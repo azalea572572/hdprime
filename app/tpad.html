@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T02:49"><script src="gs.js?202612210249"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T02:54"><script src="gs.js?202612210254"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -219,9 +219,9 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612210249&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612210249&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612210249&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612210254&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612210254&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612210254&tv=&in=1&gt='+encodeURIComponent(GT);
   NBOK={f1:0,f2:0}; clearTimeout(load.w); load.w=setTimeout(nbWatch,30000);
 }
 /* 12-16 · 검사관 「답지 칸이 새로 열린 뒤 멈춤」 · 칸(공책 f2 · 답지 f1)이 열리면 nb_ok 를 보냄 → 30초 안에 안 오면 그 칸만 한 번 더 엶 */
@@ -231,7 +231,7 @@ function nbWatch(){ ['f1','f2'].forEach(function(id){ if(!NBOK[id]){ var f=$(id)
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612210249&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612210254&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
@@ -271,9 +271,10 @@ function doOut(){ var b=$('out'); wkClose(); if(b.disabled) return; b.disabled=t
 /* ===== 12-08 · 맨 위 요청 줄 (원장님 「제일 위칸에 숙제 승인이랑 질문 테스트 들은 위에 올라와야」)
    아이 공책 칸(②)이 아이들 요청을 모아 위로 보냄(note hp_rq) → 여기 동그란 단추 · 누르면 그 아이 공책으로(note hp_go) */
 function bc(w,m){ try{ w.postMessage(m,'*'); }catch(e){} try{ for(var i=0;i<w.frames.length;i++) bc(w.frames[i],m); }catch(e){} }
+function lvSt(x){ var a=[]; if(x.cl){ a.push('숙제'+(x.ps===2?'✓':(x.ps?'?':'○'))); if(x.fr) a.push('하원 '+x.fr); a.push('다음'+(x.ns===2?'✓':(x.ns?'?':'○'))); if(x.to) a.push('하원함'); } var r=(x.gr?'<b style="color:#FFD4D0">♥채점</b>':'')+(x.ak?(x.gr?' ':'')+'<b style="color:#FFE9A8">★질문</b>':''); if(!a.length&&!r) return ''; return '<span style="margin-left:5px;font-size:.82em;font-weight:800;opacity:.95">('+a.join(' · ')+(a.length&&r?' · ':'')+r+')</span>'; }   /* 12-21 · ○ 아직 · ? 아이가 적음 · ✓ 선생님 확인 */
 var RQ=[], RQN={hw:'숙제 승인',q:'질문',ts:'테스트',an:'답지 승인',ck:'숙제 체크해 주세요',ap:'오늘 숙제 체크·승인',gr:'채점',ak:'질문'};
 function rqDraw(){
-  $('rq').innerHTML=RQ.map(function(x,i){ var nm=String(x.name||'').replace(/[<&"]/g,''); if(x.k==='lv') return '<button class="lv'+(x.on?' on':'')+'" data-i="'+i+'">'+nm+(x.gr?'<span class="rb">채점</span>':'')+(x.ak?'<span class="rb">질문</span>':'')+' <span data-x="'+i+'" style="display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#fff;color:#C62828;font-weight:900">✕</span></button>'; return '<button class="'+x.k+'" data-i="'+i+'">'+(x.no?x.no+'. ':'')+nm+' · '+RQN[x.k]+(x.n>1?' '+x.n:'')+'</button>'; }).join('');   /* 12-16 · lv = 지금 공책을 연 아이 이름 · 누르면 그 아이 공책 + 동기화 */
+  $('rq').innerHTML=RQ.map(function(x,i){ var nm=String(x.name||'').replace(/[<&"]/g,''); if(x.k==='lv') return '<button class="lv'+(x.on?' on':'')+'" data-i="'+i+'">'+nm+lvSt(x)+' <span data-x="'+i+'" style="display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#fff;color:#C62828;font-weight:900">✕</span></button>'; return '<button class="'+x.k+'" data-i="'+i+'">'+(x.no?x.no+'. ':'')+nm+' · '+RQN[x.k]+(x.n>1?' '+x.n:'')+'</button>'; }).join('');   /* 12-16 · lv = 지금 공책을 연 아이 이름 · 누르면 그 아이 공책 + 동기화 */
 }
 $('rq').onclick=function(e){ var xb=e.target.closest('[data-x]'); if(xb){ var y=RQ[+xb.getAttribute('data-x')]; if(y&&y.key) bc($('f2').contentWindow,{note:'hp_kick',key:y.key}); return; } var b=e.target.closest('[data-i]'); if(!b) return; var x=RQ[+b.getAttribute('data-i')]; if(!x) return;
   if(TAB!=='nb'){ TAB='nb'; FULL=''; draw(); }
