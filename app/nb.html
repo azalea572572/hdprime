@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T06:41"><script src="gs.js?202612210641"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T07:33"><script src="gs.js?202612210733"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1209,15 +1209,16 @@ function fbUp(f,n,x){ var k=f+'|'+n; if(!FBMISS[k]||FBUPD[k]||!x) return; FBUPD[
   .catch(function(){}); }   /* 12-11 · 사진 쪽(ph-…)은 늘 서울 저장소 */
 function fbstGet(f,n){ return fbstBlob(f,n).then(function(bl){ if(bl) bgPut(f,n,bl); return bl; }); }
 var FBSTW=0; function fbstWhy(f,n,w){ if(RR&&FBSTW<25){ FBSTW++; try{ RR.child('fbstlog').push({why:w,f:String(f).slice(0,8),n:n,r:ROLE,t:Date.now()}); }catch(e){} } }   /* 12-10 · 쪽마다 어느 길로 받는지 */
-var FBSTE=0; function fbstErr(f,n,w){ if(String(w).indexOf('http 404')<0){ FBDEAD=Date.now(); }   /* 12-12 · 원장님 「서울 저장소를 다시 전체로」 · 한 번 막혀도 30초만 예전 길 · 그 뒤 다시 서울 */   /* 12-10 · 서울 길이 막히면(사파리 Load failed) 이 공책은 바로 예전 길로 · 두 번 기다리지 않게 */
+var FBSTE=0; function fbstErr(f,n,w){ if(String(w).indexOf('http 404')<0&&String(w)!=='no user'){ FBDEAD=Date.now(); }   /* 12-12 · 원장님 「서울 저장소를 다시 전체로」 · 한 번 막혀도 30초만 예전 길 · 그 뒤 다시 서울 */   /* 12-10 · 서울 길이 막히면(사파리 Load failed) 이 공책은 바로 예전 길로 · 두 번 기다리지 않게 */
   if(RR&&FBSTE<10){ FBSTE++; try{ RR.child('fbstlog').push({err:String(w).slice(0,120),f:String(f).slice(0,8),n:n,r:ROLE,t:Date.now()}); }catch(e){} } return null; }   /* 12-10 · 서울 길을 못 탈 때 까닭 적기 */
+function fbUser6(){ return new Promise(function(ok){ var t0=Date.now(); (function lp(){ var u=null; try{ u=firebase.auth().currentUser; }catch(e){} if(u) return ok(u); if(Date.now()-t0>6000) return ok(null); setTimeout(lp,150); })(); }); }
 function fbstBlob(f,n){
   var t0=Date.now(), p='academies/hd/books/'+f+'/p'+('000'+n).slice(-4)+'.jpg';
-  var u=null; try{ u=firebase.auth().currentUser; }catch(e){}
-  if(!u) return Promise.resolve(fbstErr(f,n,'no user'));
+  /* 12-21 · 원장님 「건병이 답지 늦게 뜹니다」 · 공책을 새로 연 직후 서울 로그인이 덜 끝나면 「no user」로 30초 동안 서버 길(한 장 5초)로 가던 것 → 로그인을 6초까지 기다림 */
+  return fbUser6().then(function(u){ if(!u) return fbstErr(f,n,'no user');
   return u.getIdToken().then(function(t){
-    return fetch('https://firebasestorage.googleapis.com/v0/b/heungdeok-prime-seoul/o/'+encodeURIComponent(p)+'?alt=media',{headers:{Authorization:'Firebase '+t}}); })
-  .then(function(r){ if(r.status===404) FBMISS[f+'|'+n]=1; return r.ok?r.blob():fbstErr(f,n,'http '+r.status); })
+    return fetch('https://firebasestorage.googleapis.com/v0/b/heungdeok-prime-seoul/o/'+encodeURIComponent(p)+'?alt=media',{headers:{Authorization:'Firebase '+t}}); }); })
+  .then(function(r){ if(!r||!r.status) return null; if(r.status===404) FBMISS[f+'|'+n]=1; return r.ok?r.blob():fbstErr(f,n,'http '+r.status); })
   .then(function(bl){ if(!bl||bl.size<100) return null;
     if(RR&&FBSTN<30){ FBSTN++; try{ RR.child('fbstlog').push({n:n,ms:Date.now()-t0,kb:Math.round(bl.size/1024),r:ROLE,t:Date.now()}); }catch(e){} }
     return bl; })
