@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T02:18"><script src="gs.js?202612210218"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T02:43"><script src="gs.js?202612210243"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1360,7 +1360,7 @@ function barFold(tog){ if(!BARF){ try{ document.body.classList.remove('barm'); v
   else if(m==='1'||m==='0') b.classList.toggle('barm',m==='1');
   else { b.classList.remove('barm'); if(bar.offsetHeight>118) b.classList.add('barm'); }
   try{ fit(); }catch(e){} }catch(e){} }
-window.addEventListener('resize',function(){ setTimeout(function(){ barFold(0); },300); });
+window.addEventListener('resize',function(){ setTimeout(function(){ if(typeof kbdCls==='function'&&kbdCls()) return; barFold(0); },300); });
 /* 12-17 밤 · 펜입력_설계_1217 · INP2 = 새 손 판정(손바닥 이름표·되돌리기·펜 뗀 뒤 0.6초·한 손 옮기기 1초) · false면 v733 그대로 */
 var WIDE=null, IGN=[], PJOIN=false;   /* 12-18 v744 뒤 · 원장님 「글씨 붙음 또」 · 기록: 빨리 쓸 때 다른 획도 0.06~0.16초·7~26px 로 떨어져 꺾임과 구별 안 됨 → 이어쓰기 끔(스위치) */   /* 12-18 v739 뒤 · 원장님 「엄지 처음엔 안 잡히고 톡톡톡 하면 잡힘」 · 기록: 엄지가 104로 닿으면 말없이 버려져 검지 하나만 움직임 → 100~124 손은 0.25초 기다렸다 두 번째 손가락이 오면 확대 손가락으로 */
 var INP2=true, PW=100, PWM=146,   /* 12-20 · 기록: 12-18·19 이틀 아이 확대 474번이 「손바닥」으로 되돌려짐(시온 146·건병 85·단아 74·유나 65) · 진짜 손바닥은 146 넘게 거의 없음 → 닿은 뒤 넓어짐은 146부터 */   /* 12-18 v737 뒤 · 힘 뺀 엄지는 닿는 순간부터 83 → 손바닥은 104부터 */ PG=600,   /* 12-18 · 원장님 「엄지·검지로 힘 빼고 확대가 잘 안 됨」 · 기록: 엄지가 63→83으로 넓어져 손바닥으로 잡혀 23번 되돌려짐 → 닿은 뒤 넓어짐은 104부터만 손바닥 */ RBL=false, PCAL={x:0,y:0}; try{ var pc0=JSON.parse(localStorage.getItem('nb_pcal')||'null'); if(pc0&&isFinite(pc0.x)&&isFinite(pc0.y)) PCAL=pc0; }catch(e){}
@@ -1688,7 +1688,9 @@ document.addEventListener('touchmove',function(e){ if(!e.target.closest('#bar,#l
 document.addEventListener('contextmenu',function(e){ if(!e.target.closest('input,textarea')) e.preventDefault(); });   /* 12-01 · 길게 누르기 메뉴(주소 복사·새 탭) 막기 */
 /* 11-27 · 아이패드 사파리가 앱 확대와 함께 화면 자체를 확대하며 떨던 것 막기 */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ e.preventDefault(); },{passive:false}); });
-window.addEventListener('resize',function(){ fit(); });
+function kbdCls(){ var a=document.activeElement; return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest&&a.closest('.clsr,#clsA,#clsp,#cls')); }   /* 12-21 · 원장님 「이유를 누를 때마다 화면이 깜박」 · 알림판 칸에 적는 동안 자판이 올라와 화면 크기가 바뀌어도 공책을 다시 맞추지 않음 */
+window.addEventListener('resize',function(){ if(kbdCls()) return; fit(); });
+document.addEventListener('focusout',function(e){ var t=e.target; if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)&&t.closest&&t.closest('.clsr,#clsA,#clsp,#cls')) setTimeout(function(){ if(!kbdCls()) fit(); },450); });
 
 /* ── 단추 (애플펜슬로 눌러도 되게 · 누른 단추에서 떼면) ── */
 var BD=null;
@@ -2712,7 +2714,7 @@ setInterval(function(){ try{ stkTick(); }catch(e){} },700);
 function alimBadge(){ var b=$('clsb'); if(!b||!alimOn()) return; var v=CLS.v||{}, I=CLS.info||{}, left=0; if(!v.prevOk) left++; if(!v.nextOk) left++; if(!I.tout) left++;
   b.textContent=left?('알림 '+left):'알림 ✓'; b.classList.toggle('dn',!left); }   /* 12-21 · 남은 할 일 수 */
 function alimGate(kid,al,v){ try{ alimBadge(); }catch(e){} var K=$('clsK'), A=$('clsA'); if(!K||!A) return;
-  K.style.display=(al&&kid)?'flex':'none'; A.style.display=(al&&!kid)?'block':'none'; if(!al) return;
+  K.style.display='none';   /* 12-21 · 원장님 「알림 기록에 채점해주세요 질문있어요 버튼은 필요 없습니다」 · 위 줄 📌 단추만 */ A.style.display=(al&&!kid)?'block':'none'; if(!al) return;
   if(kid){ var lk1=!!v.prevOk||!!v.prev, lk2=!v.prevOk||!!v.nextOk;   /* 하나씩 · 지난 숙제는 선생님 확인 뒤 잠김 · 오늘 숙제는 확인 뒤에 열림 */
     [].forEach.call(document.querySelectorAll('#clsP [data-p]'),function(b){ b.disabled=lk1; b.style.opacity=lk1?.6:1; });
     $('clsN').disabled=lk2; $('clsS').disabled=lk2; $('clsN').style.opacity=$('clsS').style.opacity=lk2?.5:1;
