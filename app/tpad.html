@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T13:20"><script src="gs.js?202612211320"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T13:29"><script src="gs.js?202612211329"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -66,7 +66,7 @@ body.port #sp span{width:50px;height:3px}
 /* 12-08 · 위 탭 「수학 공책」「답지 모음」 · 요청 줄 · 연습장(스프링 노트) */
 .tab{height:30px;border-radius:8px;font-size:14px;font-weight:900;background:#141A33;color:#9AA3C0;border:1.5px solid #2E3D80;padding:0 10px;white-space:nowrap}
 .tab.on{background:#C8A84B;color:#141A33;border-color:#C8A84B}
-#rq{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+#rq{flex:1;min-width:0;display:flex;gap:5px;flex-wrap:wrap;row-gap:4px;white-space:nowrap;scrollbar-width:none}   /* 12-21 · 점검 ① 두 줄까지 (밖으로 숨지 않게) */
 #rq::-webkit-scrollbar{display:none}
 #rq button{flex-shrink:0;height:28px;border-radius:14px;border:0;font-size:13px;font-weight:900;padding:0 11px}
 #rq .hw{background:#2ECC71;color:#0D2A18}
@@ -219,9 +219,9 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612211320&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612211320&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612211320&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612211329&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612211329&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612211329&tv=&in=1&gt='+encodeURIComponent(GT);
   NBOK={f1:0,f2:0}; clearTimeout(load.w); load.w=setTimeout(nbWatch,30000);
 }
 /* 12-16 · 검사관 「답지 칸이 새로 열린 뒤 멈춤」 · 칸(공책 f2 · 답지 f1)이 열리면 nb_ok 를 보냄 → 30초 안에 안 오면 그 칸만 한 번 더 엶 */
@@ -231,7 +231,7 @@ function nbWatch(){ ['f1','f2'].forEach(function(id){ if(!NBOK[id]){ var f=$(id)
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612211320&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612211329&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
@@ -275,9 +275,9 @@ function lvSt(x){ var a=[], g=function(k,t,c){ return '<span data-g="'+k+'" styl
 var RQ=[], RQN={hw:'숙제 승인',q:'질문',ts:'테스트',an:'답지 승인',ck:'알림 승인',ap:'알림 승인',gr:'채점',ak:'질문'};
 function rqH(){ var t=$('top'); if(!t) return; var hh=Math.max(40,t.offsetHeight); if(hh!==rqH.h){ rqH.h=hh; document.documentElement.style.setProperty('--toph',hh+'px'); try{ window.dispatchEvent(new Event('resize')); }catch(e){} } }   /* 12-21 · 위 줄이 두 줄이 되면 아래 칸을 그만큼 내림 */
 function rqDraw(){
-  $('rq').innerHTML=RQ.map(function(x,i){ var nm=String(x.name||'').replace(/[<&"]/g,''); if(x.k==='lv') return '<button class="lv'+(x.on?' on':'')+'" data-i="'+i+'">'+nm+' <span data-x="'+i+'" style="display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#fff;color:#C62828;font-weight:900">✕</span></button>'; return '<button class="'+x.k+'" data-i="'+i+'">'+(x.no?x.no+'. ':'')+nm+(/^(ck|ap|gr|ak)$/.test(x.k)?' ':' · ')+RQN[x.k]+(x.n>1?' '+x.n:'')+'</button>'; }).join('');   /* 12-16 · lv = 지금 공책을 연 아이 이름 · 누르면 그 아이 공책 + 동기화 */
+  var G={}, RQ2=[]; RQ.forEach(function(x){ if(/^(ck|ap|gr|ak)$/.test(x.k)){ var g=G[x.key]; if(!g){ g=G[x.key]={k:x.k,key:x.key,name:x.name,ks:{},grp:1}; RQ2.push(g); } g.ks[x.k]=1; if(x.k==='ap') g.k='ap'; } else RQ2.push(x); }); RQ=RQ2;   /* 12-21 · 점검 ① 원장님 「아이 한 명 = 빨간 단추 하나」 · 누르면 그 아이 알림판 */ $('rq').innerHTML=RQ.map(function(x,i){ if(x.grp){ var nm0=String(x.name||'').replace(/[<&"]/g,''); return '<button class="'+x.k+'" data-i="'+i+'">'+nm0+' '+(x.ks.gr?'♥':'')+(x.ks.ak?'★':'')+((x.ks.ck||x.ks.ap)?'알림':'')+'</button>'; } var nm=String(x.name||'').replace(/[<&"]/g,''); if(x.k==='lv') return '<button class="lv'+(x.on?' on':'')+'" data-i="'+i+'">'+nm+'</button>'; return '<button class="'+x.k+'" data-i="'+i+'">'+(x.no?x.no+'. ':'')+nm+(/^(ck|ap|gr|ak)$/.test(x.k)?' ':' · ')+RQN[x.k]+(x.n>1?' '+x.n:'')+'</button>'; }).join('');   /* 12-16 · lv = 지금 공책을 연 아이 이름 · 누르면 그 아이 공책 + 동기화 */
 }
-$('rq').onclick=function(e){ var xb=e.target.closest('[data-x]'); if(xb){ var y=RQ[+xb.getAttribute('data-x')]; if(y&&y.key) bc($('f2').contentWindow,{note:'hp_kick',key:y.key}); return; } var b=e.target.closest('[data-i]'); if(!b) return; var x=RQ[+b.getAttribute('data-i')]; if(!x) return; var gb=e.target.closest('[data-g]'); if(gb) x={key:x.key,k:gb.getAttribute('data-g')};   /* 12-21 · 괄호 안 항목을 누르면 그 일로 */
+$('rq').onclick=function(e){ var xb=e.target.closest('[data-x]'); if(xb){ var y=RQ[+xb.getAttribute('data-x')]; if(y&&y.key) bc($('f2').contentWindow,{note:'hp_kick',key:y.key}); return; } var b=e.target.closest('[data-i]'); if(!b) return; var x=RQ[+b.getAttribute('data-i')]; if(!x) return; var gb=e.target.closest('[data-g]'); if(gb) x={key:x.key,k:gb.getAttribute('data-g')}; if(x.grp) x={key:x.key,k:(x.ks.ck?'ck':x.ks.ap?'ap':x.ks.gr?'gr':'ak')};   /* 12-21 · 괄호 안 항목을 누르면 그 일로 */
   if(TAB!=='nb'){ TAB='nb'; FULL=''; draw(); }
   if(FULL==='p1'){ FULL=''; draw(); }
   bc($('f2').contentWindow,{note:'hp_go',key:x.key,kind:x.k,qid:x.qid||''}); };
