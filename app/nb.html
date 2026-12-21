@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-20T03:18"><script src="gs.js?202612200318"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T01:25"><script src="gs.js?202612210125"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2686,7 +2686,8 @@ function alimMsg(v){ var I=v.info||CLS.info||{}, L=['[흥덕프라임] '+(NAME||
   L.push('지난 숙제 · '+(v.prev||'체크 안 함')); L.push('이번 숙제 · '+(v.next||'-')); return L.join(String.fromCharCode(10)); }
 function alimTodo(){ var v=CLS.v||{}, I=CLS.info, pg=curPage(), L=[], bd=(I&&I.board)?'<div style="white-space:pre-wrap;background:#F6F1E1;border:1px solid #E4D3A0;border-radius:10px;padding:10px 12px;margin:6px 0 4px;font-size:15px;line-height:1.55;color:#141A33">'+String(I.board).replace(/[<&]/g,'')+'</div>':'';   /* 12-20 · 알림판 지침(원장님 글) */
   L.push([!!v.prevOk,'지난 숙제 체크'+(v.prev?' · '+v.prev:'')+(v.prev&&!v.prevOk?' · 선생님 확인 기다리는 중':'')]);
-  L.push([false,'오늘 공부'+(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/[<&]/g,'')+'」 '+(+pg.n||'')+'쪽부터':'')]);
+  L.push([false,'지난번 개념서 별표 문제 다시 풀기']);   /* 12-21 · 원장님 「지난 숙제 체크 → 지난번 개념서 별표 문제 다시 풀고 → 진도 나가기」 */
+  L.push([false,'진도 나가기'+(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/[<&]/g,'')+'」 '+(+pg.n||'')+'쪽부터':'')]);
   L.push([!!v.nextOk,'오늘 숙제 적기'+(v.next?' · '+String(v.next).replace(/[<&]/g,''):'')+(v.next&&!v.nextOk?' · 선생님 승인 기다리는 중':'')]);
   L.push([!!(I&&I.tout),'하원'+(I&&I.from?' · '+I.from+'부터 가능':'')]);
   return bd+((I&&I.late)?'<div style="color:#C0392B;font-weight:800;font-size:15px;margin:4px 0">지각 '+I.late+'분 → 하원 '+I.add+'분 늦춰짐'+(I.lateWhy?'':' (연락 없음 · 두 배)')+'</div>':'')+'<div style="margin:8px 0 6px;font-weight:900;color:#1B2A6B;font-size:16px">오늘 할 일 순서</div>'+L.map(function(x,i){ return '<div style="display:flex;gap:8px;align-items:center;font-size:16px;margin:5px 0;color:'+(x[0]?'#1E8E4E':'#141A33')+'"><b style="width:24px;height:24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:'+(x[0]?'#1E8E4E':'#1B2A6B')+';color:#fff">'+(x[0]?'✓':(i+1))+'</b><span>'+x[1]+'</span></div>'; }).join(''); }
@@ -2791,7 +2792,8 @@ function clsDraw(){ try{ hwmDraw(); }catch(e){}
   var o=$('clsO'); o.style.display=(kid&&GM==='k'&&(!al||(I&&I.outOn)))?'block':'none';   /* 12-20 · 알림판 하원 버튼(서버 ALIM.out) */
   if(!kid&&al&&KEY&&!CLS.info&&!clsDraw.tq){ clsDraw.tq=1; call('apiNbAlimInfo',[KEY],function(r){ clsDraw.tq=0; if(r&&r.ok){ CLS.info=r; clsDraw(); } }); }   /* 12-20 · 선생님도 그 아이 출석·하원 가능 시각을 읽음 */
   if(!kid&&!(al&&CLS.info)){ $('clsT').textContent=(NAME||'아이')+' · 숙제를 적어 줄 수 있어요'; return; }
-  if(I){ $('clsT').innerHTML='출석 '+(I.tin||'<span style="color:#C0392B">기록 없음</span>')+(I.from?' · 하원 <span style="color:#B8860B">'+I.from+'</span>부터 가능':'')+(I.tout?'<br>하원 '+I.tout+' 찍힘':''); }
+  var hm=function(t){ var m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])+'시 '+(+m[2])+'분':t; };   /* 12-21 · 원장님 「출석 10시 20분 · 하원 12시 20분 이후 가능」 */
+  if(I){ $('clsT').innerHTML='출석 '+(I.tin?hm(I.tin):'<span style="color:#C0392B">기록 없음</span>')+(I.from?' · 하원 <span style="color:#B8860B">'+hm(I.from)+'</span> 이후 가능':'')+(I.tout?'<br>하원 '+I.tout+' 찍힘':''); }
   var ready=!I||!I.from||clsNowMin()>=clsMin(I.from)||!!(I&&I.tout); if(al&&I&&I.outOn&&!v.nextOk&&!(I&&I.tout)) ready=false;   /* 12-20 · 오늘 숙제를 선생님이 승인해야 */
   alimGate(kid,al,v);
   o.disabled=false; o.dataset.ready=ready?'1':'';
