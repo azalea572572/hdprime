@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T03:19"><script src="gs.js?202612210319"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T03:24"><script src="gs.js?202612210324"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2616,11 +2616,14 @@ function rqSend(){
   Object.keys(TRQ).forEach(function(r){ L.push({k:'ts',key:TRQ[r].k.key,name:TRQ[r].k.name,at:TRQ[r].v.at}); });
   Object.keys(AREQ).forEach(function(r){ L.push({k:'an',key:AREQ[r].k.key,name:AREQ[r].k.name,at:AREQ[r].v.at}); });
   var nm0=clsNowMin(); Object.keys(CLK).forEach(function(r){ var c=CLK[r], v=c.v||{}, I=v.info||{}; if(!I.tin||I.tout) return;   /* 12-20 · 원장님 「온 지 30분 안에 숙제 체크해 주세요 깜박 · 하원 30분 전부터 오늘 숙제 체크·승인 깜박」 · 승인될 때까지 */
-    if(!v.prevOk) L.push({k:'ck',key:c.k.key,name:c.k.name,at:0});
-    else if(!v.nextOk&&I.from&&nm0>=clsMin(I.from)-30) L.push({k:'ap',key:c.k.key,name:c.k.name,at:0}); });
+    var d0=new Date(); d0.setHours(0,0,0,0); var tms=function(hm){ return d0.getTime()+clsMin(hm)*60000; };   /* 12-21 · 원장님 「버튼이 뜬 순서대로 빨강」 */
+    if(!v.prevOk) L.push({k:'ck',key:c.k.key,name:c.k.name,at:tms(I.tin)});
+    else if((!v.nextOk||!v.msgOk)&&I.from&&nm0>=clsMin(I.from)-30) L.push({k:'ap',key:c.k.key,name:c.k.name,at:tms(I.from)-1800000}); });   /* 하원 30분 전 · 오늘 숙제+카톡 확인까지 */
+  Object.keys(GRQ).forEach(function(r){ L.push({k:'gr',key:GRQ[r].k.key,name:GRQ[r].k.name,at:GRQ[r].v.at||0}); });
+  Object.keys(AKQ).forEach(function(r){ L.push({k:'ak',key:AKQ[r].k.key,name:AKQ[r].k.name,at:AKQ[r].v.at||0}); });
+  L=L.map(function(x,i){ x.o=i; return x; }).sort(function(a,b){ return ((a.at||0)-(b.at||0))||(a.o-b.o); });   /* 요청은 먼저 뜬 순서 · 초록 이름은 맨 뒤 */
   if(!AFOL) kidsSorted().forEach(function(k){ if(k.board||!KLIVE[k.key]) return; var x={k:'lv',key:k.key,name:k.name,on:k.key===KEY?1:0,gr:GRQ[k.room]?1:0,ak:AKQ[k.room]?1:0}, c=CLK[k.room]; if(c){ var v=c.v||{}, I=v.info||{}; x.ps=v.prevOk?2:(v.prev?1:0); x.ns=v.nextOk?2:(v.next?1:0); x.fr=I.from||''; x.to=I.tout?1:0; x.cl=1; } L.push(x); });   /* 12-21 · 원장님 「초록 이름 옆 괄호에 숙제·하원·다음 숙제·질문·채점」 */
-  Object.keys(GRQ).forEach(function(r){ if(!KLIVE[GRQ[r].k.key]) L.push({k:'gr',key:GRQ[r].k.key,name:GRQ[r].k.name,at:GRQ[r].v.at}); });
-  Object.keys(AKQ).forEach(function(r){ if(!KLIVE[AKQ[r].k.key]) L.push({k:'ak',key:AKQ[r].k.key,name:AKQ[r].k.name,at:AKQ[r].v.at}); });   /* 12-16 · 원장님 「공책 위에 지금 접속한 아이들 이름 · 누르면 바로 동기화까지」 */
+   /* 12-16 · 원장님 「공책 위에 지금 접속한 아이들 이름 · 누르면 바로 동기화까지」 */
   var m={note:'hp_rq',list:L}, w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage(m,'*'); }catch(e){} }
 }
 function drawAreq(){
