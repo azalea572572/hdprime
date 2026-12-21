@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T12:07"><script src="gs.js?202612211207"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T12:12"><script src="gs.js?202612211212"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1139,7 +1139,7 @@ var BGERR={}, BGORD=[];
 function bgKeep(k,im){ var pv=BG[k]; if(pv&&pv!==im&&pv.src&&pv.src.indexOf('blob:')===0) try{ URL.revokeObjectURL(pv.src); }catch(e){} BG[k]=im; BGORD=BGORD.filter(function(x){ return x!==k; }); BGORD.push(k);
   var ck=''; try{ var cpg=curPage(); if(cpg&&cpg.f) ck=cpg.f+'|'+cpg.n; }catch(e){}   /* 12-15 오후 · 원장님 「아이 공책 화면이 없어져요」 · 지금 보는 쪽 그림은 버리지 않고 · 패드 메모리를 아끼려 4장만 */
   var BGMX=4; try{ if(typeof KG!=='undefined'&&KG&&KG.kids) BGMX=Math.max(4,KG.kids.length*2+2); }catch(e){}   /* 12-19 · 원장님 「미러링 바닥 화면이 날아가요」 · 왜: 미러링은 아이 4~6명 쪽을 한꺼번에 그리는데 그림을 4장만 기억 → 서로 밀어내 바닥이 지워졌다 다시 받음 · 미러링은 아이 수×2+2장 */
-  while(BGORD.length>BGMX){ var ok0=BGORD.shift(); if(ok0===ck){ BGORD.push(ok0); ok0=BGORD.shift(); } var o0=BG[ok0]; if(o0&&o0.src&&o0.src.indexOf('blob:')===0) try{ URL.revokeObjectURL(o0.src); }catch(e){} delete BG[ok0]; } }
+  while(BGORD.length>BGMX){ var ok0=BGORD.shift(); if(ok0===ck){ BGORD.push(ok0); ok0=BGORD.shift(); } var o0=BG[ok0]; if(o0&&o0.src&&o0.src.indexOf('blob:')===0) try{ URL.revokeObjectURL(o0.src); }catch(e){} if(o0&&o0._s){ try{ o0._s.width=o0._s.height=0; }catch(e){} o0._s=null; } delete BG[ok0]; } }
 function pdfDrop(id){ delete DOCS[id]; try{ caches.open('nbpdf').then(function(c){ c.delete('/f/'+id); }).catch(function(){}); }catch(e){} }
 function pageRender(id, n, room){
   return getDoc(id, room).then(function(doc){
@@ -3309,14 +3309,14 @@ function mirPick(){ var d=$('mirpk'); if(!d){ d=document.createElement('div'); d
   [].forEach.call(d.querySelectorAll('button'),function(b){ var m=b.getAttribute('data-m'), on=m.charAt(0)==='c'?(+m.slice(1)===kgCols()):m===mirMode(); if(m.charAt(0)==='c') b.style.minWidth='90px'; b.style.background=on?'#C8A84B':'#1B2A6B'; b.style.color=on?'#141A33':'#fff'; });
   d.style.display='flex'; clearTimeout(mirPick.t); mirPick.t=setTimeout(function(){ d.style.display='none'; },6000); }
 document.addEventListener('click',function(e){ if(MIR&&!MIR.m&&!e.target.closest('#mirpk')) mirPick(); });
-function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big');
+function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big'); setInterval(function(){ if(KG) kgFree(); },300000);   /* 12-21 · 원장님 「계속 비워야」 · 5분마다 */
   /* 12-16 · 검사관 「미러링이 왜 멈췄는지 기록이 없음」 · 미러링도 블랙박스(r/<원장 칸>/log/날짜/기기)에 열림·끊김·마지막 그린 시각 · 서버와 40초 넘게 끊기면 스스로 ↻ */
   try{ BB.start(DB.ref('r/'+(MIR.mb||MIR.b))); BB.log('mir',{n:+n}); var off0=0; DB.ref('.info/connected').on('value',function(s){ if(s.val()){ off0=0; } else if(!off0){ off0=Date.now(); } });
     setInterval(function(){ if(off0&&Date.now()-off0>40000){ try{ BB.log('mir_re',{off:Date.now()-off0,lp:KG&&KG.lp?Math.round((Date.now()-KG.lp)/1000):-1}); }catch(e){} setTimeout(function(){ location.reload(); },2500); off0=0; } },10000);
     setInterval(function(){ try{ if(KG) BB.log('mir_ok',{lp:KG.lp?Math.round((Date.now()-KG.lp)/1000):-1,k:kgShown().length}); }catch(e){} },600000); }catch(e){}   /* 12-15 · 원장님 「미러링 너무 느려요 · 입히는 대로 바로」 · 왜: 수학 아이 전부(수십 명)의 필기를 늘 받고 있었음 → 자리에 앉힌 아이만 받음 */
   DB.ref('r/'+(MIR.mb||MIR.b)+'/mirc').on('value',function(s){ KG.c=s.val()||{}; kgDraw(); });
   DB.ref('r/'+(MIR.mb||MIR.b)+'/mir').on('value',function(s){ KG.sel=s.val()||{}; var mine=Object.keys(KG.sel).filter(function(r){ return KG.sel[r].n===KG.n; });
-    KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ o.R.child('grq').off(); o.R.child('ask').off(); o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
+    KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ if(o.tc0){ o.tc0.width=o.tc0.height=0; o.tc0=null; } }catch(e){} try{ o.R.child('grq').off(); o.R.child('ask').off(); o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
     mine.forEach(function(r){ if(!KG.kids.some(function(o){ return o.r===r; })) kgAdd(KG.sel[r].nm||'',r); }); kgDraw(); });
   setInterval(kgDraw,5000); kgDraw(); }   /* 12-15 · 1초마다 다시 그리던 것을 5초로 (발열) · 필기·자리 바뀜은 그때그때 바로 */
 /* 12-16 20:2x · 원장님 「시범 선생님이 아니라 원장샘 알파샘 베타샘」 */
@@ -3350,11 +3350,15 @@ function kgPrev(n){ kgPrevOff(); var d=document.createElement('div'); d.id='kgpv
   KG={n:n,kids:[],sel:MTV||{},c:MTC||{},raf:0,g:cv.getContext('2d'),cv:cv,pv:1}; var seen={};
   Object.keys(KG.sel).forEach(function(rm){ if(KG.sel[rm].n===n){ seen[rm]=1; kgAdd(KG.sel[rm].nm||'',rm); } });
   if(!Object.keys(seen).length) KIDS.forEach(function(k){ if(!k.board&&k.room) kgAdd(k.name,k.room); });
-  KG.iv=setInterval(function(){ if(KG&&KG.pv){ KG.sel=MTV||{}; KG.c=MTC||{}; Object.keys(KG.sel).forEach(function(rm){ if(KG.sel[rm].n===n&&!KG.kids.some(function(o){ return o.r===rm; })) kgAdd(KG.sel[rm].nm||'',rm); }); kgDraw(); } },1000);
+  KG.iv=setInterval(function(){ if(KG&&KG.pv&&!((KG.gc=(KG.gc||0)+1)%300)) kgFree();   /* 12-21 · 원장님 「미러링 화면을 계속 비워야 할 텐데 코드로」 · 5분마다 지금 안 보이는 그림판을 비움 */ if(KG&&KG.pv){ KG.sel=MTV||{}; KG.c=MTC||{}; Object.keys(KG.sel).forEach(function(rm){ if(KG.sel[rm].n===n&&!KG.kids.some(function(o){ return o.r===rm; })) kgAdd(KG.sel[rm].nm||'',rm); }); kgDraw(); } },1000);
   $('kgpvX').onclick=kgPrevOff; kgDraw(); }
 function kgPrevOff(){ if(!KG||!KG.pv) return; clearInterval(KG.iv); KG.kids.forEach(function(o){ try{ o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} }); KG=null; var d=$('kgpv'); if(d) d.remove(); }
 /* 12-15 · 원장님 「미러링 해상도가 별로 · 너무 늦어요」 → 교재 그림(3300px)을 한 번만 줄여 두고 그것을 그림(선명 · 매번 큰 그림을 줄이던 것이 느렸음) */
-function kgSmall(im){ if(im._s) return im._s; var w=Math.min(im.naturalWidth,2400), h=Math.round(im.naturalHeight*w/im.naturalWidth), t=document.createElement('canvas'); t.width=w; t.height=h; var x=t.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.drawImage(im,0,0,w,h); im._s=t; return t; }
+/* 12-21 · 원장님 캡처 「미러링 소율이 칸에 글씨만, 바닥 문제 없음」 · 왜: 아이 쪽마다 2400px 그림판(장당 약 30MB)을 만들고 버리지 않아 패드 그림 메모리가 넘치면 새 그림판이 빈 채로 그려짐 → 1400px로 줄이고, 그림을 버릴 때 그림판도 비움 · 그림판이 안 만들어지면 원본 그림 그대로 */
+function kgFree(){ try{ var S=kgShown(), keep={}; S.forEach(function(o){ if(o&&o.pg&&o.pg.f) keep[o.pg.f+'|'+o.pg.n]=1; });
+  Object.keys(BG).forEach(function(k){ var im=BG[k]; if(!keep[k]&&im&&im._s){ try{ im._s.width=im._s.height=0; }catch(e){} im._s=null; } });
+  KG.kids.forEach(function(o){ if(S.indexOf(o)<0&&o.tc0){ try{ o.tc0.width=o.tc0.height=0; }catch(e){} o.tc0=null; o.ck=''; } }); }catch(e){} }
+function kgSmall(im){ if(im._s&&im._s.width>1) return im._s; var w=Math.min(im.naturalWidth,1400), h=Math.round(im.naturalHeight*w/im.naturalWidth), t=document.createElement('canvas'); t.width=w; t.height=h; var x=t.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; if(!x){ return im; } x.drawImage(im,0,0,w,h); im._s=t; return t; }
 function kgDraw(){ if(!KG||KG.raf) return; KG.raf=requestAnimationFrame(function(){ KG.raf=0; kgPaint(); }); }
 /* 12-15 · 원장님 「앞에 놓은 아이가 제일 크게 · 세 명이면 맨 앞 아이가 두 칸」 · 칸 수보다 아이가 적으면 남는 칸을 맨 앞 아이에게 · 이름은 안 보이게 */
 function kgPaint(){ KG.lp=Date.now(); var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width, CH=CV.height, S=kgShown(), NK=S.length, NC0=Math.max(1,NK), U=[], NC, hh=Math.round(CH*0.06);
