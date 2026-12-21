@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T01:25"><script src="gs.js?202612210125"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T01:30"><script src="gs.js?202612210130"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2678,11 +2678,12 @@ function alimGate(kid,al,v){ var K=$('clsK'), A=$('clsA'); if(!K||!A) return;
     RR&&RR.child('grq').once('value',function(x){ $('clsGr').classList.toggle('on',!!x.val()); $('clsGr').textContent=x.val()?'채점 기다리는 중 (누르면 취소)':'채점해 주세요'; });
     RR&&RR.child('ask').once('value',function(x){ $('clsAk').classList.toggle('on',!!x.val()); $('clsAk').textContent=x.val()?'질문 기다리는 중 (누르면 취소)':'질문 있어요'; });
     return; }
+  try{ var I2=CLS.info; $('clsFt').textContent='하원 '+(I2&&I2.from?I2.from:'-')+' 이후'+(I2&&I2.fromBy?' (선생님 조절)':''); }catch(e){}
   $('clsPo').textContent=v.prevOk?'✓ 지난 숙제 확인함 (누르면 취소)':'지난 숙제 확인'+(v.prev?' · '+v.prev:''); $('clsPo').classList.toggle('on',!!v.prevOk);
   $('clsNo').textContent=v.nextOk?'✓ 오늘 숙제 승인함 (누르면 취소)':'오늘 숙제 승인'; $('clsNo').classList.toggle('on',!!v.nextOk);
   var mg=$('clsMg'); if(document.activeElement!==mg){ mg.value=v.msg||alimMsg(v); } $('clsMo').textContent=v.msgOk?'✓ 문자 승인함':'문자 승인'; $('clsMo').classList.toggle('on',!!v.msgOk); }
 function alimMsg(v){ var I=v.info||CLS.info||{}, L=['[흥덕프라임] '+(NAME||'')+' 하원 안내','등원 '+(I.tin||'-')+' · 하원 (하원 때 시각)'];
-  if(I.late) L.push('지각 '+I.late+'분 → '+I.add+'분 추가됨'+(I.why?'':' (연락 없음)'));
+  if(I.late) L.push('지각 '+I.late+'분 → '+I.add+'분 추가됨'+((I.add>I.late)?' (연락 없음)':''));
   L.push('지난 숙제 · '+(v.prev||'체크 안 함')); L.push('이번 숙제 · '+(v.next||'-')); return L.join(String.fromCharCode(10)); }
 function alimTodo(){ var v=CLS.v||{}, I=CLS.info, pg=curPage(), L=[], bd=(I&&I.board)?'<div style="white-space:pre-wrap;background:#F6F1E1;border:1px solid #E4D3A0;border-radius:10px;padding:10px 12px;margin:6px 0 4px;font-size:15px;line-height:1.55;color:#141A33">'+String(I.board).replace(/[<&]/g,'')+'</div>':'';   /* 12-20 · 알림판 지침(원장님 글) */
   L.push([!!v.prevOk,'지난 숙제 체크'+(v.prev?' · '+v.prev:'')+(v.prev&&!v.prevOk?' · 선생님 확인 기다리는 중':'')]);
@@ -2690,7 +2691,7 @@ function alimTodo(){ var v=CLS.v||{}, I=CLS.info, pg=curPage(), L=[], bd=(I&&I.b
   L.push([false,'진도 나가기'+(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/[<&]/g,'')+'」 '+(+pg.n||'')+'쪽부터':'')]);
   L.push([!!v.nextOk,'오늘 숙제 적기'+(v.next?' · '+String(v.next).replace(/[<&]/g,''):'')+(v.next&&!v.nextOk?' · 선생님 승인 기다리는 중':'')]);
   L.push([!!(I&&I.tout),'하원'+(I&&I.from?' · '+I.from+'부터 가능':'')]);
-  return bd+((I&&I.late)?'<div style="color:#C0392B;font-weight:800;font-size:15px;margin:4px 0">지각 '+I.late+'분 → 하원 '+I.add+'분 늦춰짐'+(I.lateWhy?'':' (연락 없음 · 두 배)')+'</div>':'')+'<div style="margin:8px 0 6px;font-weight:900;color:#1B2A6B;font-size:16px">오늘 할 일 순서</div>'+L.map(function(x,i){ return '<div style="display:flex;gap:8px;align-items:center;font-size:16px;margin:5px 0;color:'+(x[0]?'#1E8E4E':'#141A33')+'"><b style="width:24px;height:24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:'+(x[0]?'#1E8E4E':'#1B2A6B')+';color:#fff">'+(x[0]?'✓':(i+1))+'</b><span>'+x[1]+'</span></div>'; }).join(''); }
+  return bd+((I&&I.late)?'<div style="color:#C0392B;font-weight:800;font-size:15px;margin:4px 0">지각 '+I.late+'분 → 하원 '+I.add+'분 늦춰짐'+((I.add>I.late)?' (연락 없음 · 두 배)':'')+'</div>':'')+'<div style="margin:8px 0 6px;font-weight:900;color:#1B2A6B;font-size:16px">오늘 할 일 순서</div>'+L.map(function(x,i){ return '<div style="display:flex;gap:8px;align-items:center;font-size:16px;margin:5px 0;color:'+(x[0]?'#1E8E4E':'#141A33')+'"><b style="width:24px;height:24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:'+(x[0]?'#1E8E4E':'#1B2A6B')+';color:#fff">'+(x[0]?'✓':(i+1))+'</b><span>'+x[1]+'</span></div>'; }).join(''); }
 function clsYmd(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 function clsBtn(){ try{ tqWatch(); }catch(e){} var b=$('clsb'); if(!b) return; var on=!!RR&&((ROLE==='k'&&GM==='k')||ROLE==='t'); b.style.display=on?'':'none'; CLS.info=null; try{ document.body.classList.toggle('alim',on&&alimOn()); b.textContent=alimOn()?'알림':'숙제 관리'; }catch(e){} hwmDraw();
   if(on&&alimOn()&&ROLE==='k'&&!window.HPTEST){ var ak='alim_'+ROOM+'_'+clsYmd(); try{ if(!localStorage.getItem(ak)){ localStorage.setItem(ak,'1'); setTimeout(clsOpen,1500); } }catch(e){} }   /* 12-20 · 하루 처음 열 때 알림을 먼저 보여 줌 */
@@ -2708,6 +2709,7 @@ function clsOpen(){
       '<div id="clsH" style="font-size:14px;color:#5A6385;margin:2px 0 10px;min-height:18px"></div>'+
       '<div id="clsK" style="display:none;gap:8px;margin:4px 0 10px"><button class="clsc" id="clsGr" style="flex:1">채점해 주세요</button><button class="clsc" id="clsAk" style="flex:1">질문 있어요</button></div>'+
       '<div id="clsA" style="display:none;border-top:2px dashed #E4D3A0;padding-top:8px;margin:4px 0 10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="clsc" id="clsPo" style="flex:1">지난 숙제 확인</button><button class="clsc" id="clsNo" style="flex:1">오늘 숙제 승인</button></div>'+
+        '<div style="display:flex;gap:6px;align-items:center;margin:10px 0 0"><b style="color:#1B2A6B;font-size:15px;flex:1" id="clsFt">하원 시각</b><button class="clsc" data-fm="-10">-10분</button><button class="clsc" data-fm="10">+10분</button><button class="clsc" data-fm="0">처음대로</button></div>'+
         '<div style="font-weight:800;color:#1B2A6B;margin:10px 0 4px;font-size:15px">하원 문자 확인 (시범: 원장님만)</div><textarea id="clsMg" rows="6" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px;border:2px solid #D5D9E6;border-radius:10px;-webkit-user-select:text;user-select:text"></textarea><button class="clsc" id="clsMo" style="width:100%;margin-top:6px">문자 승인</button></div>'+
       '<button id="clsO" style="width:100%;font-size:20px;font-weight:900;padding:14px;border-radius:14px;border:0">하원하기</button>'+
       '<div id="clsM" style="text-align:center;font-size:15px;font-weight:800;color:#C0392B;margin-top:8px;min-height:20px"></div></div>';
@@ -2725,6 +2727,8 @@ function clsOpen(){
     $('clsNo').onclick=function(){ var v=CLS.v||{}, t=$('clsN').value.trim()||v.next; if(!t){ $('clsM').textContent='오늘 숙제가 비어 있어요'; return; } clsSet({next:t,nextOk:v.nextOk?null:Date.now()}); };
     $('clsMo').onclick=function(){ var t=$('clsMg').value.trim(); if(!t) return; clsSet({msg:t,msgOk:Date.now()}); msg('문자를 승인했어요 · 하원 때 나갑니다(시범: 원장님만)',2400); };
     $('clsMg').oninput=function(){ clsSet({msgOk:null}); };
+    [].forEach.call(d.querySelectorAll('[data-fm]'),function(b){ b.onclick=function(){ var I=CLS.info, n=+b.getAttribute('data-fm'); if(!KEY||!I) return; var t=''; if(n){ var m=clsMin(I.from)||clsNowMin(); m+=n; t=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); }
+      call('apiNbAlimFrom',[KEY,t],function(r){ if(r&&r.ok){ CLS.info=r; try{ clsSet({info:{tin:r.tin||'',from:r.from||'',late:r.late||0,add:r.add||0,why:r.lateWhy||'',tout:r.tout||''}}); }catch(e){} clsDraw(); msg('하원 '+(r.from||'')+' 이후 가능으로 바꿨어요',1800); } else msg((r&&r.msg)||'바꾸지 못했어요',1800); }); }; });   /* 12-21 · 선생님 하원 시각 조절 */
     $('clsO').onclick=clsOut; }
   d.style.display='flex'; $('clsN').value=CLS.v.next||''; $('clsM').textContent=''; CLS.info=CLS.info||null; clsDraw();
   if(ROLE==='k'&&GM==='k'&&KT){ $('clsT').textContent='출석 · 하원 시각을 불러오는 중이에요'; call('apiKgClass',[KT],function(r){ if(r&&r.ok){ CLS.info=r; try{ if(alimOn()) clsSet({info:{tin:r.tin||'',from:r.from||'',late:r.late||0,add:r.add||0,why:r.lateWhy||'',tout:r.tout||''}}); }catch(e){} } else $('clsM').textContent=(r&&r.msg)||''; clsDraw(); }); }
