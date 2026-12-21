@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T01:53"><script src="gs.js?202612210153"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T02:04"><script src="gs.js?202612210204"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -137,7 +137,8 @@ body.nbin #pg{text-align:center;font-size:12px;flex-shrink:0}
 .tqc{min-width:44px;height:36px;border-radius:8px;border:2px solid #33427A;background:#141A33;color:#fff;font-weight:900;font-size:14px;font-family:inherit}.tqc.on{background:#C8A84B;color:#141A33;border-color:#C8A84B}
 body.nbin #bar #hwm{order:-1;height:35px;font-size:12px;font-weight:900;padding:0 2px;line-height:1.1;color:#fff}
 body.nbin:not(.alim) #bar #clsb{display:none!important}   /* 12-20 · 알림 켜진 아이 공책은 보임 */
-body.alim #bar #clsb{display:inline-flex!important}
+body.alim #bar #clsb{display:inline-flex!important;align-items:center;background:#D93025!important;color:#fff!important;border:0!important;border-radius:999px!important;font-size:13px!important;font-weight:900;padding:0 10px!important;min-height:26px!important;height:26px!important;margin-left:-2px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}   /* 12-21 · 원장님 「알림 단추가 촌스럽 · 교재 이름 바로 옆에 빨간 표시」 */
+body.alim #bar #clsb.dn{background:#1E8E4E!important}
 body.nbin #bar #khome{display:inline-flex!important;order:-3;height:38px;min-height:0;padding:0;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
 body.nbin #kids,body.nbin #bar .sep{display:none!important}
 body.nbin:not(.more) #lz,body.nbin:not(.more) #add,body.nbin:not(.more) #nxu,body.nbin:not(.more) #blank,body.nbin:not(.more) #clr,body.nbin:not(.more) #del,body.nbin:not(.more) #st,body.nbin:not(.more) #url{display:none!important}
@@ -2698,7 +2699,9 @@ function stkDraw(){ var b=$('stkB'); if(!b){ b=document.createElement('div'); b.
   b.innerHTML=btn('g','📌 채점해 주세요')+btn('q','📌 질문 있어요'); b.style.display='flex'; }
 function stkAct(k){ STK2.mode=k; msg('스티커를 붙일 문제 자리를 눌러 주세요',2200); stkDraw(); try{ clsClose(); }catch(e){} }
 setInterval(function(){ try{ stkTick(); }catch(e){} },700);
-function alimGate(kid,al,v){ var K=$('clsK'), A=$('clsA'); if(!K||!A) return;
+function alimBadge(){ var b=$('clsb'); if(!b||!alimOn()) return; var v=CLS.v||{}, I=CLS.info||{}, left=0; if(!v.prevOk) left++; if(!v.nextOk) left++; if(!I.tout) left++;
+  b.textContent=left?('알림 '+left):'알림 ✓'; b.classList.toggle('dn',!left); }   /* 12-21 · 남은 할 일 수 */
+function alimGate(kid,al,v){ try{ alimBadge(); }catch(e){} var K=$('clsK'), A=$('clsA'); if(!K||!A) return;
   K.style.display=(al&&kid)?'flex':'none'; A.style.display=(al&&!kid)?'block':'none'; if(!al) return;
   if(kid){ var lk1=!!v.prevOk||!!v.prev, lk2=!v.prevOk||!!v.nextOk;   /* 하나씩 · 지난 숙제는 선생님 확인 뒤 잠김 · 오늘 숙제는 확인 뒤에 열림 */
     [].forEach.call(document.querySelectorAll('#clsP [data-p]'),function(b){ b.disabled=lk1; b.style.opacity=lk1?.6:1; });
@@ -2723,7 +2726,7 @@ function alimTodo(){ var v=CLS.v||{}, I=CLS.info, pg=curPage(), L=[], bd=(I&&I.b
   L.push([!!(I&&I.tout),'하원'+(I&&I.from?' · '+I.from+'부터 가능':'')]);
   return bd+((I&&I.late)?'<div style="color:#C0392B;font-weight:800;font-size:15px;margin:4px 0">지각 '+I.late+'분 → 하원 '+I.add+'분 늦춰짐'+((I.add>I.late)?' (연락 없음 · 두 배)':'')+'</div>':'')+'<div style="margin:8px 0 6px;font-weight:900;color:#1B2A6B;font-size:16px">오늘 할 일 순서</div>'+L.map(function(x,i){ return '<div style="display:flex;gap:8px;align-items:center;font-size:16px;margin:5px 0;color:'+(x[0]?'#1E8E4E':'#141A33')+'"><b style="width:24px;height:24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;background:'+(x[0]?'#1E8E4E':'#1B2A6B')+';color:#fff">'+(x[0]?'✓':(i+1))+'</b><span>'+x[1]+'</span></div>'; }).join(''); }
 function clsYmd(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
-function clsBtn(){ try{ tqWatch(); }catch(e){} var b=$('clsb'); if(!b) return; var on=!!RR&&((ROLE==='k'&&GM==='k')||ROLE==='t'); b.style.display=on?'':'none'; CLS.info=null; try{ document.body.classList.toggle('alim',on&&alimOn()); b.textContent=alimOn()?'알림':'숙제 관리'; }catch(e){} hwmDraw();
+function clsBtn(){ try{ tqWatch(); }catch(e){} var b=$('clsb'); if(!b) return; var on=!!RR&&((ROLE==='k'&&GM==='k')||ROLE==='t'); b.style.display=on?'':'none'; CLS.info=null; try{ document.body.classList.toggle('alim',on&&alimOn()); b.textContent=alimOn()?'알림':'숙제 관리'; if(on&&alimOn()){ var bk=$('bk'); if(bk&&bk.nextSibling!==b) bk.parentNode.insertBefore(b,bk.nextSibling); } alimBadge(); }catch(e){} hwmDraw();
   if(on&&alimOn()&&ROLE==='k'&&!window.HPTEST){ var ak='alim_'+ROOM+'_'+clsYmd(); try{ if(!localStorage.getItem(ak)){ localStorage.setItem(ak,'1'); setTimeout(clsOpen,1500); } }catch(e){} }   /* 12-20 · 하루 처음 열 때 알림을 먼저 보여 줌 */
   if(CLS.ref){ CLS.ref.off(); CLS.ref=null; } CLS.v={}; if(on){ CLS.ref=RR.child('cls/'+clsYmd()); CLS.ref.on('value',function(s){ CLS.v=s.val()||{}; clsDraw(); hwmDraw(); }); } }
 function clsMin(t){ var m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; }
@@ -3277,7 +3280,7 @@ function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big'
     setInterval(function(){ try{ if(KG) BB.log('mir_ok',{lp:KG.lp?Math.round((Date.now()-KG.lp)/1000):-1,k:kgShown().length}); }catch(e){} },600000); }catch(e){}   /* 12-15 · 원장님 「미러링 너무 느려요 · 입히는 대로 바로」 · 왜: 수학 아이 전부(수십 명)의 필기를 늘 받고 있었음 → 자리에 앉힌 아이만 받음 */
   DB.ref('r/'+(MIR.mb||MIR.b)+'/mirc').on('value',function(s){ KG.c=s.val()||{}; kgDraw(); });
   DB.ref('r/'+(MIR.mb||MIR.b)+'/mir').on('value',function(s){ KG.sel=s.val()||{}; var mine=Object.keys(KG.sel).filter(function(r){ return KG.sel[r].n===KG.n; });
-    KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
+    KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ o.R.child('grq').off(); o.R.child('ask').off(); o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
     mine.forEach(function(r){ if(!KG.kids.some(function(o){ return o.r===r; })) kgAdd(KG.sel[r].nm||'',r); }); kgDraw(); });
   setInterval(kgDraw,5000); kgDraw(); }   /* 12-15 · 1초마다 다시 그리던 것을 5초로 (발열) · 필기·자리 바뀜은 그때그때 바로 */
 /* 12-16 20:2x · 원장님 「시범 선생님이 아니라 원장샘 알파샘 베타샘」 */
@@ -3288,7 +3291,8 @@ function tchip(){ if(ROLE!=='k') return; var L=LIVE.t, on=L&&L.t&&Date.now()-L.t
   if(!d){ d=document.createElement('div'); d.id='tchip'; d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:60;pointer-events:none;padding:5px 16px;border-radius:999px;color:#fff;font-weight:900;font-size:16px;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 14px 2px currentColor'; document.body.appendChild(d); }
   var b=$('bar'), bb=b?b.getBoundingClientRect().bottom:0; d.style.top=Math.round(Math.max(6,bb+6))+'px'; d.style.background=L.tc||'#7B4FD6'; d.style.color=L.tc||'#7B4FD6'; d.innerHTML='<span style="color:#fff">● '+tNickK(L.nm)+'</span>'; d.style.display='block';
   clearTimeout(tchip.t); tchip.t=setTimeout(tchip,60000); }
-function kgAdd(nm,r){ var o={n:nm,r:r,live:null,pid:'',pg:null,stk:{},stkr:{},fy:null,lt:0,ev:[],R:DB.ref('r/'+r)}; KG.kids.push(o);
+function kgAdd(nm,r){ var o={n:nm,r:r,live:null,pid:'',pg:null,stk:{},stkr:{},fy:null,lt:0,ev:[],R:DB.ref('r/'+r),al:{}}; KG.kids.push(o);
+    if(typeof ALIM_KIDS!=='undefined'&&(ALIM_ALL||ALIM_KIDS.test(String(nm||'')))){ ['grq','ask'].forEach(function(n){ o.R.child(n).on('value',function(s){ var v=s.val(); o.al[n]=!!(v&&Date.now()-(v.at||0)<14400000); kgDraw(); }); }); }   /* 12-21 · 원장님 「미러링 화면에서는 아이 이름 위에」 */
     /* 12-16 20:1x · 원장님 「선생님이 설명하면 미러링 화면에 바로 빨강으로 · 알파샘 베타샘 원장샘」 · 선생님 자리(live/t)에 쓰는 중(cur)이면 그 아이 칸 머리줄을 빨강 「✎ ○○샘 설명 중」 · 다른 쪽이면 「다른 쪽에」 · 펜 뗀 뒤 8초 남김 · 켜짐·꺼짐이 바뀔 때만 다시 그림(미러링 느려지지 않게) */
     o.R.child('live/t').on('value',function(s){ var v=liveFix(s.val()||{}); var vo=o.tl; o.tl=v; if(v.vr&&(!vo||String(vo.vr)!==String(v.vr)||vo.pid!==v.pid)) kgDraw(); if(v.cur&&v.t&&Date.now()-v.t<20000){ var was=o.tch; o.tch={t:Date.now(),nm:v.nm||(was&&was.nm)||'',pid:v.pid||''}; if(!was||was.nm!==o.tch.nm||was.pid!==o.tch.pid||Date.now()-was.t>8000) kgDraw(); clearTimeout(o.tchT); o.tchT=setTimeout(function(){ o.tch=null; kgDraw(); },8000); } });
     o.R.child('live/k').on('value',function(s){ var v=liveFix(s.val()); o.live=v; if(v&&v.pid&&v.pid!==o.pid){ if(o.pid) o.ev.push(Date.now(),Date.now()); kgPage(o,v.pid); }
@@ -3347,6 +3351,7 @@ function kgPaint(){ KG.lp=Date.now(); var g=KG.g||bx, CV=KG.cv||bvc, CW=CV.width
     PWX=1.7; Object.keys(o.stk).forEach(function(k2){ strokeDraw(o.stk[k2],g); }); if(L.pid===o.pid&&L.cur){ try{ strokeDraw(dec(L.cur),g); }catch(e){} } PWX=1;
     Object.keys(o.stkr).forEach(function(k3){ try{ stickerDraw(g,o.stkr[k3]); }catch(e){} });
     g.setTransform(1,0,0,1,0,0); if(o&&o.tch){ var lw=Math.max(6,Math.round(w0*0.022)); g.lineWidth=lw; g.strokeStyle=(o.tl&&o.tl.tc)||'#D7261E'; g.globalAlpha=0.9; g.strokeRect(x0+lw/2,by+lw/2,w0-lw,bh-lw); g.globalAlpha=1; }   /* 12-16 20:2x · 원장님 「그 선생님 색으로 형광처럼 눈에 띄게」 · 칸 둘레를 선생님 색 굵은 테 */
+    g.setTransform(1,0,0,1,0,0); if(o&&o.al&&(o.al.grq||o.al.ask)){ var at=(o.al.grq?'채점':'')+(o.al.grq&&o.al.ask?' · ':'')+(o.al.ask?'질문':''), aw=Math.min(w0*0.9,Math.round(hh*0.42)*(at.length+3)), ah=Math.round(hh*0.62); g.fillStyle='#D93025'; g.fillRect(x0+(w0-aw)/2,(hh+6),aw,ah); g.fillStyle='#fff'; g.font='900 '+Math.round(ah*0.7)+'px -apple-system,"Apple SD Gothic Neo",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('📌 '+at,x0+w0/2,(hh+6)+ah/2); g.textAlign='start'; g.textBaseline='alphabetic'; }   /* 이름 줄 바로 아래 · 종이 위에 빨간 표 */
     g.restore(); }
   g.setTransform(1,0,0,1,0,0); }
 function mirStart(){ document.body.classList.add('mir'); (function(){ var r=document.createElement('button'); r.textContent='↻'; r.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99;width:44px;height:44px;border-radius:22px;border:1px solid #C8A84B;background:rgba(20,26,51,.6);color:#E4C877;font-size:22px;opacity:.5'; r.onclick=function(){ location.reload(); }; document.body.appendChild(r); })(); try{ window.top.postMessage({note:'mir'},'*'); }catch(e){} mirFit(); CFG=MIR.cfg; fbReady().then(function(){ if(mirMode()!=='t'&&MIR.k){ kgStart(mirMode()); return; } bvOpen({room:MIR.b,name:MIR.n}); }).catch(function(e){ document.body.classList.remove('mir'); msg('연결하지 못했습니다 · '+((e&&e.message)||''),0); }); }
