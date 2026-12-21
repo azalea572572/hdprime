@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T13:54"><script src="gs.js?202612211354"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T14:54"><script src="gs.js?202612211454"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -136,6 +136,8 @@ body.nbin #pg{text-align:center;font-size:12px;flex-shrink:0}
 #tqB{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:44;background:#1B2A6B;color:#fff;border:2px solid #C8A84B;border-radius:12px;padding:6px 10px;font-weight:900;font-size:15px;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}#tqB button{border:0;border-radius:8px;background:#C8A84B;color:#141A33;font-weight:900;font-size:14px;padding:6px 10px;font-family:inherit}
 .tqc{min-width:44px;height:36px;border-radius:8px;border:2px solid #33427A;background:#141A33;color:#fff;font-weight:900;font-size:14px;font-family:inherit}.tqc.on{background:#C8A84B;color:#141A33;border-color:#C8A84B}
 body.nbin #bar #hwm{order:-1;height:35px;font-size:12px;font-weight:900;padding:0 2px;line-height:1.1;color:#fff}
+body.nbin:not(.tea) #bar #fol{display:none!important}   /* 12-21 · 원장님 「아이 화면에 화살표(동기화)는 필요 없음」 */
+body:not(.tea) #bar #un,body:not(.tea) #bar #rd{font-size:0!important;padding:0 8px!important}   /* 12-21 · 원장님 「아이 공책 되돌리기·다시에 한글 설명 필요 없음」 */
 body.nbin:not(.alim) #bar #clsb{display:none!important}   /* 12-20 · 알림 켜진 아이 공책은 보임 */
 body.alim #bar #clsb{display:inline-flex!important;align-items:center;background:#D93025!important;color:#fff!important;border:0!important;border-radius:999px!important;font-size:13px!important;font-weight:900;padding:0 10px!important;min-height:26px!important;height:26px!important;margin-left:-2px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}   /* 12-21 · 원장님 「알림 단추가 촌스럽 · 교재 이름 바로 옆에 빨간 표시」 */
 body.alim #bar #clsb.dn{background:#1E8E4E!important}
@@ -147,7 +149,7 @@ body.alim:not(.tea) #bar #who{font-size:15px!important}
 body.alim:not(.tea) #bar #bk{font-size:13px!important;height:30px!important;min-height:30px!important}
 body.alim:not(.tea) #bar .c{width:22px!important;height:22px!important}
 body.alim:not(.tea) #bar #clsb{height:34px!important;min-height:34px!important;font-size:15px!important;flex-shrink:0}   /* 12-21 · 점검 ⑦ 다른 단추와 같은 30px */
-body.alim:not(.tea) #bar #stkB{position:static!important;flex-direction:row!important;gap:4px!important;flex-shrink:0;flex-wrap:nowrap!important}
+body.alim:not(.tea) #bar #stkB{position:static!important;flex-direction:row!important;gap:4px!important;flex-shrink:0;flex-wrap:nowrap!important;order:-1}
 body.alim:not(.tea) #bar #stkB button{font-size:15px!important;padding:0 12px!important;height:34px!important;white-space:nowrap;border-radius:999px!important;box-shadow:none!important;border-width:1.5px!important}
 body.nbin #bar #khome{display:inline-flex!important;order:-3;height:38px;min-height:0;padding:0;background:#1B2A6B;color:#fff;border-color:#1B2A6B}   /* 12-08 · 원장님 「오른쪽 아이 공책에 아이들 홈화면 누르면 접속 아이 뜨게」 */
 body.nbin #kids,body.nbin #bar .sep{display:none!important}
@@ -1805,7 +1807,7 @@ function follow(){
   if(!kfolTo(L.pid)){ msg('아이가 보는 쪽을 찾지 못했습니다'); return; }
   KFPID=L.pid;
   var w=$('wrap').getBoundingClientRect(); zoomSet(L.vk||1,(L.vx||0)*w.width,(L.vy||0)*w.height);
-  msg('동기화 · 아이가 편 쪽으로 왔습니다',1200);
+  msg('아이가 보고 있는 장면으로 이동합니다',1600);   /* 12-21 · 원장님 글 */
 }
 function orderAfter(n){
   var a=PAGES[P]?PAGES[P].o:0, b=PAGES[P+1]?PAGES[P+1].o:a+n+1;
@@ -2705,25 +2707,25 @@ function stkTick(){ var on=stkOn(); if(!on){ if(STK2.ref){ STK2.ref.off(); STK2.
   if(STK2.room!==ROOM){ if(STK2.ref) STK2.ref.off(); STK2.room=ROOM; STK2.v={}; STK2.mode=''; STK2.ref=RR.child('stk'); STK2.ref.on('value',function(x){ STK2.v=x.val()||{}; stkDraw(); try{ drawAll(); }catch(e){} }); }
   var pg=curPage(), id=pg?pg.id:''; if(id!==STK2.pid){ STK2.pid=id; stkDraw(); } }
 function stkHere(){ var pg=curPage(), o=(pg&&STK2.v[pg.id])||{}; return Object.keys(o).map(function(k){ var a=o[k]; return a&&{id:k,k:a.k,x:+a.x,y:+a.y,d:a.d||0}; }).filter(Boolean); }
-function stkW(a){ return a.k==='g'?250:128; }
-function stkH(a){ return a.k==='g'?40:32; }   /* 12-21 · 점검 ⑧ 작게 · 누른 자리 오른쪽(윗줄 글씨를 덮지 않게) */
-function stkX(a){ return a.x+14; }
+function stkW(a){ return a.k==='g'?320:128; }
+function stkH(a){ return a.k==='g'?50:32; }   /* 12-21 · 원장님 「채점은 이 페이지를 채점해 주세요 · 좀 더 커도」 */   /* 12-21 · 점검 ⑧ 작게 · 누른 자리 오른쪽(윗줄 글씨를 덮지 않게) */
+function stkX(a){ return Math.max(4,Math.min(a.x+14,(typeof W==='number'?W:9999)-stkW(a)-6)); }   /* 12-21 · 점검 · 쪽 밖으로 나가지 않게 */
 function stkY(a){ return a.y-stkH(a)/2; }
 function stkCanvas(){ if(!stkOn()) return; stkHere().forEach(function(a){ if(a.d){ cx.save(); cx.globalAlpha=0.35; cx.fillStyle=a.k==='g'?'#D93025':'#7B4FD6'; cx.beginPath(); cx.arc(a.x+8,a.y-8,8,0,6.3); cx.fill(); cx.globalAlpha=0.6; cx.fillStyle='#fff'; cx.font='bold 12px sans-serif'; cx.fillText(a.k==='g'?'♥':'★',a.x+2,a.y-3); cx.restore(); return; }   /* 12-21 · 해결한 스티커는 작은 흐린 표식으로 남김 */
-    var t=a.k==='g'?'♥ 이 페이지 채점해 주세요':'★ 질문할게요', w=stkW(a), h=stkH(a), x=stkX(a), y=stkY(a), mv=STK2.mv===a.id;   /* 12-21 · 원장님 「채점은 이 페이지 채점해 주세요 · 한 쪽에 하나 · 크게」 */
+    var t=a.k==='g'?'♥ 이 페이지를 채점해 주세요':'★ 질문할게요', w=stkW(a), h=stkH(a), x=stkX(a), y=stkY(a), mv=STK2.mv===a.id;   /* 12-21 · 원장님 「채점은 이 페이지 채점해 주세요 · 한 쪽에 하나 · 크게」 */
     cx.save(); cx.globalAlpha=mv?0.5:1; cx.fillStyle=a.k==='g'?'#D93025':'#7B4FD6'; cx.strokeStyle='#fff'; cx.lineWidth=3; var r=12;
     cx.beginPath(); cx.moveTo(x+r,y); cx.lineTo(x+w-r,y); cx.quadraticCurveTo(x+w,y,x+w,y+r); cx.lineTo(x+w,y+h-r); cx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); cx.lineTo(x+r,y+h); cx.quadraticCurveTo(x,y+h,x,y+h-r); cx.lineTo(x,y+r); cx.quadraticCurveTo(x,y,x+r,y); cx.closePath(); cx.fill(); cx.stroke();
-    cx.fillStyle='#fff'; cx.font='bold '+(a.k==='g'?20:17)+'px sans-serif'; cx.fillText(t,x+10,y+h/2+(a.k==='g'?7:6)); cx.restore(); }); }
+    cx.fillStyle='#fff'; cx.font='bold '+(a.k==='g'?25:17)+'px sans-serif'; cx.fillText(t,x+12,y+h/2+(a.k==='g'?9:6)); cx.restore(); }); }
 function stkHit(p){ var L=stkHere().filter(function(a){ return !a.d; }); for(var i=L.length-1;i>=0;i--){ var a=L[i], w=stkW(a), h=stkH(a); if(p[0]>=stkX(a)-4&&p[0]<=stkX(a)+w+4&&p[1]>=stkY(a)-4&&p[1]<=stkY(a)+h+4) return a; } return null; }
 function stkFlag(a,pid){ var fl=a.k==='g'?'grq':'ask'; RR.child(fl).once('value',function(x){ var v=x.val(); if(v&&v.pid===pid) RR.child(fl).remove(); }); }
 function stkDown(p){ if(!stkOn()) return false; var pg=curPage(); if(!pg) return false; var X=Math.round(p[0]), Y=Math.round(p[1]);
   if(STK2.mv){ var id=STK2.mv; STK2.mv=''; RR.child('stk/'+pg.id+'/'+id).update({x:X,y:Y}); msg('옮겼어요',1400); return true; }   /* 12-21 · 옮기기: 다음에 누른 자리로 */
   if(STK2.mode){ var k=STK2.mode; STK2.mode='';
-    var old=(k==='g')?stkHere().filter(function(a){ return a.k==='g'&&!a.d; })[0]:null;   /* 채점은 한 쪽에 하나 · 이미 있으면 그 자리로 옮김 */
+    var old=(k==='g')?stkHere().filter(function(a){ return a.k==='g'&&!a.d; })[0]:null; if(old&&ROLE==='k'){ msg('이 쪽에는 이미 채점 스티커가 있어요',1800); stkDraw(); return true; }   /* 채점은 한 쪽에 하나 · 이미 있으면 그 자리로 옮김 */
     if(old) RR.child('stk/'+pg.id+'/'+old.id).update({x:X,y:Y,t:Date.now()}); else RR.child('stk/'+pg.id).push({k:k,x:X,y:Y,t:Date.now()});
     RR.child(k==='g'?'grq':'ask').set({at:Date.now(),pid:pg.id}); msg(k==='g'?'♥ 「이 페이지 채점해 주세요」를 붙였어요':'★ 「질문할게요」를 붙였어요',1800); stkDraw(); return true; }
   var a=stkHit(p); if(!a) return false;
-  if(ROLE!=='k'&&ROLE!=='t') return false;
+  if(ROLE!=='t') return false;   /* 12-21 · 원장님 「아이들이 지우기가 되면 장난 · 한번 붙이면 끝」 · 옮기기·해결·지우기는 선생님만 */
   stkMenu(a,pg.id); return true; }
 /* 12-21 · 원장님 「다시 눌러서 옮기기가 되거나 지우기 누르면 지워지게」 · 스티커를 누르면 아래에 옮기기 · 해결 · 지우기 */
 function stkMenu(a,pid){ var d=$('stkM'); if(!d){ d=document.createElement('div'); d.id='stkM'; d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;background:#141A33;padding:8px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.4)'; document.body.appendChild(d); }
@@ -2743,7 +2745,7 @@ function stkDraw(){ var b=$('stkB'); if(!b){ b=document.createElement('div'); b.
 function stkAct(k){ STK2.mode=k; msg('스티커를 붙일 문제 자리를 눌러 주세요',2200); stkDraw(); try{ clsClose(); }catch(e){} }
 setInterval(function(){ try{ stkTick(); }catch(e){} },700);
 function alim4(v){ v=v||CLS.v||{}; return (v.tmOk?1:0)+(v.prevOk?1:0)+(v.nextOk?1:0)+(v.msgOk?1:0); }   /* 12-21 · 원장님 「① 등하원 시각·지각 사유 ② 지난 숙제 ③ 다음 숙제 ④ 카톡 문자 확인 · 다 되면 하원 열림」 */
-function alimBadge(){ var b=$('clsb'); if(!b||!alimOn()) return; var v=CLS.v||{}, I=CLS.info||{}, left=4-alim4(v); if(!I.tout) left++;
+function alimBadge(){ var b=$('clsb'); if(!b||!alimOn()) return; var v=CLS.v||{}, I=CLS.info||{}, left=(ROLE==='k')?((v.prev?0:1)+(v.next?0:1)+(v.stOk?0:1)+(v.pgOk?0:1)):(4-alim4(v)); if(!I.tout) left++;   /* 12-21 · 점검 · 아이 「알림 n」은 아이가 할 것만 */
   b.textContent=left?('알림 '+left):'알림 ✓'; b.classList.toggle('dn',!left); }   /* 12-21 · 남은 할 일 수 */
 function alimGate(kid,al,v){ try{ alimBadge(); }catch(e){} var K=$('clsK'), A=$('clsA'); if(!K||!A) return;
   K.style.display='none';   /* 12-21 · 원장님 「알림 기록에 채점해주세요 질문있어요 버튼은 필요 없습니다」 · 위 줄 📌 단추만 */ A.style.display=(al&&!kid)?'block':'none'; if(!al) return;
@@ -2883,7 +2885,7 @@ function clsDraw(){ try{ hwmDraw(); }catch(e){}
   var d=$('clsP'); if(!d||d.style.display==='none') return; var v=CLS.v||{}, kid=(ROLE==='k'); if(!CLS.info&&v.info&&alimOn()){ CLS.info=Object.assign({outOn:true,_c:1},v.info); } var I=CLS.info;   /* 12-21 · 원장님 「승인이 빠르게」 · 서버(노션) 답을 기다리지 않고 저장해 둔 출석·하원 시각을 바로 · 서버 답은 뒤에서 새로 */
   [].forEach.call(d.querySelectorAll('[data-p]'),function(b){ b.classList.toggle('on',v.prev===b.getAttribute('data-p')); });
   if(document.activeElement!==$('clsN')&&v.next&&!$('clsN').value) $('clsN').value=v.next;
-  $('clsH').textContent=v.next?('적힌 다음 숙제 · '+v.next+(v.nextBy==='t'?' (선생님)':'')):'다음 숙제가 아직 없어요';
+  $('clsH').textContent=v.next?('적힌 '+(alimOn()?'이번':'다음')+' 숙제 · '+v.next+(v.nextBy==='t'?' (선생님)':'')):(alimOn()?'이번':'다음')+' 숙제가 아직 없어요';
   $('clsTs').style.display=(kid&&!alimOn())?'flex':'none'; $('clsNl').textContent=alimOn()?'이번 숙제':'다음 숙제';   /* 12-21 · 점검 ④ 알림판은 「오늘 숙제」 하나로 */   /* 12-21 · 원장님 「테스트는 방학 동안 우선 없음」 · 알림판에서는 숨김 */
   try{ [].forEach.call(d.querySelectorAll('#clsP .clsr [data-p]'),function(b,i){ var A=alimOn()?['잘함','보통','부족함']:['매우 잘함','보통','덜함']; if(A[i]&&b.getAttribute('data-p')!==A[i]){ b.setAttribute('data-p',A[i]); b.textContent=A[i]; } }); [].forEach.call(d.querySelectorAll('[data-p]'),function(b){ b.classList.toggle('on',v.prev===b.getAttribute('data-p')); }); }catch(e){}   /* 12-21 · 원장님 「지난 숙제는 잘함 보통 부족함」(알림판 아이만) */
   try{ var wr=$('clsWr'), need=v.prev&&!/잘함$/.test(v.prev); wr.style.display=(alimOn()&&need)?'flex':'none'; if(document.activeElement!==$('clsW')) $('clsW').value=v.prevWhy||''; $('clsW').disabled=$('clsWs').disabled=(kid&&!!v.prevOk); }catch(e){} $('clsTq').textContent=KRQ.treq?'테스트 기다리는 중 (누르면 취소)':'테스트 부탁하기'; $('clsTq').classList.toggle('on',!!KRQ.treq);
