@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T13:07"><script src="gs.js?202612211307"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T13:16"><script src="gs.js?202612211316"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2392,11 +2392,14 @@ function ansSeed(id,o){
   var k=id+'|'+o.n; if(AIMG[k]) return;
   var bl=new Blob([b2u(o.b64)],{type:o.mime||'image/jpeg'});
   try{ if(window.caches) caches.open('nbans5').then(function(c){ return c.put(aKey(id,o.n),new Response(bl)).catch(cFull); }).catch(function(){}); }catch(e){}
-  AIMG[k]=aBlobImg(bl); AIMG[k].then(function(im){ if(!im) delete AIMG[k]; });
+  AIMG[k]=aBlobImg(bl); aimgKeep(k); AIMG[k].then(function(im){ if(!im) delete AIMG[k]; });
 }
+/* 12-21 · 원장님 「답지가 갑자기 흰 화면 · 돌아갔다 오면 다시 생김」 · 왜: 본 답지 쪽 그림(쪽마다 약 16MB로 풀림)을 패드가 하나도 안 버리고 쌓음 → 그림판 기억이 모자라 흰 칸 · 이제 16장만 들고 나머지는 놓음(디스크에는 남아 있어 다시 볼 때 빨리 옴) */
+function aimgKeep(k){ var L=aimgKeep.L||(aimgKeep.L=[]), i=L.indexOf(k); if(i>=0) L.splice(i,1); L.push(k); var cur=ANS.a+'|'+ANS.n, g=0;
+  while(L.length>16&&g++<40){ var o=L.shift(); if(o===cur||o===k){ L.push(o); continue; } var pr=AIMG[o]; delete AIMG[o]; if(pr) pr.then(function(im){ if(im&&im!==ANS.im){ try{ im.src=''; }catch(e){} } }); } }
 function ansImg(id,n){
   if(!id||!(n>0)) return Promise.resolve(null);
-  var k=id+'|'+n; if(AIMG[k]) return AIMG[k];
+  var k=id+'|'+n; if(AIMG[k]){ aimgKeep(k); return AIMG[k]; } aimgKeep(k);
   if(FBSL[id]&&!ATALL[id]&&n>FBSL[id]) return Promise.resolve(null);   /* 12-15 · 책 끝 너머 쪽은 묻지 않음(서버를 2초씩 막던 것) */
   var key=aKey(id,n);
   AIMG[k]=(window.caches?caches.open('nbans5').then(function(c){ return c.match(key).then(function(r){ return r?r.blob():null; }); }).catch(function(){ return null; }):Promise.resolve(null))
@@ -2495,7 +2498,10 @@ function ansRender(){ var im=ANS.im, c=$('ansC'); if(!im||!im.naturalWidth) retu
   if(c.width===tw&&c.height===th&&ansRender.im===im) return; ansRender.im=im;
   var src=im, sw=nw, sh=nh;
   while(sw/2>=tw){ var t=document.createElement('canvas'); t.width=Math.round(sw/2); t.height=Math.round(sh/2); var tg=t.getContext('2d'); tg.imageSmoothingEnabled=true; tg.imageSmoothingQuality='high'; tg.drawImage(src,0,0,t.width,t.height); if(src!==im) src.width=0; src=t; sw=t.width; sh=t.height; }
-  c.width=tw; c.height=th; var g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(src,0,0,tw,th); if(src!==im) src.width=0;
+  c.width=tw; c.height=th; var g=c.getContext('2d'); if(g){ g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(src,0,0,tw,th); } if(src!==im) src.width=0;
+  var drew=!!g; try{ if(g) drew=g.getImageData(Math.floor(tw/2),Math.floor(th/2),1,1).data[3]>0; }catch(e){}   /* 12-21 · 흰 칸이면(기억 모자람) 쌓인 그림을 놓고 다시 그림 · 세 번까지 */
+  if(!drew){ ansRender.im=null; try{ BB.log('answ',{w:tw,h:th,n:(aimgKeep.L||[]).length}); }catch(e){} try{ var L=aimgKeep.L||[]; while(L.length>4){ var o=L.shift(), pr=AIMG[o]; delete AIMG[o]; if(pr) pr.then(function(x){ if(x&&x!==ANS.im){ try{ x.src=''; }catch(e){} } }); } }catch(e){} try{ if(typeof kgFree==='function') kgFree(); }catch(e){}
+    if((ansRender.rt=(ansRender.rt||0)+1)<=3) setTimeout(ansRender,400); else ansRender.rt=0; return; } ansRender.rt=0;
   if(ansTall()&&nh>nw*1.7) ansMark(c); }
 window.addEventListener('resize',function(){ clearTimeout(ansRender.rz); ansRender.rz=setTimeout(function(){ var c=$('ansC'), b=$('ansB'); if(!ANS.im||!b||!b.clientWidth) return; var w=Math.max(200,b.clientWidth); if(Math.abs((parseFloat(c.style.width)||0)-w)<2) return; c.style.width=w+'px'; ansRender(); avClamp(); avApply(); },200); });   /* 12-13 · 관리패드 칸 너비가 바뀌면 답지도 칸에 맞춰 다시 */
 function ansDraw(n){
