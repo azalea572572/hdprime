@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T12:17"><script src="gs.js?202612211217"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T13:07"><script src="gs.js?202612211307"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1626,7 +1626,9 @@ cv.addEventListener('pointermove',function(e){
   if(cur.shape) return;   /* 12-12 · ○□ 반듯하게 된 뒤엔 그대로 */
   if(cur.line){ cur.p[1]=lineEnd(cur.p[0],pos(e)); if(!holdSnap.rf) holdSnap.rf=requestAnimationFrame(function(){ holdSnap.rf=0; if(cur&&cur.line) drawAll(); }); liveSet({cur:enc({c:cur.c,w:cur.w,p:cur.p}),x:cur.p[1][0],y:cur.p[1][1],l:null}); return; }   /* 12-10 · 반듯한 줄 끝점 따라가기 */
   var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; if(!evs||!evs.length) evs=[e];   /* 12-16 · 터치 길로 받은 펜(만든 이벤트)은 묶음이 비어 있음 */
+  var RW=cur.rw||(cur.rw=[]);   /* 12-21 · 원장님 「펜이 귀신처럼 흘러내림」·「무거워지면 그런지」 · 블랙박스: 획의 점 절반(선생님 46% · 아이 23%)이 바로 앞 묶음을 한 번 더 받은 것 → 획이 뒤로 갔다 오며 가시가 생기고 그릴 일이 두 배 · 이미 받은 점(시각·자리 같음)은 건너뜀 */
   for(var i=0;i<evs.length;i++){
+    var rk=Math.round(evs[i].timeStamp*10)+'|'+evs[i].clientX+'|'+evs[i].clientY; if(RW.indexOf(rk)>=0||(cur.mts&&evs[i].timeStamp<cur.mts-0.5)) continue; RW.push(rk); if(RW.length>32) RW.shift(); if(!cur.mts||evs[i].timeStamp>cur.mts) cur.mts=evs[i].timeStamp;
     var p=pos(evs[i]);
     if(cur.erase){ eraseAt(p); if(i===evs.length-1) erRing(evs[i]); continue; }
     if(ROLE==='k'){ p=smPt(cur,p); var a0=cur.p[cur.p.length-1]; if(Math.hypot(p[0]-a0[0],p[1]-a0[1])<0.9/Math.max(1,Z.k)) continue; cur.p.push(p); if(cur.k!=='pc'&&cur.k!=='hl') penPiece(cx,cur,cur.p.length-1); continue; }   /* 12-16 · 원장님 「단아 글씨가 흔들려요」 · 까닭: 아이 펜슬 좌표가 화면 점(1칸) 단위로 와서 획이 계단처럼 꺾였음(아이 획 토막의 70~80%가 가로·세로 계단 · 선생님 애플펜슬은 41%) → 들어오는 점을 부드럽게 따라가며(빠를수록 덜) 계단을 폄 */
