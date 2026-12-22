@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-22T23:09"><script src="gs.js?202612222309"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-22T23:16"><script src="gs.js?202612222316"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2768,7 +2768,7 @@ function alimGate(kid,al,v){ try{ alimBadge(); }catch(e){} var K=$('clsK'), A=$(
     [].forEach.call(document.querySelectorAll('#clsP [data-p]'),function(b){ b.disabled=lk1; b.style.opacity=lk1?.6:1; });
     $('clsN').disabled=lk2; $('clsS').disabled=lk2; $('clsN').style.opacity=$('clsS').style.opacity=lk2?.5:1;
     if(!v.prevOk&&!v.prev) $('clsH').textContent='① 먼저 지난 숙제를 얼마나 했는지 눌러 주세요';
-    else if(!v.prevOk) $('clsH').textContent='① 선생님이 지난 숙제를 확인하면 ② 이번 숙제를 적을 수 있어요';
+    else if(!v.prevOk) $('clsH').textContent=v.next?'선생님이 확인해 주실 거예요':'② 이제 이번 숙제를 적어 주세요';   /* 12-23 · 옛 안내(확인 뒤에 적기) 바꿈 */
     RR&&RR.child('grq').once('value',function(x){ $('clsGr').classList.toggle('on',!!x.val()); $('clsGr').textContent=x.val()?'채점 기다리는 중 (누르면 취소)':'채점해 주세요'; });
     RR&&RR.child('ask').once('value',function(x){ $('clsAk').classList.toggle('on',!!x.val()); $('clsAk').textContent=x.val()?'질문 기다리는 중 (누르면 취소)':'질문 있어요'; });
     return; }
