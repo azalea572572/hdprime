@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-22T22:51"><script src="gs.js?202612222251"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-22T23:03"><script src="gs.js?202612222303"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1722,7 +1722,10 @@ $('bar').addEventListener('pointerup',function(e){
   if(Math.abs(e.clientX-d.x)>30||Math.abs(e.clientY-d.y)>30) return;
   e.preventDefault(); BACT=true; act(d.b);
 });
+/* 12-23 · 손가락·펜슬로 위 줄 단추를 떼는 순간 창이 열리면 브라우저가 같은 자리에 click 을 한 번 더 보내 새 창 바탕을 눌러 바로 닫힘(세로 「알림」 안 열림) → 단추 뒤 0.5초 안 위 줄 밖 click 은 버림 */
+var ACTT=0; document.addEventListener('click',function(e){ if(Date.now()-ACTT<500&&!(e.target&&e.target.closest&&e.target.closest('#bar'))){ e.stopPropagation(); e.preventDefault(); } },true);
 function act(b){
+  ACTT=Date.now();
   if(WIPEM&&/^(lz|lso|st|grd|wrb|qk|pen|mcol)$/.test(b.id)&&b.id!=='ovB'){   /* 12-17 · 원장님 「편집 중 지우개도」 */ msg('편집 중에는 형광펜만 씁니다 · 편집을 누르면 꺼져요',2000); return; }   /* 12-17 · 원장 편집 · 형광펜만 */
   var c=b.getAttribute('data-c'), w=b.getAttribute('data-w');
   if(HLM&&/^(er|lz|lso|st|grd|wrb|qk)$/.test(b.id)){ HLM=false; lsoBtn(); }
