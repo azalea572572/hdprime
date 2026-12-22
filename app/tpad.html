@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-21T23:46"><script src="gs.js?202612212346"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-22T22:44"><script src="gs.js?202612222244"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -219,9 +219,9 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612212346&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612212346&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612212346&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612222244&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612222244&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612222244&tv=&in=1&gt='+encodeURIComponent(GT);
   NBOK={f1:0,f2:0}; clearTimeout(load.w); load.w=setTimeout(nbWatch,30000);
 }
 /* 12-16 · 검사관 「답지 칸이 새로 열린 뒤 멈춤」 · 칸(공책 f2 · 답지 f1)이 열리면 nb_ok 를 보냄 → 30초 안에 안 오면 그 칸만 한 번 더 엶 */
@@ -231,7 +231,7 @@ function nbWatch(){ ['f1','f2'].forEach(function(id){ if(!NBOK[id]){ var f=$(id)
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612212346&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612222244&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
@@ -247,17 +247,18 @@ run('apiTpadInfo',[GT,DEV,hpPid()],function(r){
   if(!r||!r.ok){ try{ window.top.postMessage({note:'hp_rt_bad'},'*'); }catch(e){}   /* 12-14 · 홈 아이콘이 기억한 길이 낡았으면 새로 받게 */
     $('who').innerHTML='<b style="color:#FF8A80">'+((r&&r.msg)||'열 수 없습니다')+' · 입구에서 다시 번호를 눌러 주세요</b>'; return; }
   $('nm').textContent=r.name+' 선생님'; if(r.cfg&&r.spring){ SPC=r.cfg; SPROOM=r.spring; if(SPOPEN) spStart(); }
-  TIN=r.tin||0; TDEMO=!!r.demo; $('who').textContent=r.tin?('출근 '+hm(r.tin)):(r.demo?'출퇴근 안 찍음':'');
+  TIN=r.tin||0; TDEMO=!!r.demo; TOWN=!!r.owner; $('who').textContent=r.tin?('출근 '+hm(r.tin)):(r.demo?'출퇴근 안 찍음':'');
 });
 /* 표가 6시간에 끝나지 않게 30분마다 늘림 */
 setInterval(function(){ run('apiTpadInfo',[GT,DEV,hpPid()],function(){}); },1800000);
 /* 12-08 · 원장님 「업무 종료 단추가 생뚱맞다」 → 「업무관리」 · 누르면 작은 창: 출근 ○시 ○분 · 「퇴근」 → 「퇴근하시겠습니까?」 예/아니요 */
+var TOWN=0; function wkAll(){ var w=$('wk'), d=document.createElement('div'); d.id='wkAll'; d.style.cssText='margin-top:10px;border-top:1px solid rgba(200,168,75,.4);padding-top:8px;font-size:14px;line-height:1.7'; d.textContent='선생님 근무 불러오는 중'; w.appendChild(d); run('apiTpadWork',[GT,DEV],function(r){ var e=$('wkAll'); if(!e) return; if(!r||!r.ok){ e.textContent=(r&&r.msg)||'불러오지 못했습니다'; return; } var L=(r.rows||[]).filter(function(x){ return x.tin; }); e.innerHTML='<b style=color:#E4C877>오늘 선생님 근무</b><br>'+(L.length?L.map(function(x){ return x.n+' · '+hm(x.tin)+(x.tout?(' → '+hm(x.tout)+' 퇴근'):' 출근 중'); }).join('<br>'):'오늘 출근한 선생님이 없습니다'); }); }   /* 12-22 · 원장님 「교사용 공책앱에서 선생님들 출근 시간」 · 원장 패드만 · 누를 때만 · 이름·시각만(급여 없음) */
 var TIN=0, TDEMO=0;
 function wkClose(){ $('wk').style.display='none'; $('out').classList.remove('on'); }
 function wkMain(){ var w=$('wk');
 /* 12-10 · 원장님 「업무관리 누르면 퇴근이 크게 찍히는데 나가기라고 · 출근 시간 써 있고 퇴근 누를지 원래로 돌아갈지」 → 단추 이름 「나가기」 · 창: 출근 시각 + 「돌아가기」「퇴근하기」 둘 중 하나 */
   w.innerHTML='<h4>출퇴근</h4><div class="tin"><small>출근</small>'+(TIN?('출근 중 · '+hm(TIN)):(TDEMO?'출퇴근 안 찍음':'출근 중이 아닙니다'))+'</div><div style="font-size:13px;line-height:1.5;margin:6px 0 8px;opacity:.85">여기서 퇴근을 체크하면 현관에서 체크하지 않으셔도 됩니다</div><div class="yn"><button class="n" id="wkN">돌아가기</button><button class="y" id="wkY">퇴근하기</button></div>';
-  $('wkN').onclick=wkClose; $('wkY').onclick=doOut; if(!wkMain.r){ wkMain.r=1; run('apiTpadInfo',[GT,DEV,hpPid()],function(r){ wkMain.r=0; if(r&&r.ok&&!r.owner&&(r.tin||'')!==(TIN||'')){ TIN=r.tin||0; $('who').textContent=TIN?('출근 '+hm(TIN)):''; if($('wk').style.display==='block') wkMain(); } }); } }   /* 12-19 · 원장님 「출근 안 했으면 출근 중이 아닙니다 · 출근하면 출근 중」 · 창을 열 때 지금 출근 상태를 다시 받음 */
+  $('wkN').onclick=wkClose; $('wkY').onclick=doOut; if(TOWN) wkAll(); if(!wkMain.r){ wkMain.r=1; run('apiTpadInfo',[GT,DEV,hpPid()],function(r){ wkMain.r=0; if(r&&r.ok&&!r.owner&&(r.tin||'')!==(TIN||'')){ TIN=r.tin||0; $('who').textContent=TIN?('출근 '+hm(TIN)):''; if($('wk').style.display==='block') wkMain(); } }); } }   /* 12-19 · 원장님 「출근 안 했으면 출근 중이 아닙니다 · 출근하면 출근 중」 · 창을 열 때 지금 출근 상태를 다시 받음 */
 $('out').onclick=function(e){ e.stopPropagation(); var w=$('wk'); if(w.style.display==='block'){ wkClose(); return; }
   var r=this.getBoundingClientRect(); w.style.top=(r.bottom+6)+'px'; wkMain(); w.style.display='block'; this.classList.add('on'); };
 $('wk').addEventListener('click',function(e){ e.stopPropagation(); });
@@ -266,7 +267,7 @@ function doOut(){ var b=$('out'); wkClose(); if(b.disabled) return; b.disabled=t
   run('apiTgOutT',[GT,DEV],function(r){ b.disabled=false; b.textContent='출퇴근'; if(r&&r.gate) GATE=r.gate; fsOff();
     if(r&&r.ok&&r.owner){ show('퇴근','','시범 선생님 · 출퇴근은 찍지 않았습니다'); setTimeout(function(){ topGo(GATE); },2600); return; }
     if(!r||!r.ok){ show(r&&r.msg||'퇴근을 찍지 못했습니다','',''); $('ob').style.display='inline-block'; return; }
-    show('퇴근이 기록되었습니다',hm(r.tout),'현관에서 누르지 않고 가셔도 됩니다'); setTimeout(function(){ topGo(GATE); },3200); }); }
+    show('퇴근이 기록되었습니다',hm(r.tout),'현관에서 누르지 않고 나가셔도 됩니다.'); setTimeout(function(){ topGo(GATE); },3200); }); }
 
 /* ===== 12-08 · 맨 위 요청 줄 (원장님 「제일 위칸에 숙제 승인이랑 질문 테스트 들은 위에 올라와야」)
    아이 공책 칸(②)이 아이들 요청을 모아 위로 보냄(note hp_rq) → 여기 동그란 단추 · 누르면 그 아이 공책으로(note hp_go) */
@@ -292,7 +293,7 @@ function tzSend(n){ ['f1','f2'].forEach(function(f){ var el=document.getElementB
 var TZL={}, TZLT=0; function tzLog(k){ TZL[k]=(TZL[k]||0)+1; if(Date.now()-TZLT<4000) return; TZLT=Date.now(); var s=JSON.stringify(TZL); TZL={}; try{ google.script.run.apiQrDbg('tz '+s+' k='+VZ.k.toFixed(2)); }catch(x){} }   /* 12-09 · 임시 기록 · 두 칸 확대 원인 찾기 */
 window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='tz') return; var f=(d.fr==='f1'||d.fr==='f2')?d.fr:tzFr(e.source); tzLog((f||'?')+'_'+String(d.ph).replace('pointer','')); if(!f) return;
   var el=document.getElementById(f), r=el.getBoundingClientRect(), sc=el.clientWidth?r.width/el.clientWidth:1, P={x:r.left+d.x*sc,y:r.top+d.y*sc};
-  if(d.ph==='pointerdown'||d.ph==='pointermove'){ if(d.ph==='pointermove'&&!TZ[f][d.id]) return; TZ[f][d.id]=P; } else delete TZ[f][d.id];
+  if(d.ph==='pointerdown'||d.ph==='pointermove'){ if(d.ph==='pointermove'&&!TZ[f][d.id]) return; P.t=Date.now(); TZ[f][d.id]=P; } else delete TZ[f][d.id]; var nw=Date.now(); ['f1','f2'].forEach(function(g){ for(var q in TZ[g]) if(nw-(TZ[g][q].t||0)>4000){ var ag=nw-(TZ[g][q].t||0); delete TZ[g][q]; try{ var fe=document.getElementById(g); if(fe&&fe.contentWindow) tzDeep(fe.contentWindow,{note:'tzstale',f:g,age:ag},0); }catch(x){} } });   /* 12-22 · 원장님 「원장패드 확대·축소가 안 됨 · 한 손가락으로 위아래 하면 작아짐」 · 뗀 소식을 못 받은 손가락이 남아 한 손가락이 두 칸 걸친 두 손가락으로 세어졌음 · 4초 넘게 소식 없는 손가락은 버림 */
   var p=tzPts();
   if(!ZG&&p.length===2&&Object.keys(TZ.f1).length&&Object.keys(TZ.f2).length){ tzLog('START'); ZG={d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,m0:{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2},k0:VZ.k,x0:VZ.x,y0:VZ.y}; tzSend('tzg'); return; }
   if(ZG&&p.length===2){ var dd=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y), m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2}, k=Math.max(1,Math.min(3,ZG.k0*dd/ZG.d0));
