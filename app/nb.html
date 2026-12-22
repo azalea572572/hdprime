@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-22T23:03"><script src="gs.js?202612222303"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-22T23:09"><script src="gs.js?202612222309"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2822,8 +2822,9 @@ function clsOpen(){
     $('clsX').onclick=clsClose;
     $('clsTd').addEventListener('click',function(e){ var t=e.target.closest('[data-td]'); if(!t) return; var k=t.getAttribute('data-td')==='st'?'stOk':'pgOk', o={}; o[k]=(CLS.v||{})[k]?null:Date.now(); clsSet(o); });   /* 12-21 · 원장님 「체크가 안 되던 할 일 줄은 아이가 직접 체크」 */
     [].forEach.call(d.querySelectorAll('[data-p]'),function(b){ b.onclick=function(){ var v=b.getAttribute('data-p'); if(ROLE!=='t'&&alimOn()&&CLS.v.prev&&!(CLS.pt&&Date.now()-CLS.pt<5000)){ msg('한 번 누르면 바꿀 수 없어요 · 선생님께 말씀해 주세요',2200); return; }   /* 12-21 · 원장님 「한번 누르면 수정이 안되게 · 선생님이 보고 승인」 */
-      clsSet({prev:CLS.v.prev===v?null:v,prevOk:ROLE==='t'?(CLS.v.prevOk||null):null,msgOk:null});
-      if(ROLE!=='t'&&alimOn()&&CLS.v.prev!==v){ CLS.pt=Date.now(); var m=$('clsM'); m.innerHTML='<button class="clsc" id="clsU" style="background:#FFF4D6;border-color:#C8A84B">잘못 눌렀어요 · 취소 (5초)</button>'; $('clsU').onclick=function(){ if(Date.now()-CLS.pt<5000){ clsSet({prev:null,prevWhy:null,msgOk:null}); } CLS.pt=0; m.textContent=''; }; clearTimeout(CLS.ut); CLS.ut=setTimeout(function(){ CLS.pt=0; if($('clsU')) m.textContent=''; },5000); } }; });   /* 12-21 · 점검 ⑥ 잘못 누르면 5초 안 취소 */
+      var pv0=(CLS.v||{}).prev;   /* 12-23 · clsSet 이 CLS.v 를 먼저 바꿔 취소 단추가 안 뜨던 것 → 옛 값으로 비교 */
+      clsSet({prev:pv0===v?null:v,prevOk:ROLE==='t'?(CLS.v.prevOk||null):null,msgOk:null});
+      if(ROLE!=='t'&&alimOn()&&pv0!==v){ CLS.pt=Date.now(); var m=$('clsM'); m.innerHTML='<button class="clsc" id="clsU" style="background:#FFF4D6;border-color:#C8A84B">잘못 눌렀어요 · 취소 (5초)</button>'; $('clsU').onclick=function(){ if(Date.now()-CLS.pt<5000){ clsSet({prev:null,prevWhy:null,msgOk:null}); } CLS.pt=0; m.textContent=''; }; clearTimeout(CLS.ut); CLS.ut=setTimeout(function(){ CLS.pt=0; if($('clsU')) m.textContent=''; },5000); } }; });   /* 12-21 · 점검 ⑥ 잘못 누르면 5초 안 취소 */
     $('clsS').onclick=function(){ var t=$('clsN').value.trim(); if(!t){ $('clsM').textContent=(alimOn()?'이번':'다음')+' 숙제를 적어 주세요 (교재 · 쪽)'; return; } clsSet({next:t,nextBy:ROLE,nextAt:Date.now(),nextOk:ROLE==='t'?(CLS.v||{}).nextOk||null:null,msgOk:null}); $('clsN').blur(); msg((alimOn()?'이번':'다음')+' 숙제를 저장했어요',1800); };
     $('clsTq').onclick=function(){ kReq('treq'); setTimeout(clsDraw,300); };
     /* 12-23 점검 ② · 저장을 안 눌러도 칸에서 나가면 저절로 저장(같은 글이면 그대로) */
