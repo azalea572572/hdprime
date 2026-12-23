@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T05:53"><script src="gs.js?202612230553"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T07:32"><script src="gs.js?202612230732"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2224,7 +2224,7 @@ function ansKidGo(){
 }
 function ansKidWatch(){ if(ANS.on&&!ANS.kid&&ROLE==='t'&&LIVE&&LIVE.k&&LIVE.k.pid&&LIVE.k.pid!==ANS.kp) ansKidGo(); }
 function ansOpen(){ ansKidGo(); var pg=curPage(); if(!pg||!pg.f){ msg('자료를 붙인 쪽에서 눌러 주세요',2000); return; } ANS.on=1; $('ansP').style.display='flex'; ansLayout(); ansLoad(pg); }
-function ansClose(){ try{ if(ANS.on) BB.log('ans_close',{s:String((new Error()).stack||'').split('\n')[2]||''}); }catch(x){} ANS.on=0; ANS.full=0; $('ansP').style.display='none'; var c=$('ansC'); c.width=c.height=0; ansLayout(); }
+function ansClose(){ ANS.qOn=0; ANS.sh=0; try{ if(ANS.on) BB.log('ans_close',{s:String((new Error()).stack||'').split('\n')[2]||''}); }catch(x){} ANS.on=0; ANS.full=0; $('ansP').style.display='none'; var c=$('ansC'); c.width=c.height=0; ansLayout(); }
 /* 12-03 · 「답지 태블릿」 (원장님 「두 대 방식」 · 선생님 아이패드 = 아이 공책 · 따로 태블릿 = 답지·관리)
    이 기기에서 「답지 따라가기」를 켜면: 선생님 아이패드가 연 아이 공책(설명 자리 r/<내 설명판>/now)을 따라 그 아이 공책을 열고,
    선생님 아이패드가 보는 쪽(live/t · 없으면 아이 쪽 live/k)을 따라 답지만 화면 가득 보여 줌 · 쪽 계산은 답지 보기와 같음(v264)
@@ -2373,7 +2373,8 @@ function ansPage(n){
   return getDoc(ANS.a).then(function(d){ return d.getPage(n); });
 }
 function ansShow(pg,m){
-  ANS.sol=null;
+  if(ANS.sh&&ANS.n&&ANS.a===m.a&&((ANS.f===pg.f&&ANS.pn===pg.n)||ANS.qOn)&&$('ansP').style.display!=='none'){ ANS.m=m; ANS.f=pg.f; ANS.pn=pg.n; return; }   /* 12-23 · 원장님 「답지가 너무 움직이고 고정이 안 됨 · 빠른 답지도」 · 같은 쪽이면 다시 그리지 않음(확대·자리 그대로) · 빠른 답지를 펴 두면 닫을 때까지 그대로 */
+  ANS.sol=null; ANS.qOn=0; ANS.sh=1;
   ANS.a=m.a; ANS.f=pg.f; ANS.pn=pg.n; ANS.m=m; $('ansT').textContent=m.t; $('ansQ').style.display=m.prime?'':'none'; $('ansQ').textContent='빠른 답지';
   var mv=0; Object.keys(m.m||{}).forEach(function(k){ mv=Math.max(mv,+m.m[k]||0); });
   var tN=Math.max(mv,(m.tp||[]).reduce(function(x,u){ return Math.max(x,u.b); },0));   /* 쪽 수는 쪽 짝표·목차표에서 (파일을 열지 않음) */
@@ -2577,7 +2578,7 @@ function ansFix(){
 }
 $('ansPv').onclick=function(){ ansStep(-1); };
 $('ansFx').onclick=function(){ ansFix(); };
-$('ansQ').onclick=function(){ var m=ANS.m; if(!m) return; var g=ansGuess(m.m,ANS.pn,ANS.PN,ANS.N,m.prime), q1=Math.max(1,Math.min(g-1,(ANS.N>ANS.PN&&ANS.N-ANS.PN<=4)?ANS.N-ANS.PN:1)); if(ANS.n<g&&ANS.n<=q1){ ansDraw(g); $('ansQ').textContent='빠른 답지'; } else { ansDraw(1); $('ansQ').textContent='이 쪽 해설로'; } };   /* 12-16 · 원장님 「앞에 빠른 답지는 빠른 답지 누르면 바로」 · 한 번 더 누르면 이 쪽 해설로 돌아감 */   /* 11-27 · 프라임 학습지 답지 1쪽(전체 빠른답) */
+$('ansQ').onclick=function(){ var m=ANS.m; if(!m) return; var g=ansGuess(m.m,ANS.pn,ANS.PN,ANS.N,m.prime), q1=Math.max(1,Math.min(g-1,(ANS.N>ANS.PN&&ANS.N-ANS.PN<=4)?ANS.N-ANS.PN:1)); if(ANS.n<g&&ANS.n<=q1){ ANS.qOn=0; ansDraw(g); $('ansQ').textContent='빠른 답지'; } else { ANS.qOn=1; ansDraw(1); $('ansQ').textContent='이 쪽 해설로'; } };   /* 12-16 · 원장님 「앞에 빠른 답지는 빠른 답지 누르면 바로」 · 한 번 더 누르면 이 쪽 해설로 돌아감 */   /* 11-27 · 프라임 학습지 답지 1쪽(전체 빠른답) */
 $('ansZi').onclick=function(){ ansZoom(AV.z*1.4); };
 $('ansZo').onclick=function(){ ansZoom(AV.z/1.4); };
 $('ansR').onclick=function(){ ahdOff(); clearTimeout(ahdPaint.t); ANSR=(ANSR+90)%360; ansDraw(ANS.n); };
