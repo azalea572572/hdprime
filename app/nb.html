@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T02:14"><script src="gs.js?202612230214"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T02:19"><script src="gs.js?202612230219"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2949,7 +2949,7 @@ function b2Hm(t){ var m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1
 function b2T(m){ m=((m%1440)+1440)%1440; return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); }
 function b2I(){ return B2.fake||CLS.info||((CLS.v||{}).info)||null; }
 function b2Steps(v,I){ var S=[], pg=curPage();
-  if(I&&+I.late>0) S.push({k:'late',t:'지각 사유 쓰기',done:!!v.lateWhy});
+  if(I&&+I.late>0) S.push({k:'late',t:'지각 사유 적기',done:!!v.lateWhy});
   S.push({k:'prev',t:'지난 숙제 체크',done:!!v.prev&&(v.prev==='완성'||!!v.prevWhy)});
   S.push({k:'st',t:'지난번 개념서 별표 문제 다시 풀기',done:!!v.stOk});
   S.push({k:'pg',t:'진도 나가기'+(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/\.pdf$/i,'').slice(0,24)+'」 '+(+pg.n||'')+'쪽부터':''),done:!!v.pgOk});
@@ -2975,7 +2975,7 @@ function b2Draw(){ var d=$('b2P'); if(!d||d.style.display==='none') return; if(k
   /* 맨 위 · 번호 없음 · 누를 수 없음 */
   h+='<div style="margin:8px 0 4px;background:#EEF0F6;border-radius:14px;padding:12px 14px;color:#1B2A6B">';
   if(!I||!I.tin) h+='<div style="font-size:19px;font-weight:900;color:#C0392B">현관에서 출석을 먼저 찍어 주세요</div>';
-  else { h+='<div style="font-size:17px;font-weight:800">등원 '+b2Hm(I.tin)+'</div>'; if(I.from) h+='<div style="font-size:26px;font-weight:900;margin-top:2px"><span style="color:#B8860B">'+b2Hm(I.from)+'</span>부터 하원 가능</div>';
+  else { h+='<div style="font-size:20px;font-weight:900">등원 시간 '+b2Hm(I.tin)+'</div>'; if(I.from) h+='<div style="font-size:26px;font-weight:900;margin-top:2px">하원 가능 시간 <span style="color:#B8860B">'+b2Hm(I.from)+'</span></div>';   /* 12-23 · 원장님 「등원시간 · 하원가능시간이라고」 */
     if(+I.late>0) h+='<div style="font-size:15px;font-weight:800;color:#C0392B;margin-top:4px">지각 '+I.late+'분 → 하원 '+(I.add||I.late)+'분 늦춰짐</div>';
     if(I.fromBy||v.fmWhy) h+='<div style="font-size:14px;color:#5A6385;margin-top:4px">선생님이 바꿈'+(v.fmWhy?' · '+b2Esc(v.fmWhy):'')+'</div>';
     if(I.tout) h+='<div style="font-size:15px;font-weight:800;margin-top:4px">하원 '+b2Esc(I.tout)+' 찍힘</div>'; }
