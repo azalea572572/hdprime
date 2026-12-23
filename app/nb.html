@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T05:37"><script src="gs.js?202612230537"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T05:42"><script src="gs.js?202612230542"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2970,6 +2970,7 @@ function t2Draw(){ var d=$('clsP'); if(!d||d.style.display==='none'||!t2On()) re
   box.style.display='none'; b.style.display='block';
   var v=CLS.v||{}, I=CLS.info||{}, R=t2Rows(), n=R.filter(function(r){ return r.can&&!v[r.k+'Ok']; }).length, h='';
   h+='<div style="display:flex;align-items:center;gap:8px"><span style="font-weight:900;font-size:20px;color:#1B2A6B;flex:1">'+b2Esc(NAME||'')+' 알림</span><span style="font-weight:900;color:#C0392B;font-size:15px">'+(n?'승인할 것 '+n:'다 승인됨')+'</span><button data-t2="x" style="margin-left:8px;padding:7px 12px;font-size:15px;border:1px solid #D5D9E6;border-radius:10px;background:#EEF0F6;color:#1B2A6B">닫기</button></div>';
+  h+='<div style="background:#EEF2FF;border:2px solid #1B2A6B;border-radius:12px;padding:8px 12px;margin:8px 0"><div style="display:flex;align-items:center"><b style="flex:1;color:#1B2A6B">오늘 할 일</b><button data-t2="todo" style="font-weight:900;border:0;border-radius:10px;padding:6px 12px;background:#1B2A6B;color:#fff">'+(v.todo?'고치기':'적기')+'</button></div>'+(v.todo?'<div style="white-space:pre-wrap;font-weight:800;font-size:16px">'+b2Esc(String(v.todo).split(' / ').join('\n'))+'</div>':'<div style="color:#5A6385;font-size:14px">적으면 아이 알림판 위에 보여요</div>')+'</div>';   /* 12-23 · 원장님 「오늘 할 일」 */
   h+='<div style="margin:10px 0 4px;background:#EEF0F6;border-radius:12px;padding:10px 12px;font-weight:800;color:#1B2A6B">'+(I.tin?'등원 '+b2Esc(I.tin)+(+I.late>0?' (지각 '+I.late+'분 → 하원 '+b2Esc(I.from||'')+')':' · 하원 가능 '+b2Esc(I.from||'')):'등원 아직')+' · 하원 '+(I.tout?b2Esc(I.tout):'아직')+'</div>';
   R.forEach(function(r){ var ok=!!v[r.k+'Ok'];
     var bc0=String(v[r.k+'OkBc']||v[r.k+'Bc']||'#1E8E4E'); if(!/^#[0-9A-Fa-f]{3,8}$/.test(bc0)) bc0='#1E8E4E'; h+='<div style="border:3px solid '+(ok?bc0:'#C8A84B')+';background:'+(ok?'#FAFAFF':'#FFFBEE')+';border-radius:14px;padding:10px 12px;margin:10px 0">';
@@ -2992,6 +2993,7 @@ function t2Click(e){ var t=e.target.closest('[data-t2]'); if(!t||t.disabled) ret
     var o={}; if(a==='ok') t2Ok(k,o); else t2Rows().forEach(function(r){ if(r.can&&!v[r.k+'Ok']) t2Ok(r.k,o); }); if(o.nextOk||o.msgOk) o.kEd=null; clsSet(o); return; }
   if(a==='un'){ var u={}; u[k+'Ok']=null; clsSet(u); return; }
   if(a==='pv'){ if(v.prevOk) return; var pa=t.getAttribute('data-v'); if(pa===pvN(v.prev)) return; clsSet(b2Um({prev:pa,prevAt:Date.now()})); return; }
+  if(a==='todo'){ var td=window.prompt('오늘 할 일 (여러 개는 / 로 나눠요)',v.todo||''); if(td==null) return; td=String(td).trim(); clsSet({todo:td?td.slice(0,300):null,todoBy:String(window.TNAME||(OWNER?'원장':'')).slice(0,10)||null}); return; }
   if(a==='etc'){ var e2=window.prompt('기타 (숙제 관리에 적던 메모)',v.etc||''); if(e2==null) return; e2=String(e2).trim(); clsSet({etc:e2||null,etcBy:'t'}); try{ daySync(); }catch(x){} return; }
   if(a==='ed'){ var cur=b2NL(v).join(' / '); var x=window.prompt('이번 숙제 (여러 개는 / 로 나눠요)',cur); if(x==null) return; x=String(x).trim(); if(!x) return; clsSet(b2Um({next:x.slice(0,200),nextBy:'t',nextAt:Date.now()})); return; }
   if(a==='fm'){ if(v.tmOk){ M('먼저 「승인 풀기」를 눌러 주세요'); return; } var I=CLS.info, n2=+t.getAttribute('data-n'); if(!KEY||!I) return; var m=clsMin(I.from)||clsNowMin(); m+=n2; var tt=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); M('바꾸는 중…');
@@ -3029,6 +3031,7 @@ function b2Draw(){ var d=$('b2P'); if(!d||d.style.display==='none') return; if(k
   else if(!I||!I.tin) h+='<div style="font-size:19px;font-weight:900;color:#C0392B">현관에서 출석을 먼저 찍어 주세요</div>';
   else { h+='<div style="font-size:20px;font-weight:900">등원 시간 '+b2Hm(I.tin)+'</div>'; if(I.from) h+='<div style="font-size:26px;font-weight:900;margin-top:2px">하원 가능 시간 <span style="color:#B8860B">'+b2Hm(I.from)+'</span></div><div style="font-size:15px;font-weight:800;color:'+(+I.late>0?'#C0392B':'#5A6385')+';margin-top:2px">'+b2Esc(t2End(I,v).replace(/^[^·]*· /,''))+'</div>';
     if(+I.late>0) h+='<div style="font-size:15px;font-weight:800;color:#C0392B;margin-top:4px">지각 '+I.late+'분 → 하원 '+(I.add||I.late)+'분 늦춰짐</div>';
+    if(v.todo) h+='<div style="background:#EEF2FF;border:2px solid #1B2A6B;border-radius:12px;padding:8px 12px;margin-top:8px"><div style="font-size:14px;font-weight:900;color:#1B2A6B">오늘 할 일</div><div style="font-size:18px;font-weight:800;white-space:pre-wrap;color:#141A33">'+b2Esc(String(v.todo).split(' / ').join('\n'))+'</div></div>';   /* 12-23 · 원장님 「오늘 할 일」 · 선생님이 적음 · 날짜별(cls/날짜) */
     if(I.fromBy||v.fmWhy) h+='<div style="font-size:14px;color:#5A6385;margin-top:4px">선생님이 바꿈'+(v.fmWhy?' · '+b2Esc(v.fmWhy):'')+'</div>';
     if(I.tout) h+='<div style="font-size:15px;font-weight:800;margin-top:4px">하원 '+b2Esc(I.tout)+' 찍힘</div>'; }
   h+='<!--PG--></div>';
