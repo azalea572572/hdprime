@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T03:42"><script src="gs.js?202612230342"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T03:48"><script src="gs.js?202612230348"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2964,11 +2964,11 @@ function t2Draw(){ var d=$('clsP'); if(!d||d.style.display==='none'||!t2On()) re
   var b=$('t2B'); if(!b){ b=document.createElement('div'); b.id='t2B'; b.style.cssText='background:#fff;color:#141A33;border-radius:18px;width:100%;max-width:520px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);border-top:5px solid #C8A84B'; d.insertBefore(b,box); b.addEventListener('click',t2Click); }
   box.style.display='none'; b.style.display='block';
   var v=CLS.v||{}, I=CLS.info||{}, R=t2Rows(), n=R.filter(function(r){ return r.can&&!v[r.k+'Ok']; }).length, h='';
-  h+='<div style="display:flex;align-items:center;gap:8px"><b style="font-size:20px;color:#1B2A6B;flex:1">'+b2Esc(NAME||'')+' 알림</b><b style="color:#C0392B;font-size:15px">'+(n?'승인할 것 '+n:'다 승인됨')+'</b><button data-t2="x" style="margin-left:8px;padding:7px 12px;font-size:15px;border:1px solid #D5D9E6;border-radius:10px;background:#EEF0F6;color:#1B2A6B">닫기</button></div>';
+  h+='<div style="display:flex;align-items:center;gap:8px"><span style="font-weight:900;font-size:20px;color:#1B2A6B;flex:1">'+b2Esc(NAME||'')+' 알림</span><span style="font-weight:900;color:#C0392B;font-size:15px">'+(n?'승인할 것 '+n:'다 승인됨')+'</span><button data-t2="x" style="margin-left:8px;padding:7px 12px;font-size:15px;border:1px solid #D5D9E6;border-radius:10px;background:#EEF0F6;color:#1B2A6B">닫기</button></div>';
   h+='<div style="margin:10px 0 4px;background:#EEF0F6;border-radius:12px;padding:10px 12px;font-weight:800;color:#1B2A6B">'+(I.tin?'등원 '+b2Esc(I.tin)+(+I.late>0?' (지각 '+I.late+'분 → 하원 '+b2Esc(I.from||'')+')':' · 하원 가능 '+b2Esc(I.from||'')):'등원 아직')+' · 하원 '+(I.tout?b2Esc(I.tout):'아직')+'</div>';
   R.forEach(function(r){ var ok=!!v[r.k+'Ok'];
     h+='<div style="border:2px solid '+(ok?'#1E8E4E':'#C8A84B')+';background:'+(ok?'#F3FBF6':'#FFFBEE')+';border-radius:14px;padding:10px 12px;margin:10px 0">';
-    h+='<div style="display:flex;align-items:center;gap:8px"><b style="font-size:18px;color:#1B2A6B;flex:1">'+r.t+'</b>';
+    h+='<div style="display:flex;align-items:center;gap:8px"><span style="font-weight:900;font-size:18px;color:#1B2A6B;flex:1">'+r.t+'</span>';
     if(r.fm&&!ok) h+='<button data-t2="fm" data-n="-10" style="padding:9px 12px;font-size:16px;border:1px solid #D5D9E6;border-radius:10px;background:#fff">−10분</button><button data-t2="fm" data-n="10" style="padding:9px 12px;font-size:16px;border:1px solid #D5D9E6;border-radius:10px;background:#fff">＋10분</button>';
     if(ok) h+=b2By(r.k==='lw'?'lw':r.k)+'<button data-t2="un" data-k="'+r.k+'" style="padding:8px 12px;font-size:15px;border:1px solid #D5D9E6;border-radius:10px;background:#fff;color:#1B2A6B">승인 풀기</button>';
     else h+='<button data-t2="ok" data-k="'+r.k+'"'+(r.can?'':' disabled')+' style="padding:10px 16px;font-size:17px;font-weight:900;border:0;border-radius:10px;background:'+(r.can?'#1B2A6B':'#C9CDD8')+';color:#fff">승인</button>';
