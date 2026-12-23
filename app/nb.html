@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T05:42"><script src="gs.js?202612230542"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T05:53"><script src="gs.js?202612230553"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2989,6 +2989,7 @@ function t2Ok(k,o){ var v=CLS.v||{}, n=Date.now();
   else o[k+'Ok']=n; }
 function t2Click(e){ var t=e.target.closest('[data-t2]'); if(!t||t.disabled) return; if(t.tagName==='DETAILS'){ setTimeout(function(){ T2.op=t.open; },0); return; } var a=t.getAttribute('data-t2'), k=t.getAttribute('data-k'), v=CLS.v||{}, M=function(x){ var m=$('t2M'); if(m) m.textContent=x; };
   if(a==='x'){ clsClose(); return; }
+  if(/^(ok|all|ed|pv)$/.test(a)){ try{ daySync(); }catch(x){} }   /* 12-23 · 점검 · 진짜 아이는 앱 하원이 서버를 안 부르니 승인·고치기 때 노션 수업기록에 올림(1.8초 묶음) */
   if(a==='ok'||a==='all'){ if(v.kEd&&Date.now()-v.kEd<180000&&!v.nextOk&&!(CLS.kq&&Date.now()-CLS.kq<8000)){ CLS.kq=Date.now(); M('아이가 숙제를 고치는 중이에요 · 그래도 승인하려면 한 번 더 누르세요'); return; }
     var o={}; if(a==='ok') t2Ok(k,o); else t2Rows().forEach(function(r){ if(r.can&&!v[r.k+'Ok']) t2Ok(r.k,o); }); if(o.nextOk||o.msgOk) o.kEd=null; clsSet(o); return; }
   if(a==='un'){ var u={}; u[k+'Ok']=null; clsSet(u); return; }
