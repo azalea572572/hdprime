@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-22T23:16"><script src="gs.js?202612222316"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T01:28"><script src="gs.js?202612230128"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2916,6 +2916,7 @@ function hwmOpen(){ var d=$('hwmP'); if(!d){ d=document.createElement('div'); d.
   [].forEach.call(d.querySelectorAll('[data-hv]'),function(b){ var x=b.getAttribute('data-hv'), on=x===v; b.textContent=(on?'✓ ':'')+x; b.style.background=on?'#C8A84B':'#1B2A6B'; b.style.color=on?'#141A33':'#fff'; });
   $('hwmE').value=(CLS.v||{}).etc||''; d.style.display=d.style.display==='flex'?'none':'flex'; }
 function clsDraw(){ try{ hwmDraw(); }catch(e){}
+  if(typeof kbdCls==='function'&&kbdCls()){ CLS.pend=1; return; }   /* 12-23 · 원장님 「지난 숙제 적는데 깜박이고 올라감」 · 적는 동안은 어느 길로 불려도 다시 그리지 않음(칸 잠금도 다 쓴 뒤) · 칸에서 나가면 한 번 */
   var d=$('clsP'); if(!d||d.style.display==='none') return; var v=CLS.v||{}, kid=(ROLE==='k'); if(!CLS.info&&v.info&&alimOn()){ CLS.info=Object.assign({outOn:true,_c:1},v.info); } var I=CLS.info;   /* 12-21 · 원장님 「승인이 빠르게」 · 서버(노션) 답을 기다리지 않고 저장해 둔 출석·하원 시각을 바로 · 서버 답은 뒤에서 새로 */
   [].forEach.call(d.querySelectorAll('[data-p]'),function(b){ b.classList.toggle('on',v.prev===b.getAttribute('data-p')); });
   if(document.activeElement!==$('clsN')&&v.next&&!$('clsN').value) $('clsN').value=v.next;
