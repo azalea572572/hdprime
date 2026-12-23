@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T04:36"><script src="gs.js?202612230436"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T04:42"><script src="gs.js?202612230442"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2738,7 +2738,7 @@ function stkDown(p){ if(!stkOn()) return false; var pg=curPage(); if(!pg) return
     if(old) RR.child('stk/'+pg.id+'/'+old.id).update({x:X,y:Y,t:Date.now()}); else RR.child('stk/'+pg.id).push({k:k,x:X,y:Y,t:Date.now()});
     RR.child(k==='g'?'grq':'ask').set({at:Date.now(),pid:pg.id}); msg(k==='g'?'♥ 「이 페이지 채점해 주세요」를 붙였어요':'★ 「질문할게요」를 붙였어요',1800); stkDraw(); return true; }
   var a=stkHit(p); if(!a) return false;
-  if(ROLE==='k'&&a.k==='f'){ if(a.fx){ msg('선생님이 보실 거예요',1600); return true; } RR.child('stk/'+pg.id+'/'+a.id).update({fx:Date.now()}); RR.child('grq').set({at:Date.now(),pid:pg.id,fix:1}); msg('「고쳤어요」를 보냈어요 · 선생님이 확인해요',2000); return true; }   /* 12-23 · 아이: 고쳤어요(지우기는 안 됨) · 선생님 이름 빨갛게(채점 요청과 같은 길) */
+  if(ROLE==='k'&&a.k==='f'){ if(a.fx){ msg('선생님이 보실 거예요',1600); return true; } RR.child('stk/'+pg.id+'/'+a.id).update({fx:Date.now()}); RR.child('grq').once('value',function(x){ if(x.val()) RR.child('grq').update({fix:1,fat:Date.now()}); else RR.child('grq').set({at:Date.now(),pid:pg.id,fix:1}); });   /* 12-23 · 점검 · 먼저 있던 「채점해 주세요」를 지우지 않게 */ msg('「고쳤어요」를 보냈어요 · 선생님이 확인해요',2000); return true; }   /* 12-23 · 아이: 고쳤어요(지우기는 안 됨) · 선생님 이름 빨갛게(채점 요청과 같은 길) */
   if(ROLE!=='t') return false;   /* 12-21 · 원장님 「아이들이 지우기가 되면 장난 · 한번 붙이면 끝」 · 옮기기·해결·지우기는 선생님만 */
   stkMenu(a,pg.id); return true; }
 /* 12-21 · 원장님 「다시 눌러서 옮기기가 되거나 지우기 누르면 지워지게」 · 스티커를 누르면 아래에 옮기기 · 해결 · 지우기 */
@@ -3050,7 +3050,7 @@ function b2Draw(){ var d=$('b2P'); if(!d||d.style.display==='none') return; if(k
       h+=b2Stat(ok3,!!L.length,v.nextAt,0,'next'); }
     if(s.k==='msg') h+='<div class="st2" style="font-weight:800">'+(v.msgOk?b2By('msg')+'<div style="color:#1B2A6B;margin-top:4px">하원할 수 있어요 · 하원을 누르면 보호자께 하원 알림이 가요</div>':'<span style="color:#8A6D1E">선생님 승인 대기 중 · 승인이 나면 아래 하원하기가 켜져요</span>')+'</div>';
     h+='</div>'; });
-  var ready=!I||!I.from||clsNowMin()>=clsMin(I.from)||!!I.tout, n4=alim4(v), st=alimStrict(), ok=st?((ready||!!B2.fake)&&n4>=4&&!!v.next):true;   /* 12-23 · 시범(막기) 아이만 막음 · 다른 아이는 숙제를 못 적어도 하원(선생님께 말씀) */
+  var ready=!I||!I.from||clsNowMin()>=clsMin(I.from)||!!I.tout, n4=alim4(v), st=alimStrict(), ok=st?((ready||!!B2.fake)&&n4>=4&&!!v.next):(n4>=4&&!!v.next); st=true;   /* 12-23 · 점검 · 진짜 아이도 승인이 다 나야 하원하기 켜짐 */   /* 12-23 · 시범(막기) 아이만 막음 · 다른 아이는 숙제를 못 적어도 하원(선생님께 말씀) */
   var left=S.filter(function(x){ return !x.done; }).map(function(x){ return x.k==='late'?'지각 사유 승인':(x.k==='prev'?'지난 숙제 승인':(x.k==='st'?'별표':(x.k==='pg'?'진도':(x.k==='msg'?'하원 승인':'숙제 승인')))); });
   h=h.replace('<!--PG-->','<div style="font-size:15px;font-weight:900;color:'+(left.length?'#8A6D1E':'#1E8E4E')+';margin-top:6px">'+(S.length-left.length)+'/'+S.length+' 끝'+(left.length?' · 남은 것: '+left.join(' · '):' · 미션 완료!')+'</div>');
   h+='<button class="bt" data-b2="out"'+(st&&!ok&&!B2.busy?' disabled':'')+' style="width:100%;margin-top:6px;font-size:21px;padding:15px;border:0;background:'+(ok?'#C8A84B':'#C9CDD8')+';color:'+(ok?'#141A33':'#7A8199')+(st&&!ok?';opacity:.6':'')+'">'+(B2.busy?'하원 처리 중이에요 · 잠시만요':(B2.sure?'한 번 더 누르면 하원해요':(st?(ok?'🎉 미션 완료 · 하원하기':('하원하기'+(!v.next?' · 이번 숙제를 먼저 적어요':(n4<4?' · 선생님 승인 대기 중 '+n4+'/4':(I&&I.from?' · '+I.from+'부터':''))))):(left.length?'하원하기 (남은 것은 선생님께 말씀해요)':'🎉 미션 완료 · 하원하기'))))+'</button>';
@@ -3098,6 +3098,7 @@ function b2Click(e){ var t=e.target.closest('[data-b2]'); if(!t||t.disabled) ret
   if(k==='sn'){ try{ document.activeElement.blur(); }catch(x){} b2NSave(false); return; }
   if(k==='out') b2Out(); }
 function b2Out(){ var v=CLS.v||{}, I=b2I(), ready=!I||!I.from||clsNowMin()>=clsMin(I.from)||!!(I&&I.tout); if(B2.busy) return;
+  if(!alimStrict()&&!B2.fake){ if(!v.next||alim4(v)<4){ b2Say('선생님 승인이 다 나면 하원할 수 있어요'); return; } clearTimeout(B2.mt); B2.msg='🎉 미션 완료! 입구의 키오스크에서 한 번 더 체크해 주고 가세요'; b2Draw(); return; }   /* 12-23 · 점검 · 진짜 아이는 공책에서 하원을 찍지 않음(현관에서만 · 어머님 알림 그대로) */
   if(!alimStrict()) ready=true; else if(!v.next){ b2Say('이번 숙제를 먼저 적어 주세요 (예: 유형편 12~23쪽)'); return; }
   if(alimStrict()&&alim4(v)<4){ b2Say('선생님 확인이 다 되면 하원할 수 있어요 ('+alim4(v)+'/4)'); return; }
   if(!ready&&!B2.fake){ b2Say('하원은 '+(I&&I.from?I.from:'수업 시간이 끝난 뒤')+'부터 할 수 있어요'); return; }
