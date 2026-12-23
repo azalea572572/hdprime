@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T03:36"><script src="gs.js?202612230336"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T03:42"><script src="gs.js?202612230342"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2856,7 +2856,7 @@ function clsOpen(){
   clearInterval(CLS.tm); CLS.tm=setInterval(function(){ if($('clsP')&&$('clsP').style.display!=='none'){ if(typeof kbdCls==='function'&&kbdCls()) return; clsDraw(); } else clearInterval(CLS.tm); },20000);
 }
 function clsClose(){ var d=$('clsP'); if(d) d.style.display='none'; clearInterval(CLS.tm); }
-function clsSet(o){ if(!CLS.ref) return; var u={at:Date.now()}, cv=CLS.v||{}; for(var k in o){ u[k]=o[k]; if(/^(tm|prev|next|msg|st|pg)Ok$/.test(k)){ if(!o[k]){ u[k+'By']=null; u[k+'Bc']=null; } else if(ROLE==='t'&&o[k]!==cv[k]){ u[k+'By']=(OWNER?'원장':String(window.TNAME||'').slice(0,10))||'선생님'; u[k+'Bc']=/^#[0-9A-Fa-f]{3,8}$/.test(String(TCOL||''))?TCOL:null; } }   /* 12-23 · 원장님 「승인하신 선생님 색깔」 */ if(ROLE==='t'&&/^(tm|prev|next|msg)Ok$|^fmWhy$/.test(k)&&!!o[k]!==!!cv[k]||(k==='fmWhy'&&o[k]&&o[k]!==cv[k])) tLog(k,o[k]?1:0); } CLS.ref.update(u); }   /* 12-22 · 원장님 「승인 넣어 주는 데 원장샘 체크 · 알파샘 체크 등으로 아이가 볼 수 있게」 · 확인할 때 선생님 이름(TNAME)을 …By 로 같이 적음 */
+function clsSet(o){ if(!CLS.ref) return; var u={at:Date.now()}, cv=CLS.v||{}; for(var k in o){ u[k]=o[k]; if(/^(tm|lw|prev|next|msg|st|pg)Ok$/.test(k)){ if(!o[k]){ u[k+'By']=null; u[k+'Bc']=null; } else if(ROLE==='t'&&o[k]!==cv[k]){ u[k+'By']=(OWNER?'원장':String(window.TNAME||'').slice(0,10))||'선생님'; u[k+'Bc']=/^#[0-9A-Fa-f]{3,8}$/.test(String(TCOL||''))?TCOL:null; } }   /* 12-23 · 원장님 「승인하신 선생님 색깔」 */ if(ROLE==='t'&&/^(tm|prev|next|msg)Ok$|^fmWhy$/.test(k)&&!!o[k]!==!!cv[k]||(k==='fmWhy'&&o[k]&&o[k]!==cv[k])) tLog(k,o[k]?1:0); } CLS.ref.update(u); }   /* 12-22 · 원장님 「승인 넣어 주는 데 원장샘 체크 · 알파샘 체크 등으로 아이가 볼 수 있게」 · 확인할 때 선생님 이름(TNAME)을 …By 로 같이 적음 */
 function tLog(w,on,x){ try{ if(ROLE!=='t'||!RR||window.HPTEST) return; var o={w:w,on:on?1:0,by:(OWNER?'원장':String(window.TNAME||'').slice(0,10))||'선생님',at:Date.now(),kid:String(NAME||'').slice(0,10)}; if(x) o.x=String(x).slice(0,40); RR.child('tlog/'+clsYmd()).push(o); }catch(e){} }   /* 12-22 · 원장님 「선생님이 체크하는 것 다 이름도 남고 업무 내역으로 기록」 · 쓰기만(받지 않음 · 요금 없음) · r/방/tlog/날짜 */
 /* 12-22 · 원장님 「아이가 오늘 얼마나 했는지 선생님이 간단하게」 · 아이 패드가 스스로 적음(쪽 수 · 교재 쪽 범위 · 쓴 시간) · r/방/did/날짜 · 아무도 듣지 않는 자리(요금 없음) · 선생님은 알림 칸을 열 때 한 번 읽음 */
 var DID=null; function didMark(){ if(!RR||!ROOM||window.HPTEST) return; var y=clsYmd(), now=Date.now(), pg=curPage(); if(!pg) return; var lk='did_'+ROOM+'_'+y;
@@ -2920,7 +2920,7 @@ function hwmOpen(){ var d=$('hwmP'); if(!d){ d=document.createElement('div'); d.
   $('hwmE').value=(CLS.v||{}).etc||''; d.style.display=d.style.display==='flex'?'none':'flex'; }
 function clsDraw(){ try{ hwmDraw(); }catch(e){}
   if(typeof kbdCls==='function'&&kbdCls()){ CLS.pend=1; return; }
-  try{ if(typeof b2Draw==='function') b2Draw(); }catch(e){}   /* 12-23 · 새 알림판 */   /* 12-23 · 원장님 「지난 숙제 적는데 깜박이고 올라감」 · 적는 동안은 어느 길로 불려도 다시 그리지 않음(칸 잠금도 다 쓴 뒤) · 칸에서 나가면 한 번 */
+  try{ if(typeof b2Draw==='function') b2Draw(); }catch(e){}   /* 12-23 · 새 알림판 */ try{ t2Draw(); }catch(e){}   /* 12-23 · 원장님 「지난 숙제 적는데 깜박이고 올라감」 · 적는 동안은 어느 길로 불려도 다시 그리지 않음(칸 잠금도 다 쓴 뒤) · 칸에서 나가면 한 번 */
   var d=$('clsP'); if(!d||d.style.display==='none') return; var v=CLS.v||{}, kid=(ROLE==='k'); if(!CLS.info&&v.info&&alimOn()){ CLS.info=Object.assign({outOn:true,_c:1},v.info); } var I=CLS.info;   /* 12-21 · 원장님 「승인이 빠르게」 · 서버(노션) 답을 기다리지 않고 저장해 둔 출석·하원 시각을 바로 · 서버 답은 뒤에서 새로 */
   [].forEach.call(d.querySelectorAll('[data-p]'),function(b){ b.classList.toggle('on',v.prev===b.getAttribute('data-p')); });
   var cnE=$('clsN'); if(document.activeElement!==cnE&&(ROLE==='t'?!cnE._dirty:(v.next&&!cnE.value))) cnE.value=v.next||''; if(ROLE==='t'&&!cnE._dirty) CLS.seenNext=v.next||'';   /* 12-23 · 선생님 칸은 아이가 고친 숙제로 늘 새로(선생님이 고치는 중이면 그대로) · 못 본 내용은 승인 안 되게 */
@@ -2951,8 +2951,44 @@ function b2Esc(t){ return String(t==null?'':t).replace(/[<&"]/g,function(c){ ret
 function b2Hm(t){ var m=String(t||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])+'시 '+(+m[2])+'분':''; }
 function b2T(m){ m=((m%1440)+1440)%1440; return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); }
 function b2I(){ return B2.fake||CLS.info||((CLS.v||{}).info)||null; }
+/* 12-23 · 원장님 「선생님 화면도 아까 그 폼으로」 · 시범 아이(B2KIDS)를 선생님이 볼 때만 · 줄마다 승인 · 승인됨·○○샘(선생님 색) · 승인 풀기 · 모두 승인 · ±10분은 승인 푼 뒤 */
+function t2On(){ return ROLE==='t'&&B2KIDS.test(String(NAME||'')); }
+function t2Rows(){ var v=CLS.v||{}, I=CLS.info||{}, R=[];
+  if(+I.late>0) R.push({k:'lw',t:'지각 사유 · '+(v.lateWhy?b2Esc(v.lateWhy):'<span style="color:#C0392B">아직 안 적음</span>'),d:v.lateAt?b2Hm2(v.lateAt)+' 저장':'',can:!!v.lateWhy});
+  R.push({k:'prev',t:'지난 숙제 · '+(v.prev?'숙제 '+b2Esc(pvN(v.prev)):'<span style="color:#C0392B">아직 안 고름</span>'),d:(v.prevWhy?'「'+b2Esc(v.prevWhy)+'」':'')+(v.prevAt?' · '+b2Hm2(v.prevAt)+' 저장':''),can:!!v.prev&&(pvN(v.prev)==='완성'||!!v.prevWhy)});
+  var L=b2NL(v); R.push({k:'next',t:'이번 숙제 '+(L.length?L.length+'개':'<span style="color:#C0392B">아직 안 적음</span>'),d:L.map(b2Esc).join(' · ')+(L.length?' · <a data-t2="ed" style="color:#1B4FD8;text-decoration:underline">선생님이 고치기</a>':''),can:!!L.length});
+  R.push({k:'tm',t:'하원 시간 '+(I.from?b2Esc(I.from):'-'),d:(+I.late>0?'지각 '+I.late+'분만큼 늦춤 · ':'')+(v.fmWhy?'바꾼 이유 · '+b2Esc(v.fmWhy)+' · ':'')+'바꾸려면 「승인 풀기」 뒤 ±10분',can:true,fm:1});
+  R.push({k:'msg',t:'하원 안내글',d:'이게 승인되어야 아이가 하원할 수 있어요',can:!!L.length});
+  return R; }
+function t2Draw(){ var d=$('clsP'); if(!d||d.style.display==='none'||!t2On()) return; var box=d.firstElementChild; if(!box) return;
+  var b=$('t2B'); if(!b){ b=document.createElement('div'); b.id='t2B'; b.style.cssText='background:#fff;color:#141A33;border-radius:18px;width:100%;max-width:520px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);border-top:5px solid #C8A84B'; d.insertBefore(b,box); b.addEventListener('click',t2Click); }
+  box.style.display='none'; b.style.display='block';
+  var v=CLS.v||{}, I=CLS.info||{}, R=t2Rows(), n=R.filter(function(r){ return r.can&&!v[r.k+'Ok']; }).length, h='';
+  h+='<div style="display:flex;align-items:center;gap:8px"><b style="font-size:20px;color:#1B2A6B;flex:1">'+b2Esc(NAME||'')+' 알림</b><b style="color:#C0392B;font-size:15px">'+(n?'승인할 것 '+n:'다 승인됨')+'</b><button data-t2="x" style="margin-left:8px;padding:7px 12px;font-size:15px;border:1px solid #D5D9E6;border-radius:10px;background:#EEF0F6;color:#1B2A6B">닫기</button></div>';
+  h+='<div style="margin:10px 0 4px;background:#EEF0F6;border-radius:12px;padding:10px 12px;font-weight:800;color:#1B2A6B">'+(I.tin?'등원 '+b2Esc(I.tin)+(+I.late>0?' (지각 '+I.late+'분 → 하원 '+b2Esc(I.from||'')+')':' · 하원 가능 '+b2Esc(I.from||'')):'등원 아직')+' · 하원 '+(I.tout?b2Esc(I.tout):'아직')+'</div>';
+  R.forEach(function(r){ var ok=!!v[r.k+'Ok'];
+    h+='<div style="border:2px solid '+(ok?'#1E8E4E':'#C8A84B')+';background:'+(ok?'#F3FBF6':'#FFFBEE')+';border-radius:14px;padding:10px 12px;margin:10px 0">';
+    h+='<div style="display:flex;align-items:center;gap:8px"><b style="font-size:18px;color:#1B2A6B;flex:1">'+r.t+'</b>';
+    if(r.fm&&!ok) h+='<button data-t2="fm" data-n="-10" style="padding:9px 12px;font-size:16px;border:1px solid #D5D9E6;border-radius:10px;background:#fff">−10분</button><button data-t2="fm" data-n="10" style="padding:9px 12px;font-size:16px;border:1px solid #D5D9E6;border-radius:10px;background:#fff">＋10분</button>';
+    if(ok) h+=b2By(r.k==='lw'?'lw':r.k)+'<button data-t2="un" data-k="'+r.k+'" style="padding:8px 12px;font-size:15px;border:1px solid #D5D9E6;border-radius:10px;background:#fff;color:#1B2A6B">승인 풀기</button>';
+    else h+='<button data-t2="ok" data-k="'+r.k+'"'+(r.can?'':' disabled')+' style="padding:10px 16px;font-size:17px;font-weight:900;border:0;border-radius:10px;background:'+(r.can?'#1B2A6B':'#C9CDD8')+';color:#fff">승인</button>';
+    h+='</div>'+(r.d?'<div style="font-size:14px;color:#5A6385;margin-top:4px">'+r.d+'</div>':'')+'</div>'; });
+  h+='<button data-t2="all"'+(n?'':' disabled')+' style="width:100%;margin-top:4px;font-size:21px;font-weight:900;padding:15px;border:0;border-radius:14px;background:'+(n?'#C8A84B':'#C9CDD8')+';color:#141A33">'+(n?'모두 승인 ('+n+'개)':'다 승인했어요')+'</button>';
+  h+='<div id="t2M" style="text-align:center;font-size:15px;font-weight:800;color:#C0392B;margin-top:8px;min-height:20px"></div>';
+  b.innerHTML=h; }
+function t2Ok(k,o){ var v=CLS.v||{}, n=Date.now();
+  if(k==='msg'){ var v2={}; for(var q in v) v2[q]=v[q]; o.msgOk=n; if(!v.msgHand||!v.msg) o.msg=alimMsg(v2); }
+  else o[k+'Ok']=n; }
+function t2Click(e){ var t=e.target.closest('[data-t2]'); if(!t||t.disabled) return; var a=t.getAttribute('data-t2'), k=t.getAttribute('data-k'), v=CLS.v||{}, M=function(x){ var m=$('t2M'); if(m) m.textContent=x; };
+  if(a==='x'){ clsClose(); return; }
+  if(a==='ok'||a==='all'){ if(v.kEd&&Date.now()-v.kEd<180000&&!v.nextOk&&!(CLS.kq&&Date.now()-CLS.kq<8000)){ CLS.kq=Date.now(); M('아이가 숙제를 고치는 중이에요 · 그래도 승인하려면 한 번 더 누르세요'); return; }
+    var o={}; if(a==='ok') t2Ok(k,o); else t2Rows().forEach(function(r){ if(r.can&&!v[r.k+'Ok']) t2Ok(r.k,o); }); if(o.nextOk||o.msgOk) o.kEd=null; clsSet(o); return; }
+  if(a==='un'){ var u={}; u[k+'Ok']=null; clsSet(u); return; }
+  if(a==='ed'){ var cur=b2NL(v).join(' / '); var x=window.prompt('이번 숙제 (여러 개는 / 로 나눠요)',cur); if(x==null) return; x=String(x).trim(); if(!x) return; clsSet({next:x.slice(0,200),nextBy:'t',nextAt:Date.now(),msgOk:null,msg:v.msgHand?v.msg:null}); return; }
+  if(a==='fm'){ if(v.tmOk){ M('먼저 「승인 풀기」를 눌러 주세요'); return; } var I=CLS.info, n2=+t.getAttribute('data-n'); if(!KEY||!I) return; var m=clsMin(I.from)||clsNowMin(); m+=n2; var tt=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); M('바꾸는 중…');
+    call('apiNbAlimFrom',[KEY,tt],function(r){ if(r&&r.ok){ CLS.info=r; try{ clsSet({info:{tin:r.tin||'',from:r.from||'',late:r.late||0,add:r.add||0,why:r.lateWhy||'',tout:r.tout||''},msgOk:null}); }catch(x){} M('하원 '+(r.from||'')+' 로 바꿨어요 · 다시 「승인」 해 주세요'); } else M((r&&r.msg)||'바꾸지 못했어요'); }); return; } }
 function b2Steps(v,I){ var S=[], pg=curPage();   /* 12-23 · 원장님 「저장 → 수정하기 → 선생님 승인이면 확정 · 승인 전에는 아이가 고침 · 선생님은 승인 해제」 · 번호 불 = 선생님 승인(별표·진도는 아이 체크) */
-  if(I&&+I.late>0) S.push({k:'late',t:'지각 사유 적기',done:!!v.tmOk,sv:!!v.lateWhy});
+  if(I&&+I.late>0) S.push({k:'late',t:'지각 사유 적기',done:!!v.lwOk,sv:!!v.lateWhy});
   var pN=pvN(v.prev); S.push({k:'prev',t:'지난 숙제 체크',done:!!v.prevOk,sv:!!v.prev&&(pN==='완성'||!!v.prevWhy)});
   S.push({k:'st',t:'지난번 개념서 별표 문제 다시 풀기',done:!!v.stOk});
   S.push({k:'pg',t:'진도 나가기'+(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/\.pdf$/i,'').slice(0,24)+'」 '+(+pg.n||'')+'쪽부터':''),done:!!v.pgOk});
@@ -2987,10 +3023,10 @@ function b2Draw(){ var d=$('b2P'); if(!d||d.style.display==='none') return; if(k
     if(I.tout) h+='<div style="font-size:15px;font-weight:800;margin-top:4px">하원 '+b2Esc(I.tout)+' 찍힘</div>'; }
   h+='<!--PG--></div>';
   S.forEach(function(s,i){ h+='<div class="sc'+(s.done?' dn':'')+'"'+((s.k==='st'||s.k==='pg')?' data-b2="'+s.k+'" style="cursor:pointer"':'')+'><div class="sh"><span class="nm">'+(i+1)+'</span><span>'+b2Esc(s.t)+'</span><span class="ck"'+(!s.done&&s.sv?' style="border-color:#1B4FD8;color:#1B4FD8;background:#fff"':'')+'>'+(s.done?'✓':(s.sv?'·':''))+'</span></div>';
-    if(s.k==='late'){ var ok1=!!v.tmOk, ed1=!ok1&&(E.late||!v.lateWhy);
+    if(s.k==='late'){ var ok1=!!v.lwOk, ed1=!ok1&&(E.late||!v.lateWhy);
       if(ed1) h+='<div class="clsr"><input id="b2L" placeholder="왜 늦었는지 적어 주세요" value="'+b2Esc(v.lateWhy||'')+'"><button class="bt sv" data-b2="sl">저장</button></div>';
       else h+=b2Txt(v.lateWhy||'',ok1)+(ok1?'':'<button class="bt" data-b2="el" style="margin-top:6px;font-size:15px;padding:7px 12px">수정하기</button>');
-      h+=b2Stat(ok1,!!v.lateWhy,v.lateAt,0,'tm'); }
+      h+=b2Stat(ok1,!!v.lateWhy,v.lateAt,0,'lw'); }
     if(s.k==='prev'){ var ok2=!!v.prevOk;
       h+='<div style="display:flex;gap:6px;margin-top:8px">'+['완성','덜함','못함'].map(function(a){ return '<button class="bt'+(pvN(v.prev)===a?' on':'')+'" data-b2="pv" data-v="'+a+'" style="flex:1'+(ok2&&pvN(v.prev)!==a?';opacity:.45':'')+'"'+(ok2?' disabled':'')+'>숙제 '+a+'</button>'; }).join('')+'</div>';
       if(pvN(v.prev)==='덜함'||pvN(v.prev)==='못함'){ var ed2=!ok2&&(E.why||!v.prevWhy);
@@ -3016,7 +3052,7 @@ document.addEventListener('input',function(e){ var t=e.target; if(t&&t.getAttrib
 document.addEventListener('focusout',function(e){ var t=e.target; if(!t||!t.closest||!t.closest('#b2P')||!/^INPUT$/.test(t.tagName)) return; var id=t.id;   /* 12-23 · 저장을 안 눌러도 판 밖으로 나가면 저절로 저장(적은 것이 사라지지 않게) */
   setTimeout(function(){ var a=document.activeElement; if(a&&a.closest&&a.closest('#b2P')&&a.tagName==='INPUT') return; var v=CLS.v||{};
     if(/^b2N/.test(id)&&B2.nd&&!v.nextOk) b2NSave(true);
-    else if(id==='b2L'&&!v.tmOk){ var x=String(t.value||'').trim(); if(x&&x!==String(v.lateWhy||'')){ B2.ed.late=0; clsSet(b2Um({lateWhy:x.slice(0,80),lateAt:Date.now(),tmOk:null})); } }
+    else if(id==='b2L'&&!v.lwOk){ var x=String(t.value||'').trim(); if(x&&x!==String(v.lateWhy||'')){ B2.ed.late=0; clsSet(b2Um({lateWhy:x.slice(0,80),lateAt:Date.now(),lwOk:null})); } }
     else if(id==='b2W'&&!v.prevOk){ var w=String(t.value||'').trim(); if(w&&w!==String(v.prevWhy||'')){ B2.ed.why=0; clsSet(b2Um({prevWhy:w.slice(0,80),prevAt:Date.now(),prevOk:null})); } } },350); },true);
 function b2NSync(){ if(!B2.nd) return; [].forEach.call(document.querySelectorAll('#b2B [data-nj]'),function(el){ B2.nd[+el.getAttribute('data-nj')]=el.value; }); }
 function b2NSave(quiet){ b2NSync(); var D=(B2.nd||[]).map(function(x){ return String(x||'').replace(/\s*\/\s*/g,', ').trim(); }).filter(Boolean); var v=CLS.v||{};
@@ -3049,7 +3085,7 @@ function b2Click(e){ var t=e.target.closest('[data-b2]'); if(!t||t.disabled) ret
   if(k==='en'){ clsSet({kEd:Date.now()}); B2.ed.next=1; B2.nd=b2NL(v); if(!B2.nd.length) B2.nd=['']; b2Draw(); return; }
   if(k==='na'){ b2NSync(); (B2.nd=B2.nd||[]).push(''); var n=B2.nd.length-1; if(document.activeElement) try{ document.activeElement.blur(); }catch(x){} setTimeout(function(){ b2Draw(); setTimeout(function(){ try{ $('b2N'+n).focus(); }catch(x){} },60); },30); return; }
   if(k==='nx'){ b2NSync(); var j=+t.getAttribute('data-j'); B2.nd.splice(j,1); if(!B2.nd.length) B2.nd=['']; try{ document.activeElement.blur(); }catch(x){} setTimeout(b2Draw,30); return; }
-  if(k==='sl'){ if(v.tmOk){ b2Draw(); return; } var x=($('b2L')||{}).value||''; x=x.trim(); if(!x){ b2Say('늦은 까닭을 적어 주세요'); return; } B2.ed.late=0; $('b2L').blur(); clsSet(b2Um({lateWhy:x.slice(0,80),lateAt:Date.now(),tmOk:null})); return; }
+  if(k==='sl'){ if(v.lwOk){ b2Draw(); return; } var x=($('b2L')||{}).value||''; x=x.trim(); if(!x){ b2Say('늦은 까닭을 적어 주세요'); return; } B2.ed.late=0; $('b2L').blur(); clsSet(b2Um({lateWhy:x.slice(0,80),lateAt:Date.now(),lwOk:null})); return; }
   if(k==='sw'){ if(v.prevOk){ b2Draw(); return; } var w=($('b2W')||{}).value||''; w=w.trim(); if(!w){ b2Say('까닭을 적어 주세요'); return; } B2.ed.why=0; $('b2W').blur(); clsSet(b2Um({prevWhy:w.slice(0,80),prevAt:Date.now(),prevOk:null})); return; }
   if(k==='sn'){ try{ document.activeElement.blur(); }catch(x){} b2NSave(false); return; }
   if(k==='out') b2Out(); }
