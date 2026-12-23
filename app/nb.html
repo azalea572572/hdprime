@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T02:19"><script src="gs.js?202612230219"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T02:23"><script src="gs.js?202612230223"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1697,7 +1697,7 @@ cv.addEventListener('pointerup',function(e){ ikSched(e.pointerType==='touch'?60:
   if(ROLE==='k'&&e.pointerType==='pen'&&cur&&cur.p&&!cur.erase&&!cur.lso&&!cur.line&&!cur.shape&&!PINCH){ cur.held=1; clearTimeout(UPD); UPD=setTimeout(function(){ UPD=0; if(cur&&cur.held){ cur.held=0; up(); } },90); return; }
   if(!PINCH) up(); });
 cv.addEventListener('pointercancel',function(e){ if(ROLE==='k'&&cur&&cur.p) bbG('pcan',{t:e.pointerType,mine:cur.pid===e.pointerId?1:0,n:cur.p.length,tp:tpL().length}); tpEnd(e); if(ROLE==='k'&&cur&&cur.pid!=null&&e.pointerId!==cur.pid) return; up(); });   /* 12-16 · 원장님 「진영이 손 대고 쓰면 글씨가 끊김」 · 펜 획이 「취소」로 끊기는지 기록 */
-document.addEventListener('touchmove',function(e){ if(!e.target.closest('#bar,#lst,#bv,#lib,#ansB,#areq,#dqp,#ovW,#clsP')) e.preventDefault(); },{passive:false});   /* 12-21 · #clsP 원장님 「선생님 패드 알림판 스크롤이 안 돼 아래가 안 보임」 */
+document.addEventListener('touchmove',function(e){ if(!e.target.closest('#bar,#lst,#bv,#lib,#ansB,#areq,#dqp,#ovW,#clsP,#b2P,#stkM')) e.preventDefault(); },{passive:false});   /* 12-23 · 원장님 「새 알림판 위로 스크롤이 안 돼요」 · 새 창은 여기 목록에 꼭 넣기(앱_지침) */   /* 12-21 · #clsP 원장님 「선생님 패드 알림판 스크롤이 안 돼 아래가 안 보임」 */
 document.addEventListener('contextmenu',function(e){ if(!e.target.closest('input,textarea')) e.preventDefault(); });   /* 12-01 · 길게 누르기 메뉴(주소 복사·새 탭) 막기 */
 /* 11-27 · 아이패드 사파리가 앱 확대와 함께 화면 자체를 확대하며 떨던 것 막기 */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ e.preventDefault(); },{passive:false}); });
