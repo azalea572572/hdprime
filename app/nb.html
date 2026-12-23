@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T03:29"><script src="gs.js?202612230329"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T03:36"><script src="gs.js?202612230336"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2957,7 +2957,7 @@ function b2Steps(v,I){ var S=[], pg=curPage();   /* 12-23 · 원장님 「저장
   S.push({k:'st',t:'지난번 개념서 별표 문제 다시 풀기',done:!!v.stOk});
   S.push({k:'pg',t:'진도 나가기'+(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/\.pdf$/i,'').slice(0,24)+'」 '+(+pg.n||'')+'쪽부터':''),done:!!v.pgOk});
   S.push({k:'next',t:'이번 숙제 적기',done:!!v.nextOk,sv:!!v.next});
-  S.push({k:'msg',t:'하원'+(I&&I.from?' · 하원 가능 시간 '+b2Hm(I.from):'')+' · 하원 안내글 선생님 승인',done:!!v.msgOk});   /* 12-23 · 원장님 「하원 안내글도 승인 · 눌러져야 하원할 수 있는 상태」 */
+  S.push({k:'msg',t:'하원'+(I&&I.from?' · 하원 가능 시간 '+b2Hm(I.from):'')+' · 선생님 승인',done:!!v.msgOk});   /* 12-23 · 원장님 「하원 안내글이라는 말은 빼 주세요」 */   /* 12-23 · 원장님 「하원 안내글도 승인 · 눌러져야 하원할 수 있는 상태」 */
   return S; }
 function b2Um(o){ o.msgOk=null; if(!(CLS.v||{}).msgHand) o.msg=null; return o; }   /* 12-23 · 아이가 고치면 옛 하원 안내글을 지움(선생님이 손으로 쓴 글은 지킴) */
 function b2NL(v){ return String((v&&v.next)||'').split(' / ').map(function(x){ return x.trim(); }).filter(Boolean); }   /* 여러 줄 숙제 = 「 / 」로 이어 한 칸(선생님 화면·알림톡은 그대로) */
@@ -3004,10 +3004,10 @@ function b2Draw(){ var d=$('b2P'); if(!d||d.style.display==='none') return; if(k
         h+='<div style="display:flex;gap:6px;margin-top:8px"><button class="bt" data-b2="na" style="flex:1">＋ 숙제 추가</button><button class="bt sv" data-b2="sn" style="flex:1">저장</button></div>'; }
       else { h+=b2Txt(L.map(function(t,j){ return (L.length>1?(j+1)+'. ':'')+t; }).join('\n'),ok3); if(!ok3) h+='<button class="bt" data-b2="en" style="margin-top:6px;font-size:15px;padding:7px 12px">수정하기 · ＋ 추가</button>'; }
       h+=b2Stat(ok3,!!L.length,v.nextAt,0,'next'); }
-    if(s.k==='msg') h+='<div class="st2" style="font-weight:800">'+(v.msgOk?b2By('msg')+'<div style="color:#1B2A6B;margin-top:4px">하원 안내글이 준비됐어요 · 하원을 누르면 보호자께 하원 알림이 가요</div>':'<span style="color:#8A6D1E">선생님 승인 대기 중 · 승인이 나면 아래 하원하기가 켜져요</span>')+'</div>';
+    if(s.k==='msg') h+='<div class="st2" style="font-weight:800">'+(v.msgOk?b2By('msg')+'<div style="color:#1B2A6B;margin-top:4px">하원할 수 있어요 · 하원을 누르면 보호자께 하원 알림이 가요</div>':'<span style="color:#8A6D1E">선생님 승인 대기 중 · 승인이 나면 아래 하원하기가 켜져요</span>')+'</div>';
     h+='</div>'; });
   var ready=!I||!I.from||clsNowMin()>=clsMin(I.from)||!!I.tout, n4=alim4(v), st=alimStrict(), ok=st?((ready||!!B2.fake)&&n4>=4&&!!v.next):true;   /* 12-23 · 시범(막기) 아이만 막음 · 다른 아이는 숙제를 못 적어도 하원(선생님께 말씀) */
-  var left=S.filter(function(x){ return !x.done; }).map(function(x){ return x.k==='late'?'지각 사유 승인':(x.k==='prev'?'지난 숙제 승인':(x.k==='st'?'별표':(x.k==='pg'?'진도':(x.k==='msg'?'하원 안내글 승인':'숙제 승인')))); });
+  var left=S.filter(function(x){ return !x.done; }).map(function(x){ return x.k==='late'?'지각 사유 승인':(x.k==='prev'?'지난 숙제 승인':(x.k==='st'?'별표':(x.k==='pg'?'진도':(x.k==='msg'?'하원 승인':'숙제 승인')))); });
   h=h.replace('<!--PG-->','<div style="font-size:15px;font-weight:900;color:'+(left.length?'#8A6D1E':'#1E8E4E')+';margin-top:6px">'+(S.length-left.length)+'/'+S.length+' 끝'+(left.length?' · 남은 것: '+left.join(' · '):' · 미션 완료!')+'</div>');
   h+='<button class="bt" data-b2="out"'+(st&&!ok&&!B2.busy?' disabled':'')+' style="width:100%;margin-top:6px;font-size:21px;padding:15px;border:0;background:'+(ok?'#C8A84B':'#C9CDD8')+';color:'+(ok?'#141A33':'#7A8199')+(st&&!ok?';opacity:.6':'')+'">'+(B2.busy?'하원 처리 중이에요 · 잠시만요':(B2.sure?'한 번 더 누르면 하원해요':(st?(ok?'🎉 미션 완료 · 하원하기':('하원하기'+(!v.next?' · 이번 숙제를 먼저 적어요':(n4<4?' · 선생님 승인 대기 중 '+n4+'/4':(I&&I.from?' · '+I.from+'부터':''))))):(left.length?'하원하기 (남은 것은 선생님께 말씀해요)':'🎉 미션 완료 · 하원하기'))))+'</button>';
   h+='<div style="text-align:center;font-size:15px;font-weight:800;color:#C0392B;margin-top:8px;min-height:20px">'+b2Esc(B2.msg||'')+'</div>';
