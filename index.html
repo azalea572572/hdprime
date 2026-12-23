@@ -111,8 +111,9 @@ p{font-size:17px;color:#cfd3e0;line-height:1.6;margin:6px 0}
 })();
 
 /* 12-17 · 펜입력 설계 2-E · 아이패드 글자판이 닫힌 뒤 화면이 밀린 채 남아 펜·단추가 아래로 어긋나던 것(은영) · 글자판이 닫혀 있으면 맨 위로 되돌리고 공책에 알림 */
-(function(){ var n=0; function fix(w){ try{ var vv=window.visualViewport, sy=window.scrollY||document.documentElement.scrollTop||0, ot=vv?Math.round(vv.offsetTop):0;
-  if(vv&&vv.height<window.innerHeight*0.85) return; if(!sy&&!ot&&!window.scrollX) return; window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0;
+(function(){ var n=0, KS=0, W0=window.innerWidth, H0=window.innerHeight||0, KB=0; window.addEventListener('resize',function(){ if(window.innerWidth!==W0){ W0=window.innerWidth; H0=window.innerHeight||0; } });   /* 12-22 검사관 · 돌리면(너비 바뀜) 기준 높이 새로 · 옛 공책과도 */ window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='kbd') KB=d.on?Date.now():0; });   /* 12-22 · 원장님 「숙제 적을 때 깜박이기만 · 안 써짐」 · 기록: 글자판이 떠 있는데 innerHeight 도 같이 줄어(398) 「닫힘」으로 보고 맨 위로 되돌림 → 아이패드가 다시 칸으로 올림 → 반복 · 가장 컸던 높이(H0)로 견주고, 공책이 「글자 칸 쓰는 중」을 알리면 손대지 않음 */
+  function fix(w){ try{ var vv=window.visualViewport, sy=window.scrollY||document.documentElement.scrollTop||0, ot=vv?Math.round(vv.offsetTop):0;
+  H0=Math.max(H0,window.innerHeight||0,vv?vv.height:0); var sm=!!(vv&&vv.height<H0*0.85); if(sm) KS=1; if(KB&&!KS&&Date.now()-KB<600000) return; if(sm) return; KS=0;   /* 12-22 검사관 · 글자판만 내리고 커서가 칸에 남아도 되돌림 */ if(!sy&&!ot&&!window.scrollX) return; window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0;
   if(n<20){ n++; var f=document.getElementById('f'); try{ f&&f.contentWindow&&f.contentWindow.postMessage({note:'vpsh',sy:Math.round(sy),ot:ot,h:window.innerHeight,why:w},'*'); }catch(x){} } }catch(e){} }
   if(window.visualViewport){ visualViewport.addEventListener('resize',function(){ setTimeout(function(){ fix('vr'); },250); }); visualViewport.addEventListener('scroll',function(){ fix('vs'); }); }
   window.addEventListener('scroll',function(){ fix('ws'); },{passive:true}); document.addEventListener('focusout',function(){ setTimeout(function(){ fix('fo'); },300); }); window.__vpfix=fix; })();
