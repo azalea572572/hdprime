@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T05:16"><script src="gs.js?202612230516"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T05:21"><script src="gs.js?202612230521"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2717,13 +2717,13 @@ function stkOn(){ return !!RR&&!!ROOM&&alimOn()&&(ROLE==='k'||ROLE==='t')&&!AFOL
 function stkTick(){ var on=stkOn(); if(!on){ if(STK2.ref){ STK2.ref.off(); STK2.ref=null; STK2.room=''; STK2.v={}; } STK2.mode=''; var b0=$('stkB'); if(b0) b0.style.display='none'; return; }
   if(STK2.room!==ROOM){ if(STK2.ref) STK2.ref.off(); STK2.room=ROOM; STK2.v={}; STK2.mode=''; STK2.ref=RR.child('stk'); STK2.ref.on('value',function(x){ STK2.v=x.val()||{}; stkDraw(); try{ drawAll(); }catch(e){} }); }
   var pg=curPage(), id=pg?pg.id:''; if(id!==STK2.pid){ STK2.pid=id; stkDraw(); } }
-function stkHere(){ var pg=curPage(), o=(pg&&STK2.v[pg.id])||{}; return Object.keys(o).map(function(k){ var a=o[k]; return a&&{id:k,k:a.k,x:+a.x,y:+a.y,d:a.d||0,fx:a.fx||0}; }).filter(function(a){ return a&&(a.k!=='f'||stkFOn()); }); }
+function stkHere(){ var pg=curPage(), o=(pg&&STK2.v[pg.id])||{}; return Object.keys(o).map(function(k){ var a=o[k]; return a&&{id:k,k:a.k,x:+a.x,y:+a.y,d:a.d||0,fx:a.fx||0}; }).filter(function(a){ return a&&(a.k!=='f'||stkFOn())&&!(a.d&&stkFOn()); }); }
 function stkW(a){ return a.k==='g'?320:(a.k==='f'?(a.fx?220:170):128); }
 function stkH(a){ return a.k==='g'?50:(a.k==='f'?36:32); }   /* 12-21 · 원장님 「채점은 이 페이지를 채점해 주세요 · 좀 더 커도」 */   /* 12-21 · 점검 ⑧ 작게 · 누른 자리 오른쪽(윗줄 글씨를 덮지 않게) */
 function stkX(a){ return Math.max(4,Math.min(a.x+14,(typeof W==='number'?W:9999)-stkW(a)-6)); }   /* 12-21 · 점검 · 쪽 밖으로 나가지 않게 */
 function stkY(a){ return a.y-stkH(a)/2; }
 function stkCol(a){ return a.k==='g'?'#D93025':(a.k==='f'?(a.fx?'#1E8E4E':'#E67E22'):'#7B4FD6'); }
-function stkCanvas(){ if(!stkOn()) return; stkHere().forEach(function(a){ if(a.d){ cx.save(); cx.globalAlpha=0.35; cx.fillStyle=stkCol(a); cx.beginPath(); cx.arc(a.x+8,a.y-8,8,0,6.3); cx.fill(); cx.globalAlpha=0.6; cx.fillStyle='#fff'; cx.font='bold 12px sans-serif'; cx.fillText(a.k==='g'?'♥':(a.k==='f'?'✓':'★'),a.x+2,a.y-3); cx.restore(); return; }   /* 12-21 · 해결한 스티커는 작은 흐린 표식으로 남김 */
+function stkCanvas(){ if(!stkOn()) return; stkHere().forEach(function(a){ if(a.d&&stkFOn()) return; if(a.d){ cx.save(); cx.globalAlpha=0.35; cx.fillStyle=stkCol(a); cx.beginPath(); cx.arc(a.x+8,a.y-8,8,0,6.3); cx.fill(); cx.globalAlpha=0.6; cx.fillStyle='#fff'; cx.font='bold 12px sans-serif'; cx.fillText(a.k==='g'?'♥':(a.k==='f'?'✓':'★'),a.x+2,a.y-3); cx.restore(); return; }   /* 12-21 · 해결한 스티커는 작은 흐린 표식으로 남김 */
     var t=a.k==='g'?'♥ 이 페이지를 채점해 주세요':(a.k==='f'?(a.fx?'✔ 고쳤어요 · 봐 주세요':'✎ 고쳐 주세요'):'★ 질문할게요'), w=stkW(a), h=stkH(a), x=stkX(a), y=stkY(a), mv=STK2.mv===a.id;   /* 12-21 · 원장님 「채점은 이 페이지 채점해 주세요 · 한 쪽에 하나 · 크게」 */
     cx.save(); cx.globalAlpha=mv?0.5:1; cx.fillStyle=stkCol(a); cx.strokeStyle='#fff'; cx.lineWidth=3; var r=12;
     cx.beginPath(); cx.moveTo(x+r,y); cx.lineTo(x+w-r,y); cx.quadraticCurveTo(x+w,y,x+w,y+r); cx.lineTo(x+w,y+h-r); cx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); cx.lineTo(x+r,y+h); cx.quadraticCurveTo(x,y+h,x,y+h-r); cx.lineTo(x,y+r); cx.quadraticCurveTo(x,y,x+r,y); cx.closePath(); cx.fill(); cx.stroke();
@@ -2748,7 +2748,7 @@ function stkMenu(a,pid){ var d=$('stkM'); if(!d){ d=document.createElement('div'
   d.onclick=function(e){ var t=e.target.closest('[data-m]'); if(!t) return; var m=t.getAttribute('data-m'); d.style.display='none';
     if(m==='mv'){ STK2.mv=a.id; msg('옮길 자리를 눌러 주세요',2200); drawAll(); }
     else if(m==='re'){ RR.child('stk/'+pid+'/'+a.id).update({fx:null,re:Date.now()}); stkFlag(a,pid); msg('다시 「고쳐 주세요」로 돌렸어요',1800); }
-    else if(m==='ok'){ RR.child('stk/'+pid+'/'+a.id).update({d:Date.now(),dby:String(window.TNAME||'').slice(0,10)}); stkFlag(a,pid); tLog(a.k==='g'?'채점':(a.k==='f'?'고침확인':'질문'),1,pid); msg('해결됨 · 작은 표시로 남겨 두었어요',2000); }
+    else if(m==='ok'){ RR.child('stk/'+pid+'/'+a.id).update({d:Date.now(),dby:String(window.TNAME||'').slice(0,10)}); stkFlag(a,pid); tLog(a.k==='g'?'채점':(a.k==='f'?'고침확인':'질문'),1,pid); msg(stkFOn()?'해결됨 · 화면에서 지웠어요':'해결됨 · 작은 표시로 남겨 두었어요',2000);   /* 12-23 · 원장님 「해결됨이라고 해서 지우기 · 더 이상 안 뜨게」(새 스티커 켠 아이만) */ }
     else if(m==='rm'){ if(a.k==='q') RR.child('qlog/'+pid+'/'+a.id).set({x:a.x,y:a.y,t:Date.now()});   /* 질문했던 자리는 따로 남김(원장 편집 화면용) */ RR.child('stk/'+pid+'/'+a.id).remove(); stkFlag(a,pid); msg('지웠어요',1400); } };
   clearTimeout(stkMenu.t); stkMenu.t=setTimeout(function(){ d.style.display='none'; },8000); }
 function stkDraw(){ var b=$('stkB'); if(!b){ b=document.createElement('div'); b.id='stkB'; b.style.cssText='position:fixed;right:10px;z-index:31;display:flex;gap:6px;flex-direction:column;align-items:flex-end;pointer-events:none';
