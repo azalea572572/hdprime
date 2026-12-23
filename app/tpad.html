@@ -66,7 +66,7 @@ body.port #sp span{width:50px;height:3px}
 /* 12-08 · 위 탭 「수학 공책」「답지 모음」 · 요청 줄 · 연습장(스프링 노트) */
 .tab{height:30px;border-radius:8px;font-size:14px;font-weight:900;background:#141A33;color:#9AA3C0;border:1.5px solid #2E3D80;padding:0 10px;white-space:nowrap}
 .tab.on{background:#C8A84B;color:#141A33;border-color:#C8A84B}
-#rq{flex:1;min-width:0;display:flex;gap:5px;flex-wrap:wrap;row-gap:4px;white-space:nowrap;scrollbar-width:none}   /* 12-21 · 점검 ① 두 줄까지 (밖으로 숨지 않게) */
+#rq{flex:1;min-width:0;display:flex;gap:5px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;overflow-y:hidden;max-height:30px;align-items:center;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* 12-21 · 점검 ① 두 줄까지 (밖으로 숨지 않게) */
 #rq::-webkit-scrollbar{display:none}
 #rq button{flex-shrink:0;height:28px;border-radius:14px;border:0;font-size:13px;font-weight:900;padding:0 11px}
 #rq .hw{background:#2ECC71;color:#0D2A18}
@@ -75,7 +75,7 @@ body.port #sp span{width:50px;height:3px}
 #rq .an{background:#FFF4CC;color:#141A33}
 #rq .lv{background:#1E7A46;color:#fff;border:1px solid #2FA866}   /* 12-16 원장님 「아이들 이름 초록색」 */
 #rq .lv.on{background:#3DDC84;color:#0B2A17;font-weight:700}
-#rq .ck,#rq .ap,#rq .gr,#rq .ak{background:#D93025!important;color:#fff!important} #rq .ap{animation:rqb 1s steps(2,start) infinite}   /* 12-20 · 알림판 · 선생님 깜박임 */
+#rq .ck,#rq .ap,#rq .gr,#rq .ak{background:#D93025!important;color:#fff!important} #rq .ap{animation:none;display:none!important}   /* 12-20 · 알림판 · 선생님 깜박임 */
 #rq .gr,#rq .ak{background:#D93025;color:#fff}
 #rq .rb{display:inline-block;margin-left:5px;padding:0 6px;border-radius:8px;background:#D93025;color:#fff;font-weight:900}
 @keyframes rqb{to{opacity:.35}}
