@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-24T09:27"><script src="gs.js?202612240927"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-24T14:26"><script src="gs.js?202612241426"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -470,7 +470,7 @@ function trialClick(){
   });
 }
 var WARMON=true, WARM=[], SWT=0;
-function warmKeep(refs){ refs.forEach(function(r){ var k=r.toString(); WARM=WARM.filter(function(o){ if(o.k===k){ try{ o.r.off('child_added',o.f); }catch(e){} return false; } return true; }); var f=function(){}; r.on('child_added',f); WARM.push({k:k,r:r,f:f}); }); while(WARM.length>12){ var o=WARM.shift(); try{ o.r.off('child_added',o.f); }catch(e){} } }   /* 12-23 · 원장님 「받는 방식 바꾼 게 원인 아닌가」 · 글씨 빠짐 원인이 가려질 때까지 쪽 목록 16명 기억은 보류(옛 12칸 그대로) */
+function warmKeep(refs){ refs.forEach(function(r){ var k=r.toString(); WARM=WARM.filter(function(o){ if(o.k===k){ try{ o.r.off('child_added',o.f); }catch(e){} return false; } return true; }); var f=function(){}; r.on('child_added',f); WARM.push({k:k,r:r,f:f}); }); while(WARM.length>9){ var o=WARM.shift(); try{ o.r.off('child_added',o.f); }catch(e){} } }   /* 12-24 19시 · 원장님 패드 아이 바꿀 때 47~69초 · 미리 붙잡아 두는 공책 12칸(아이 4명) → 9칸(아이 3명) */   /* 12-23 · 원장님 「받는 방식 바꾼 게 원인 아닌가」 · 글씨 빠짐 원인이 가려질 때까지 쪽 목록 16명 기억은 보류(옛 12칸 그대로) */
 /* 12-20 · 검사관 「껍데기가 30초 뒤 저장 확인 없이 새로 엶」 · 서버에 아직 안 들어간 쓰기 수(PWN)를 맨 바깥 껍데기에 알림 · 껍데기는 0일 때만 새로 엶 */
 var PWN=0; function pwSay(){ try{ window.top.postMessage({note:'hp_sv',n:PWN},'*'); }catch(e){} }
 function pwPatch(){ var R=firebase.database.Reference&&firebase.database.Reference.prototype; if(!R||R.__pw) return; R.__pw=1; ['set','update','remove'].forEach(function(m){ var o=R[m]; if(typeof o!=='function') return; R[m]=function(){ var pr=o.apply(this,arguments); try{ if(pr&&pr.then){ PWN++; if(PWN===1) pwSay(); var dn=function(){ PWN=Math.max(0,PWN-1); if(!PWN) pwSay(); }; pr.then(dn,dn); } }catch(e){} return pr; }; }); }
@@ -2269,16 +2269,16 @@ function afolWarm(pg,m){
   PAGES.map(function(p,i){ return {p:p,d:Math.abs(i-me)}; }).filter(function(o){ return o.p.f===pg.f; }).sort(function(a,b){ return a.d-b.d; })
     .forEach(function(o){ var n=Math.max(1,Math.min(ANS.N||9999,ansGuess(m.m,o.p.n,ANS.PN,ANS.N,m.prime))); (m.tall?[n]:[n,n+1]).forEach(function(x){ if(!seen[x]&&!AIMG[m.a+'|'+x]){ seen[x]=1; want.push(x); } }); });
   /* 12-08 · 원장님 「답지 옆에 바로바로」 · 이 교재 답지 그림을 통째로 패드에 받아 둠(지금 쪽 가까운 것부터) · 한 번 받으면 다음 날도 그대로 · 「자료 받는 중 n/전체」 */
-  var TOT=want.length, DONE=0, RUN=3;
+  var TOT=want.length, DONE=0, RUN=1;   /* 12-24 19시 · 원장님 「페이지 넘길 때 빨리빨리 안 뜸」 · 답지 미리 받기가 한꺼번에 36장(3줄×12장)을 받아 보는 쪽 그림이 17~25초 줄 섬 → 한 줄 · 4장씩 */
   function prog(){ var d=$('ansDl'); if(!d){ d=document.createElement('div'); d.id='ansDl'; d.style.cssText='position:absolute;right:10px;bottom:10px;z-index:3;background:#1B2A6B;color:#fff;font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;pointer-events:none;opacity:.9'; $('ansP').appendChild(d); }
     if(!AFOL||AFOL.warm!==key||DONE>=TOT){ d.style.display='none'; return; } d.style.display='block'; d.innerHTML='자료 받는 중 <span style="color:#C8A84B">'+DONE+'/'+TOT+'</span>'; }
   prog();
-  /* 12-08 · 원장님 「답지가 가장 빠르게 붙어야」 · 패드에 이미 받아 둔 그림은 서버에 다시 묻지 않음 · 세 줄로 함께 받기 */
+  /* 12-08 · 원장님 「답지가 가장 빠르게 붙어야」 · 패드에 이미 받아 둔 그림은 서버에 다시 묻지 않음 · (12-24 · 한 줄 4장씩) */
   try{ if(window.caches) caches.delete('nbans3'); caches.delete('nbans4'); }catch(e){}   /* 12-08 · 원장님 「답지 해상도를 올려주세요」 · 예전에 받아 둔 작은 그림(약 1100px)을 버리고 2200px 그림으로 다시 받음 */
   var C0=window.caches?caches.open('nbans5'):Promise.resolve(null);
   function next(){
     if(!AFOL||AFOL.warm!==key||!want.length){ if(--RUN<=0) { DONE=TOT; prog(); } return; }
-    var b=want.splice(0,12);
+    var b=want.splice(0,4);
     C0.then(function(c){ return Promise.all(b.map(function(n){ return c?c.match(aKey(m.a,n)).then(function(r){ return r?n:0; }).catch(function(){ return 0; }):0; })); })
     .then(function(have){ var need=b.filter(function(n,i){ if(have[i]){ ansImg(m.a,n); return false; } return true; });
       DONE+=b.length-need.length; prog();
@@ -2289,7 +2289,7 @@ function afolWarm(pg,m){
         DONE+=need.length; prog(); next();
       }); });
   }
-  next(); next(); next();
+  next();
 }
 function afolStop(forget){
   if(!AFOL) return; if(AFOL.ref) AFOL.ref.off(); AFOL=null; if(forget) afolMem(false); setTimeout(function(){ fit.k=0; fit(); },0);
@@ -2646,7 +2646,7 @@ function rqSend(){
   var nm0=clsNowMin(), NMK={}; Object.keys(CLK).forEach(function(r){ var c=CLK[r], v=c.v||{}, I=v.info||{}; if(!I.tin||I.tout) return;
     var d00=new Date(); d00.setHours(0,0,0,0);
     if(typeof B2KIDS!=='undefined'&&B2KIDS&&B2KIDS.test(String(c.k.name||''))){ var Pw=[]; if(+I.late>0&&v.lateWhy&&!v.lwOk) Pw.push('지각 사유'); if(v.prev&&!v.prevOk) Pw.push('지난 숙제'); if(v.next&&!v.nextOk) Pw.push('숙제'); if(I.from&&nm0>=clsMin(I.from)-30&&((+I.late>0&&!v.tmOk)||(v.next&&!v.msgOk))) Pw.push('하원 승인');
-      NMK[c.k.key]=1; L.push({k:'nm',lv:KLIVE[c.k.key]?1:0,sg:stkoN(r,['g']).length,sq:stkoN(r,['q']).length,key:c.k.key,name:c.k.name,w:Pw[0]||'',c:Pw.length,ok:(!!v.next&&((v.tmOk||!(+I.late>0))?1:0)+(v.prevOk?1:0)+(v.nextOk?1:0)+(v.msgOk?1:0)>=4&&(!(+I.late>0)||!!v.lwOk))?1:0,   /* 판정 ② 그 아이 지각으로 셈 */on:c.k.key===KEY?1:0,at:d00.getTime()+clsMin(I.tin)*60000}); return; }   /* 12-23 · 원장님 승인 이름 줄 단순안 · 오늘 수학으로 온 아이만 · 금색+숫자=승인 기다림 · 초록 테두리 ✓=다 승인 · 하원 승인은 끝나기 30분 전부터 · 숙제는 저장하면 바로 */   /* 12-20 · 원장님 「온 지 30분 안에 숙제 체크해 주세요 깜박 · 하원 30분 전부터 오늘 숙제 체크·승인 깜박」 · 승인될 때까지 */
+      NMK[c.k.key]=1; L.push({k:'nm',mr:(MTV[c.k.room]||{}).n||0,lv:KLIVE[c.k.key]?1:0,sg:stkoN(r,['g']).length,sq:stkoN(r,['q']).length,key:c.k.key,name:c.k.name,w:Pw[0]||'',c:Pw.length,ok:(!!v.next&&((v.tmOk||!(+I.late>0))?1:0)+(v.prevOk?1:0)+(v.nextOk?1:0)+(v.msgOk?1:0)>=4&&(!(+I.late>0)||!!v.lwOk))?1:0,   /* 판정 ② 그 아이 지각으로 셈 */on:c.k.key===KEY?1:0,at:d00.getTime()+clsMin(I.tin)*60000}); return; }   /* 12-23 · 원장님 승인 이름 줄 단순안 · 오늘 수학으로 온 아이만 · 금색+숫자=승인 기다림 · 초록 테두리 ✓=다 승인 · 하원 승인은 끝나기 30분 전부터 · 숙제는 저장하면 바로 */   /* 12-20 · 원장님 「온 지 30분 안에 숙제 체크해 주세요 깜박 · 하원 30분 전부터 오늘 숙제 체크·승인 깜박」 · 승인될 때까지 */
     var d0=new Date(); d0.setHours(0,0,0,0); var tms=function(hm){ return d0.getTime()+clsMin(hm)*60000; };   /* 12-21 · 원장님 「버튼이 뜬 순서대로 빨강」 */
     if(!v.prevOk) L.push({k:'ck',key:c.k.key,name:c.k.name,at:tms(I.tin)});
     else if((!v.nextOk||!v.msgOk)&&I.from&&nm0>=clsMin(I.from)-30) L.push({k:'ap',key:c.k.key,name:c.k.name,at:tms(I.from)-1800000}); });   /* 하원 30분 전 · 오늘 숙제+카톡 확인까지 */
@@ -2654,7 +2654,7 @@ function rqSend(){
   Object.keys(GRQ).forEach(function(r){ if(!stkoN(r,['g']).length) L.push({k:'gr',key:GRQ[r].k.key,name:GRQ[r].k.name,at:GRQ[r].v.at||0}); });
   Object.keys(AKQ).forEach(function(r){ if(!stkoN(r,['q']).length) L.push({k:'ak',key:AKQ[r].k.key,name:AKQ[r].k.name,at:AKQ[r].v.at||0}); });
   L=L.map(function(x,i){ x.o=i; return x; }).sort(function(a,b){ return ((a.at||0)-(b.at||0))||(a.o-b.o); });   /* 요청은 먼저 뜬 순서 · 초록 이름은 맨 뒤 */
-  if(!AFOL) kidsSorted().forEach(function(k){ if(k.board||!KLIVE[k.key]||NMK[k.key]) return; var x={k:'lv',key:k.key,name:k.name,on:k.key===KEY?1:0,gr:GRQ[k.room]?1:0,ak:AKQ[k.room]?1:0}, c=CLK[k.room]; if(c){ var v=c.v||{}, I=v.info||{}; x.ps=v.prevOk?2:(v.prev?1:0); x.ns=v.nextOk?2:(v.next?1:0); x.fr=I.from||''; x.to=I.tout?1:0; x.cl=1; } L.push(x); });   /* 12-21 · 원장님 「초록 이름 옆 괄호에 숙제·하원·다음 숙제·질문·채점」 */
+  if(!AFOL) kidsSorted().forEach(function(k){ if(k.board||!KLIVE[k.key]||NMK[k.key]) return; var x={k:'lv',mr:(MTV[k.room]||{}).n||0,key:k.key,name:k.name,on:k.key===KEY?1:0,gr:GRQ[k.room]?1:0,ak:AKQ[k.room]?1:0}, c=CLK[k.room]; if(c){ var v=c.v||{}, I=v.info||{}; x.ps=v.prevOk?2:(v.prev?1:0); x.ns=v.nextOk?2:(v.next?1:0); x.fr=I.from||''; x.to=I.tout?1:0; x.cl=1; } L.push(x); });   /* 12-21 · 원장님 「초록 이름 옆 괄호에 숙제·하원·다음 숙제·질문·채점」 */
    /* 12-16 · 원장님 「공책 위에 지금 접속한 아이들 이름 · 누르면 바로 동기화까지」 */
   var m={note:'hp_rq',list:L}, w=window; for(var i=0;i<6&&w.parent&&w.parent!==w;i++){ w=w.parent; try{ w.postMessage(m,'*'); }catch(e){} }
 }
@@ -2685,7 +2685,7 @@ $('areq').onclick=function(e){
 };
 /* 관리패드 맨 위 요청 단추를 누르면 (hp_go) 그 아이 공책 · 그 쪽으로 */
 function goPid(pid,tries){ if(!pid) return; var i=PAGES.map(function(p){ return p.id; }).indexOf(pid); if(i>=0){ goPage(i,true); return; } var q=ALLP[pid]; if(q&&!q.x&&(q.b||'main')!==BOOK){ setBook(q.b||'main'); } if((tries||0)<8) setTimeout(function(){ goPid(pid,(tries||0)+1); },400); }
-window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='hp_kick'&&ROLE==='t'&&DB){ var kk=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(kk){ DB.ref('r/'+kk.room+'/kick').set(Date.now()); DB.ref('r/'+kk.room+'/live/k').remove(); try{ if(MIRB||MYBOARD) DB.ref('r/'+(MIRB||MYBOARD)+'/mir/'+kk.room).remove(); }catch(x){} KLIVE[kk.key]=false;   /* 12-19 · 원장님 「미러링엔 접속된 아이만」 · 끊으면 미러링 칸에서도 뺌 */ try{ kRedraw(); }catch(x){} msg(kk.name+' 접속을 끊었습니다',1800); } } });   /* 12-18 · 관리패드 이름 옆 ✕ */
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='hp_mir'&&ROLE==='t'&&DB){ try{ kcMir(KIDS.filter(function(x){ return x.key===d.key; })[0],+d.n); }catch(x){} return; }   /* 12-24 저녁 · 위 이름 오래 누르기 메뉴의 미러링 */ if(d.note==='hp_kick'&&ROLE==='t'&&DB){ var kk=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(kk){ DB.ref('r/'+kk.room+'/kick').set(Date.now()); DB.ref('r/'+kk.room+'/live/k').remove(); try{ if(MIRB||MYBOARD) DB.ref('r/'+(MIRB||MYBOARD)+'/mir/'+kk.room).remove(); }catch(x){} KLIVE[kk.key]=false;   /* 12-19 · 원장님 「미러링엔 접속된 아이만」 · 끊으면 미러링 칸에서도 뺌 */ try{ kRedraw(); }catch(x){} msg(kk.name+' 접속을 끊었습니다',1800); } } });   /* 12-18 · 관리패드 이름 옆 ✕ */
 window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='hp_go'||ROLE!=='t'||AFOL||!HOMEMODE) return;
   var k=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(!k) return;
   if(d.id){ if(window.HPGOID===d.id) return; window.HPGOID=d.id; }   /* 판정 · 같은 누름을 두 번 받지 않음 */
@@ -3353,13 +3353,25 @@ function preSw(k,v){ var pid=v&&v.pid; if(!pid||PRESWA[k.room]===pid||k.room===R
   DB.ref('r/'+k.room+'/pages/'+pid).once('value',function(s){ var g=s.val(); if(!g||!g.f||!(+g.n>0)||/^ph-/.test(g.f)||!fbOn(g.f)) return; var k2=g.f+'|'+g.n; if(BGPF[k2]) return; PRESWN++; bgWant(g.f,[+g.n],false); if(PRESWN%20===0){ try{ BB.log('presw',{n:PRESWN}); }catch(e){} } }); }
 function qTag(k){ return KQ[k.key]?'<span class="qn">질문 '+KQ[k.key]+'</span>':''; }
 function kidsSorted(){ return KIDS.slice().sort(function(a,b){ return (b.board?1:0)-(a.board?1:0) || (KQ[b.key]?1:0)-(KQ[a.key]?1:0) || (KLIVE[b.key]?1:0)-(KLIVE[a.key]?1:0) || String(a.name).localeCompare(String(b.name),'ko'); }); }
+function kcBtns(k,on){ var h='', mo=mhOn(), cur=mo&&MTV[k.room]?MTV[k.room].n:0;
+  if(mo){ h+='<div style="display:flex;gap:6px;margin-top:8px">'; [1,2].forEach(function(n){ var f=cur===n; h+='<button data-kmr="'+n+'" data-kk="'+esc(k.key)+'" style="flex:1;min-width:0;height:38px;border-radius:10px;font-size:14px;font-weight:900;'+(f?'background:#C8A84B;color:#141A33;border:2px solid #C8A84B':'background:#fff;color:#1B2A6B;border:2px solid #1B2A6B')+'">미러링'+n+'</button>'; }); h+='</div>'; }
+  if(on) h+='<button data-kkx="'+esc(k.key)+'" style="display:block;width:100%;margin-top:14px;height:38px;border-radius:10px;font-size:14px;font-weight:900;background:#fff;color:#C62828;border:2px solid #C62828">접속 끊기</button>';
+  return h; }
+function kcClick(e){ var mb=e.target.closest('[data-kmr]'), kb=e.target.closest('[data-kkx]'); if(!mb&&!kb) return false;
+  var kk=(mb||kb).getAttribute(mb?'data-kk':'data-kkx'), k=KIDS.filter(function(x){ return x.key===kk; })[0]; if(!k) return true;
+  if(kb){ window.postMessage({note:'hp_kick',key:kk},'*'); msg(k.name+' · 접속을 끊었습니다',1800); setTimeout(showLib,600); return true; }
+  kcMir(k,+mb.getAttribute('data-kmr')); return true; }
+function kcMir(k,n){ if(!mhOn()||!k) return; var cur=MTV[k.room], ref=DB.ref('r/'+(MIRB||MYBOARD)+'/mir/'+k.room);
+  if(cur&&cur.n===n){ ref.remove(); msg(k.name+' · 미러링 '+n+'에서 내림',1500); return; }
+  var cnt=Object.keys(MTV).filter(function(r){ return MTV[r]&&MTV[r].n===n&&r!==k.room; }).length; if(cnt>=6){ msg('미러링 '+n+' 칸이 다 찼습니다 · 한 명을 내린 뒤 올려 주세요',2500); return; }
+  MHARM=0; ref.set({n:n,t:Date.now(),nm:k.name}); msg(k.name+' · 미러링 '+n,1500); setTimeout(function(){ try{ rqSend(); }catch(e){} },400); }   /* 12-24 저녁 · 홈화면 아이 카드 단추 · 미러링은 한 아이 한 칸(다른 번호를 누르면 옮김) · 칸은 지금처럼 6명까지 · 끊기는 한 번에(아이는 다시 열면 들어옴) */
 function showLib(){ try{ $('pgj').style.display='none'; }catch(e){} try{ localStorage.removeItem('nbk_open'); }catch(e){}   /* 12-14 · 명단을 보면 다음에도 명단부터 */
   if(!HOMEMODE) return;
   var n=0; KIDS.forEach(function(k){ if(KLIVE[k.key]) n++; });
-  var h='<h2><span>'+(OWNER?'원장':'선생님')+' 공책 · 아이를 누르세요</span><span>'+(MYBOARD?'<button class="t g" data-af="1" style="margin-right:6px">답지 태블릿으로 쓰기</button>':'')+(n?'<button class="t'+(showLib.kick?' g':'')+'" data-kick="1" style="margin-right:6px;'+(showLib.kick?'':'background:#fff;color:#C62828;border:2px solid #C62828')+'">'+(showLib.kick?'끊기 끝':'접속 끊기')+'</button>':'')+'<button class="t" data-x="1">닫기</button></span></h2>'+(showLib.kick?'<div style="color:#FFB4A8;margin:0 4px 10px;font-weight:800">끊을 아이를 두 번 누르세요 (공부 중인 아이만)</div>':'')+'<div style="color:#cfd3e0;margin:0 4px 14px">지금 공부 중 '+n+'명 · 초록 테두리</div>'+mhRows()+'<div class="tiles">';
-  kidsSorted().forEach(function(k){ var on=KLIVE[k.key]; if(k.board){ h+='<div class="tile bd" data-k="'+esc(k.key)+'"><div><div class="nm">'+esc(k.name)+'</div><div class="gr">아이들 화면 아래에 보이는 설명 화면</div></div><div class="st">✎ 설명하며 쓰기</div></div>'; return; } h+='<div class="tile'+(on?' live':'')+'" data-k="'+esc(k.key)+'"'+(showLib.kick&&on?' style="outline:3px solid #C62828"':'')+'><div><div class="nm">'+esc(k.name)+qTag(k)+'</div><div class="gr">'+esc(k.grade||'')+'</div></div><div class="st"><span class="dot'+(on?' live':'')+'"></span>'+(on?'공부 중':'쉬는 중')+'</div></div>'; });
+  var h='<h2><span>'+(OWNER?'원장':'선생님')+' 공책 · 아이를 누르세요</span><span>'+(MYBOARD?'<button class="t g" data-af="1" style="margin-right:6px">답지 태블릿으로 쓰기</button>':'')+'<button class="t" data-x="1">닫기</button></span></h2>'+(showLib.kick?'<div style="color:#FFB4A8;margin:0 4px 10px;font-weight:800">끊을 아이를 두 번 누르세요 (공부 중인 아이만)</div>':'')+'<div style="color:#cfd3e0;margin:0 4px 14px">지금 공부 중 '+n+'명 · 초록 테두리</div>'+mhRows()+'<div class="tiles">';
+  kidsSorted().forEach(function(k){ var on=KLIVE[k.key]; if(k.board){ h+='<div class="tile bd" data-k="'+esc(k.key)+'"><div><div class="nm">'+esc(k.name)+'</div><div class="gr">아이들 화면 아래에 보이는 설명 화면</div></div><div class="st">✎ 설명하며 쓰기</div></div>'; return; } h+='<div class="tile'+(on?' live':'')+'" data-k="'+esc(k.key)+'"><div><div class="nm">'+esc(k.name)+qTag(k)+'</div><div class="gr">'+esc(k.grade||'')+'</div></div><div><div class="st"><span class="dot'+(on?' live':'')+'"></span>'+(on?'공부 중':'접속 안 함')+'</div>'+kcBtns(k,on)+'</div></div>'; });   /* 12-24 저녁 · 원장님 「미러링1 · 미러링2 · 접속 끊기 · 접속 안 한 아이도 미러링」 */
   var L=$('lib'); L.innerHTML=h+'</div>'; L.style.display='block';
-  L.onclick=function(e){ if(mhClick(e)) return; if(e.target.closest('[data-af]')){ afolStart(); return; } if(e.target.closest('[data-x]')){ goBack(true); return; } if(e.target.closest('[data-kick]')){ showLib.kick=!showLib.kick; showLib.kk=''; showLib(); return; } var t=e.target.closest('[data-k]'); if(t&&showLib.kick){ var kk=t.getAttribute('data-k'); if(!KLIVE[kk]) return; if(showLib.kk===kk){ showLib.kk=''; window.postMessage({note:'hp_kick',key:kk},'*'); msg('접속을 끊었습니다',1800); setTimeout(showLib,600); } else { showLib.kk=kk; msg('한 번 더 누르면 접속을 끊어요',2000); } return; } if(t) openKid(t.getAttribute('data-k')); };   /* 12-21 · 원장님 「아이 접속 끊기는 관리패드 홈화면에 접속 끊기 기능으로」 */
+  L.onclick=function(e){ if(kcClick(e)) return; if(mhClick(e)) return; if(e.target.closest('[data-af]')){ afolStart(); return; } if(e.target.closest('[data-x]')){ goBack(true); return; } if(e.target.closest('[data-kick]')){ showLib.kick=!showLib.kick; showLib.kk=''; showLib(); return; } var t=e.target.closest('[data-k]'); if(t&&showLib.kick){ var kk=t.getAttribute('data-k'); if(!KLIVE[kk]) return; if(showLib.kk===kk){ showLib.kk=''; window.postMessage({note:'hp_kick',key:kk},'*'); msg('접속을 끊었습니다',1800); setTimeout(showLib,600); } else { showLib.kk=kk; msg('한 번 더 누르면 접속을 끊어요',2000); } return; } if(t) openKid(t.getAttribute('data-k')); };   /* 12-21 · 원장님 「아이 접속 끊기는 관리패드 홈화면에 접속 끊기 기능으로」 */
 }
 /* 12-14 · 원장님 「티비 미러링은 홈화면에서 아이들 이름 위에 미러링 1 미러링 2 · 아이 이름 추가해서 자리에 넣는 방식 · 주로 4명」
    빈 자리를 누르면 금색 → 아래 아이 이름을 누르면 그 자리에 들어감 · 자리의 이름을 누르면 뺌 · 「4칸」 누르면 4→5→6 */
