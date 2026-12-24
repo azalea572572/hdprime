@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-23T23:07"><script src="gs.js?202612232307"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-24T05:39"><script src="gs.js?202612240539"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -538,8 +538,8 @@ function takePages(o){
 function goPage(i, keep){
   if(!PAGES.length) return;
   i=Math.max(0,Math.min(PAGES.length-1,i));
-  if(cur&&PAGES[i]&&PAGES[P]&&PAGES[i].id!==PAGES[P].id){ try{ up(); }catch(e){ cur=null; } }   /* 12-17 · 검사관 · 펜을 댄 채 쪽이 넘어가면 그 획을 원래 쪽에 먼저 저장(다른 쪽에 찍히지 않게) · v724 다시 */
-  var same=PAGES[P]&&PAGES[i]&&PAGES[P].id===PAGES[i].id&&SREF;
+  if(cur&&PAGES[i]&&((SREF&&SREF.key!==PAGES[i].id)||(!SREF&&PAGES[P]&&PAGES[i].id!==PAGES[P].id))){ try{ up(); }catch(e){ cur=null; } }   /* 12-17 · 검사관 · 펜을 댄 채 쪽이 넘어가면 그 획을 원래 쪽에 먼저 저장(다른 쪽에 찍히지 않게) · v724 다시 */
+  var same=!!(SREF&&PAGES[i]&&SREF.key===PAGES[i].id);   /* 12-24 · 원장님 「올가미로 붙인 쪽을 지우면 풀이만 다음 쪽에 잔상」 · 쪽을 빼면 목록이 먼저 바뀌어 같은 번호(P)에 다음 쪽이 들어오는데, 예전엔 번호로 「같은 쪽」을 판단해 뺀 쪽의 획·연결(SREF)을 그대로 둠 → 다음 쪽 그림 위에 뺀 쪽 풀이가 보이고, 그때 쓰면 뺀 쪽에 저장될 수 있었음 · 이제 실제로 연결된 쪽 ID로 판단 */
   P=i; $('pg').textContent=(P+1)+'/'+PAGES.length;
   if(!KFGO&&KFOL&&ROLE==='t'&&LIVE.k&&LIVE.k.pid&&PAGES[P].id!==LIVE.k.pid) kfolSet(false);   /* 12-08 · 선생님이 다른 쪽으로 넘기면 「아이 따라가기」 저절로 꺼짐 */
   try{ localStorage.setItem('nb_'+ROOM,PAGES[P].id); }catch(e){}
@@ -2730,14 +2730,14 @@ function stkTick(){ var on=stkOn(); if(!on){ if(STK2.ref){ STK2.ref.off(); STK2.
   if(STK2.room!==ROOM){ if(STK2.ref) STK2.ref.off(); STK2.room=ROOM; STK2.v={}; STK2.mode=''; STK2.ref=RR.child('stk'); STK2.ref.on('value',function(x){ STK2.v=x.val()||{}; stkDraw(); try{ drawAll(); }catch(e){} }); }
   var pg=curPage(), id=pg?pg.id:''; if(id!==STK2.pid){ STK2.pid=id; stkDraw(); } }
 function stkHere(){ var pg=curPage(), o=(pg&&STK2.v[pg.id])||{}; return Object.keys(o).map(function(k){ var a=o[k]; return a&&{id:k,k:a.k,x:+a.x,y:+a.y,d:a.d||0,fx:a.fx||0}; }).filter(function(a){ return a&&((a.k!=='f'&&a.k!=='r')||stkFOn())&&!a.d; }); }   /* 12-23 · 해결됨은 양쪽 화면에서 사라짐(기록은 d로 남음) */
-function stkW(a){ return a.k==='g'?320:(a.k==='f'?(a.fx?220:170):(a.k==='r'?210:128)); }
+function stkW(a){ return a.k==='g'?320:(a.k==='f'?(a.fx?220:120):(a.k==='r'?140:128)); }   /* 12-24 · 원장님 「고치기 ✓ · 다시보기 ★」 · 글이 짧아져 폭도 줄임 */
 function stkH(a){ return a.k==='g'?50:((a.k==='f'||a.k==='r')?36:32); }   /* 12-21 · 원장님 「채점은 이 페이지를 채점해 주세요 · 좀 더 커도」 */   /* 12-21 · 점검 ⑧ 작게 · 누른 자리 오른쪽(윗줄 글씨를 덮지 않게) */
 function stkX(a){ return Math.max(4,Math.min(a.x+14,(typeof W==='number'?W:9999)-stkW(a)-6)); }   /* 12-21 · 점검 · 쪽 밖으로 나가지 않게 */
-function stkY(a){ return a.y-stkH(a)/2; }
+function stkY(a){ var h=stkH(a); return Math.max(4,Math.min(a.y-h/2,(typeof H==='number'?H:99999)-h-4)); }   /* 12-24 · 원장님 「시범학생 29쪽에 아무것도 없는데 자꾸 안내」 · 쪽 위 밖(y<0)에 붙은 스티커가 안 보여 해결도 못 하고 개수만 남던 것 · 그리기·누르기 모두 쪽 안으로 당겨 보이게(기록은 그대로) */
 function stkCol(a){ return a.k==='g'?'#D93025':(a.k==='f'?(a.fx?'#1E8E4E':'#E67E22'):(a.k==='r'?'#1B4FD8':'#7B4FD6')); }
 function stkMine(a){ var t=(a.k==='f'||a.k==='r'); return ROLE==='t'?t:!t; }   /* 12-23 · 원장님 「붙인 사람은 취소하기 · 안 붙인 사람은 해결됨」 */
 function stkCanvas(){ if(!stkOn()) return; stkHere().forEach(function(a){ if(a.d&&stkFOn()) return; if(a.d){ cx.save(); cx.globalAlpha=0.35; cx.fillStyle=stkCol(a); cx.beginPath(); cx.arc(a.x+8,a.y-8,8,0,6.3); cx.fill(); cx.globalAlpha=0.6; cx.fillStyle='#fff'; cx.font='bold 12px sans-serif'; cx.fillText(a.k==='g'?'♥':(a.k==='f'?'✓':'★'),a.x+2,a.y-3); cx.restore(); return; }   /* 12-21 · 해결한 스티커는 작은 흐린 표식으로 남김 */
-    var t=a.k==='g'?'♥ 이 페이지를 채점해 주세요':(a.k==='f'?(a.fx?'✔ 고쳤어요 · 봐 주세요':'✎ 고쳐 주세요'):(a.k==='r'?'↻ 다시 풀어 주세요':'★ 질문할게요')), w=stkW(a), h=stkH(a), x=stkX(a), y=stkY(a), mv=STK2.mv===a.id;   /* 12-21 · 원장님 「채점은 이 페이지 채점해 주세요 · 한 쪽에 하나 · 크게」 */
+    var t=a.k==='g'?'♥ 이 페이지를 채점해 주세요':(a.k==='f'?(a.fx?'✔ 고쳤어요 · 봐 주세요':'✓ 고치기'):(a.k==='r'?'★ 다시보기':'★ 질문할게요')), w=stkW(a), h=stkH(a), x=stkX(a), y=stkY(a), mv=STK2.mv===a.id;   /* 12-21 · 원장님 「채점은 이 페이지 채점해 주세요 · 한 쪽에 하나 · 크게」 */
     cx.save(); cx.globalAlpha=mv?0.5:1; cx.fillStyle=stkCol(a); cx.strokeStyle='#fff'; cx.lineWidth=3; var r=12;
     cx.beginPath(); cx.moveTo(x+r,y); cx.lineTo(x+w-r,y); cx.quadraticCurveTo(x+w,y,x+w,y+r); cx.lineTo(x+w,y+h-r); cx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); cx.lineTo(x+r,y+h); cx.quadraticCurveTo(x,y+h,x,y+h-r); cx.lineTo(x,y+r); cx.quadraticCurveTo(x,y,x+r,y); cx.closePath(); cx.fill(); cx.stroke();
     cx.fillStyle='#fff'; cx.font='bold '+(a.k==='g'?25:((a.k==='f'||a.k==='r')?19:17))+'px sans-serif'; cx.fillText(t,x+12,y+h/2+(a.k==='g'?9:6)); cx.restore(); }); }
@@ -2747,7 +2747,7 @@ function stkDown(p){ if(!stkOn()) return false; var pg=curPage(); if(!pg) return
   if(STK2.mv){ var id=STK2.mv; STK2.mv=''; RR.child('stk/'+pg.id+'/'+id).update({x:X,y:Y}); msg('옮겼어요',1400); return true; }   /* 12-21 · 옮기기: 다음에 누른 자리로 */
   if(STK2.mode){ var k=STK2.mode; STK2.mode='';
     var old=(k==='g')?stkHere().filter(function(a){ return a.k==='g'&&!a.d; })[0]:null; if(old&&ROLE==='k'){ msg('이 쪽에는 이미 채점 스티커가 있어요',1800); stkDraw(); return true; }   /* 채점은 한 쪽에 하나 · 이미 있으면 그 자리로 옮김 */
-    if(k==='f'||k==='r'){ var nr=RR.child('stk/'+pg.id).push({k:k,x:X,y:Y,t:Date.now(),by:String(window.TNAME||'').slice(0,10)}); RR.child('stko/'+nr.key).set({pid:pg.id,k:k,at:Date.now()}); msg((k==='f'?'✎ 「고쳐 주세요」':'↻ 「다시 풀어 주세요」')+'를 붙였어요 · 아이가 해결됨을 누르면 이름이 빨개져요',2200); stkDraw(); return true; }   /* 12-23 · 선생님이 붙임 */
+    if(k==='f'||k==='r'){ var nr=RR.child('stk/'+pg.id).push({k:k,x:X,y:Y,t:Date.now(),by:String(window.TNAME||'').slice(0,10)}); RR.child('stko/'+nr.key).set({pid:pg.id,k:k,at:Date.now()}); msg((k==='f'?'✓ 「고치기」':'★ 「다시보기」')+'를 붙였어요 · 아이가 해결됨을 누르면 이름이 빨개져요',2200); stkDraw(); return true; }   /* 12-23 · 선생님이 붙임 */
     if(old) RR.child('stk/'+pg.id+'/'+old.id).update({x:X,y:Y,t:Date.now()}); else { var nr2=RR.child('stk/'+pg.id).push({k:k,x:X,y:Y,t:Date.now()}); RR.child('stko/'+nr2.key).set({pid:pg.id,k:k,at:Date.now()}); }   /* 12-23 · 원장님 「안 끝난 것 남은 개수 · 계속 뜨게」 · 남은 스티커 목록 r/방/stko(작은 값) */
     RR.child(k==='g'?'grq':'ask').set({at:Date.now(),pid:pg.id}); msg(k==='g'?'♥ 「이 페이지 채점해 주세요」를 붙였어요':'★ 「질문할게요」를 붙였어요',1800); stkDraw(); return true; }
   var a=STK2.pen?null:stkHit(p); STK2.pen=false; if(!a) return false;
@@ -2769,14 +2769,21 @@ function stkDraw(){ var b=$('stkB'); if(!b){ b=document.createElement('div'); b.
   if(!stkOn()||(ROLE!=='k'&&!(ROLE==='t'&&stkFOn()))){ b.style.display='none'; return; }
   var bar=$('bar'), cb=$('clsb'); if(bar&&cb&&cb.parentNode===bar&&cb.nextSibling!==b) bar.insertBefore(b,cb.nextSibling);   /* 12-21 · 위 줄 안 · 알림 옆 */
   if(ROLE==='t'&&b.parentNode!==document.body) document.body.appendChild(b);   /* 12-23 16:12 · 원장님 「선생님 메뉴가 밀려 채점·고치기·지우개가 안 뜸」 · 위 줄에 넣지 않음 */   /* 12-23 · 점검 · 선생님은 위 줄 지우개 바로 옆 */
-  var inBar=!!(b.parentNode&&b.parentNode!==document.body); b.style.position=inBar?'static':'fixed'; b.style.top=inBar?'':(ROLE==='t'?stkTopT():'64px'); b.style.right=inBar?'':'10px'; b.style.flexDirection=inBar?'row':'column';   /* 12-23 · 원장님 「고쳐 주세요가 아이 공책 중간에 있어요」 · 위 줄에 못 들어가면 오른쪽 위 가장자리에 고정 */
+  var inBar=!!(b.parentNode&&b.parentNode!==document.body); b.style.position=inBar?'static':'fixed'; b.style.top=inBar?'':(ROLE==='t'?stkTopT():'64px'); b.style.right=inBar?'':'10px'; b.style.flexDirection=inBar?'row':'column'; if(ROLE==='t'&&!inBar) stkPlace(b);   /* 12-23 · 원장님 「고쳐 주세요가 아이 공책 중간에 있어요」 · 위 줄에 못 들어가면 오른쪽 위 가장자리에 고정 */
   var btn=function(k,t){ var on=STK2.mode===k; return '<button data-sk="'+k+'" style="pointer-events:auto;font-size:15px;font-weight:900;padding:8px 12px;border-radius:14px;border:2px solid '+(k==='g'?'#D93025':(k==='f'?'#E67E22':(k==='r'?'#1B4FD8':'#7B4FD6')))+';background:'+(on?(k==='g'?'#D93025':(k==='f'?'#E67E22':(k==='r'?'#1B4FD8':'#7B4FD6'))):'#fff')+';color:'+(on?'#fff':'#1B2A6B')+';box-shadow:0 2px 8px rgba(0,0,0,.25)">'+(on?'문제 자리를 눌러요':t)+'</button>'; };
   if(ROLE==='k'&&RR&&STK2.rcr!==RR){ STK2.rcr=RR; var R0=RR; setTimeout(function(){ if(R0!==RR||typeof ALLP==='undefined'||!Object.keys(ALLP).length) return; R0.child('stk').once('value',function(x){ var A=x.val()||{}, o={}; Object.keys(A).forEach(function(pid){ var pp=(typeof ALLP!=='undefined'&&ALLP[pid])||null; if(!pp||pp.x) return; var B=A[pid]||{}; Object.keys(B).forEach(function(id){ var q=B[id]; if(q&&!q.d&&q.k) o[id]={pid:pid,k:q.k,at:+q.t||0}; }); }); R0.child('stko').once('value',function(y){ var cur=y.val()||{}, u={}; Object.keys(o).forEach(function(id){ if(!cur[id]) u[id]=o[id]; }); Object.keys(cur).forEach(function(id){ var c=cur[id]||{}, pp=ALLP[c.pid]; if(!o[id]&&(!pp||pp.x||(A[c.pid]&&(!A[c.pid][id]||A[c.pid][id].d)))) u[id]=null; }); if(Object.keys(u).length) R0.child('stko').update(u); }); });   /* 판정 · 통째로 쓰지 않고 바뀐 것만(그 사이 붙인 스티커가 빠지지 않게) */ },4000); }   /* 판정 ③ 공책을 열 때 남은 스티커 목록을 실제 스티커와 맞춤(이미 붙은 것 · 뺀 쪽) */
   if(ROLE==='k'&&stkFOn()&&RR&&STK2.olr!==RR){ STK2.olr=RR; RR.child('stko').on('value',function(x){ STK2.o=x.val()||{}; stkDraw(); }); }   /* 12-23 · 아이 화면에도 선생님 스티커 남은 개수 · 누르면 그 자리 */
   var tO=Object.keys(STK2.o||{}).map(function(id){ return STK2.o[id]; }).filter(function(o){ return o&&(o.k==='f'||o.k==='r'); }).sort(function(a,b){ return (a.at||0)-(b.at||0); });
-  b.innerHTML=ROLE==='t'?(btn('f','✎ 고쳐 주세요')+btn('r','↻ 다시 풀어 주세요')):(btn('g','♥ 이 페이지 채점')+btn('q','★ 질문')+(tO.length&&stkFOn()?'<button data-sgo="'+tO[0].pid+'" style="pointer-events:auto;font-size:15px;font-weight:900;padding:8px 12px;border-radius:14px;border:2px solid #E67E22;background:#E67E22;color:#fff">✎ 선생님 스티커 '+tO.length+'</button>':''));   /* 12-23 · 원장님 「채점 대신 이 페이지 채점」 「다시 풀어 주세요」 */ b.style.display='flex'; }
+  b.innerHTML=ROLE==='t'?(btn('f','✓ 고치기')+btn('r','★ 다시보기')):(btn('g','♥ 이 페이지 채점')+btn('q','★ 질문')+(tO.length&&stkFOn()?'<button data-sgo="'+tO[0].pid+'" style="pointer-events:auto;font-size:15px;font-weight:900;padding:8px 12px;border-radius:14px;border:2px solid #E67E22;background:#E67E22;color:#fff">✎ 선생님 스티커 '+tO.length+'</button>':''));   /* 12-23 · 원장님 「채점 대신 이 페이지 채점」 「다시 풀어 주세요」 */ b.style.display='flex'; }
+/* 12-24 · 원장님 「스티커 왼쪽 알림 아래에」 · 선생님 단추는 위 줄 「승인(알림)」 바로 아래 왼쪽 · 답지를 나란히 펴면 공책 칸 왼쪽 위(답지를 덮지 않게) · 답지 화면 가득이면 숨김 · 위 줄에는 넣지 않음(12-23 도구 밀림) · 바뀐 값만 넣어 깜박임 없음 */
+function stkPlace(b){ b=b||$('stkB'); if(!b||ROLE!=='t'||b.parentNode!==document.body) return; var l=10, t=118, hd=false;
+  try{ var bar=$('bar'), br=bar.getBoundingClientRect(), sd=bar.offsetHeight>bar.offsetWidth, hw=$('hwm'), hr=(hw&&hw.offsetParent)?hw.getBoundingClientRect():null;
+    if(sd){ l=Math.round(br.right+8); t=hr?Math.round(hr.top):70; } else { t=Math.round(br.bottom+8); if(hr) l=Math.max(4,Math.round(hr.left)); }
+    if(typeof ANS!=='undefined'&&ANS.on){ if(ANS.full) hd=true; else { var wr=$('wrap').getBoundingClientRect(); l=Math.max(l,Math.round(wr.left+8)); } }
+    var a=$('areq'); if(a&&a.style.display==='block'){ var r=a.getBoundingClientRect(); if(r.bottom>0&&r.left<l+160) t=Math.max(t,Math.round(r.bottom+6)); } }catch(e){}
+  var S={left:l+'px',top:t+'px',right:'',alignItems:'flex-start',visibility:hd?'hidden':''}; for(var k in S) if(b.style[k]!==S[k]) b.style[k]=S[k]; }
 function stkAct(k){ STK2.mode=k; msg('스티커를 붙일 문제 자리를 눌러 주세요',2200); stkDraw(); try{ clsClose(); }catch(e){} }
-setInterval(function(){ try{ stkTick(); }catch(e){} },700);
+setInterval(function(){ try{ stkTick(); stkPlace(); }catch(e){} },700);   /* 12-24 · 답지를 열고 닫으면 단추 자리도 따라감(같으면 손대지 않음) */
 function alim4(v){ v=v||CLS.v||{}; return ((v.tmOk||(CLS.info&&!(+CLS.info.late>0)))?1:0)+(v.prevOk?1:0)+(v.nextOk?1:0)+(v.msgOk?1:0); }   /* 12-21 · 원장님 「① 등하원 시각·지각 사유 ② 지난 숙제 ③ 다음 숙제 ④ 카톡 문자 확인 · 다 되면 하원 열림」 */
 function alimBadge(){ var b=$('clsb'); if(!b||!alimOn()) return; var v=CLS.v||{}, I=CLS.info||{}, left=(ROLE==='k')?((v.prev?0:1)+(v.next?0:1)+(v.stOk?0:1)+(v.pgOk?0:1)):(4-alim4(v)); if(!I.tout) left++;   /* 12-21 · 점검 · 아이 「알림 n」은 아이가 할 것만 */
   b.textContent=left?('알림 '+left):'알림 ✓'; b.classList.toggle('dn',!left); }   /* 12-21 · 남은 할 일 수 */
@@ -2804,8 +2811,8 @@ function alimMsg(v){ var I=v.info||CLS.info||{}, N=String.fromCharCode(10), L=['
   L.push('■ 지난 숙제: '+(v.prev?'숙제 '+pvN(v.prev):'체크 안 함')+(v.prevWhy?' ('+v.prevWhy+')':'')); L.push('■ 오늘 숙제: '+(v.next||'입력 안 됨')); return L.join(N); }
 function alimTodo(){ var v=CLS.v||{}, I=CLS.info, pg=curPage(), L=[], bd=(I&&I.board)?'<div style="white-space:pre-wrap;background:#F6F1E1;border:1px solid #E4D3A0;border-radius:10px;padding:10px 12px;margin:6px 0 4px;font-size:15px;line-height:1.55;color:#141A33">'+String(I.board).replace(/[<&]/g,'')+'</div>':'';   /* 12-20 · 알림판 지침(원장님 글) */
   L.push([!!v.prevOk,'지난 숙제 체크'+(v.prev?' · '+v.prev+(v.prevWhy?' ('+String(v.prevWhy).replace(/[<&]/g,'')+')':''):'')+(v.prev&&!v.prevOk?' · 선생님 확인 기다리는 중':'')+tBy(v,'prevOk')]);
-  L.push([!!v.stOk,'지난번 개념서 별표 문제 다시 풀기','st']);   /* 12-21 · 점검 ⑤ 체크가 안 켜지는 줄은 번호 없는 안내 */   /* 12-21 · 원장님 「지난 숙제 체크 → 지난번 개념서 별표 문제 다시 풀고 → 진도 나가기」 */
-  L.push([!!v.pgOk,'진도 나가기'+(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/[<&]/g,'')+'」 '+(+pg.n||'')+'쪽부터':''),'pg']);
+  L.push([!!v.stOk,'틀린 ★ 문제와 숙제에서 틀린 문제 다시 풀기'+b2Par(v.todo3).replace(/[<&]/g,''),'st']);   /* 12-21 · 점검 ⑤ 체크가 안 켜지는 줄은 번호 없는 안내 */   /* 12-21 · 원장님 「지난 숙제 체크 → 지난번 개념서 별표 문제 다시 풀고 → 진도 나가기」 */
+  L.push([!!v.pgOk,'오늘 진도 나가기'+(b2T4(v)?b2Par(b2T4(v)).replace(/[<&]/g,''):(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/[<&]/g,'')+'」 '+(+pg.n||'')+'쪽부터':'')),'pg']);
   L.push([!!v.nextOk,'이번 숙제 적기'+(v.next?' · '+String(v.next).replace(/[<&]/g,''):'')+(v.next&&!v.nextOk?' · 선생님 승인 기다리는 중':'')+tBy(v,'nextOk')]);
   L.push([alim4(v)>=4,'선생님 확인 '+alim4(v)+'/4 (등하원 · 지난 숙제 · 이번 숙제 · 카톡)']); if(v.tmOk) L.push([null,'등하원 시각'+tBy(v,'tmOk')]); if(v.msgOk) L.push([null,'카톡 문자'+tBy(v,'msgOk')]);
   L.push([!!(I&&I.tout),'하원'+(I&&I.from?' · '+I.from+'부터 가능':'')]); if(v.fmWhy) L.push([null,'하원 시간 바뀜 · '+String(v.fmWhy).replace(/[<&]/g,'')+(v.fmWhyBy?' ('+tNickK(v.fmWhyBy)+')':'')]);   /* 12-22 · 선생님이 바꾼 이유 */
@@ -2986,7 +2993,7 @@ function t2Draw(){ var d=$('clsP'); if(!d||d.style.display==='none'||!t2On()) re
   box.style.display='none'; b.style.display='block';
   var v=CLS.v||{}, I=CLS.info||{}, R=t2Rows(), n=R.filter(function(r){ return r.can&&!v[r.k+'Ok']; }).length, h='';
   h+='<div style="display:flex;align-items:center;gap:8px"><span style="font-weight:900;font-size:20px;color:#1B2A6B;flex:1">'+b2Esc(NAME||'')+' 알림</span><span style="font-weight:900;color:#C0392B;font-size:15px">'+(n?'승인할 것 '+n:'다 승인됨')+'</span><button data-t2="x" style="margin-left:8px;padding:7px 12px;font-size:15px;border:1px solid #D5D9E6;border-radius:10px;background:#EEF0F6;color:#1B2A6B">닫기</button></div>';
-  h+='<div style="background:#EEF2FF;border:2px solid #1B2A6B;border-radius:12px;padding:8px 12px;margin:8px 0"><div style="display:flex;align-items:center"><b style="flex:1;color:#1B2A6B">오늘 할 일</b><button data-t2="todo" style="font-weight:900;border:0;border-radius:10px;padding:6px 12px;background:#1B2A6B;color:#fff">'+(v.todo?'고치기':'적기')+'</button></div>'+(v.todo?'<div style="white-space:pre-wrap;font-weight:800;font-size:16px">'+b2Esc(String(v.todo).split(' / ').join('\n'))+'</div>':'<div style="color:#5A6385;font-size:14px">적으면 아이 알림판 위에 보여요</div>')+'</div>';   /* 12-23 · 원장님 「오늘 할 일」 */
+  h+='<div style="background:#EEF2FF;border:2px solid #1B2A6B;border-radius:12px;padding:8px 12px;margin:8px 0">'+[['todo3','3번 별표·틀린 문제',v.todo3],['todo4','4번 진도',b2T4(v)]].map(function(q){ return '<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><b style="flex:none;color:#1B2A6B">'+q[1]+'</b><span style="flex:1;font-weight:800;font-size:15px;color:'+(q[2]?'#141A33':'#8A90A8')+'">'+(q[2]?b2Esc(b2Par(q[2])):'(비어 있음)')+'</span><button data-t2="'+q[0]+'" style="font-weight:900;border:0;border-radius:10px;padding:6px 12px;background:#1B2A6B;color:#fff">'+(q[2]?'고치기':'적기')+'</button></div>'; }).join('')+'</div>';   /* 12-24 · 원장님 「할 일은 위에 따로 쓰지 말고 3번 4번 괄호에」 */
   h+='<div style="margin:10px 0 4px;background:#EEF0F6;border-radius:12px;padding:10px 12px;font-weight:800;color:#1B2A6B">'+(I.tin?'등원 '+b2Esc(I.tin)+(+I.late>0?' (지각 '+I.late+'분 → 하원 '+b2Esc(I.from||'')+')':' · 하원 가능 '+b2Esc(I.from||'')):'등원 아직')+' · 하원 '+(I.tout?b2Esc(I.tout):'아직')+'</div>';
   R.forEach(function(r){ var ok=!!v[r.k+'Ok'];
     var bc0=String(v[r.k+'OkBc']||v[r.k+'Bc']||'#1E8E4E'); if(!/^#[0-9A-Fa-f]{3,8}$/.test(bc0)) bc0='#1E8E4E'; h+='<div style="border:3px solid '+(ok?bc0:'#C8A84B')+';background:'+(ok?'#FAFAFF':'#FFFBEE')+';border-radius:14px;padding:10px 12px;margin:10px 0">';
@@ -3010,16 +3017,19 @@ function t2Click(e){ var t=e.target.closest('[data-t2]'); if(!t||t.disabled) ret
     var o={}; if(a==='ok'){ t2Ok(k,o); if(k==='tm'&&window.NNONE){ var mr=t2Rows().filter(function(r){ return r.k==='msg'&&r.can&&!v.msgOk; })[0]; if(mr) t2Ok('msg',o); } } else t2Rows().forEach(function(r){ if(r.can&&!v[r.k+'Ok']&&!(r.k==='lw'&&!v.lateWhy)&&!(Date.now()-(+v[r.k+'Un']||0)<4000)) t2Ok(r.k,o); });   /* 판정 · 모두 승인은 안 적은 지각 사유를 건너뜀(그 줄 승인만) */   /* 12-23 · NNONE = 하원 시간·학부모 알림 한 단추(스위치 · 기본 꺼짐) · 점검 ④ 모두 승인은 방금(4초) 푼 줄 건너뜀 */ if(o.nextOk||o.msgOk) o.kEd=null; clsSet(o); return; }
   if(a==='un'){ var u={}; u[k+'Ok']=null; u[k+'Un']=Date.now(); clsSet(u); return; }
   if(a==='pv'){ if(v.prevOk) return; var pa=t.getAttribute('data-v'); if(pa===pvN(v.prev)) return; clsSet(b2Um({prev:pa,prevAt:Date.now()})); return; }
+  if(a==='todo3'||a==='todo4'){ var o3={}, td3=window.prompt((a==='todo3'?'3번 별표·틀린 문제':'4번 진도')+' 괄호에 넣을 글 (비우면 괄호 없음)',(a==='todo3'?v.todo3:b2T4(v))||''); if(td3==null) return; td3=String(td3).trim(); o3[a]=td3?td3.slice(0,120):null; if(a==='todo4'&&v.todo&&!td3) o3[a]='';   /* 옛 todo 는 지우지 않음 · 4번을 비우면 빈 글로 덮어 괄호 없앰 */ o3[a+'By']=String(window.TNAME||(OWNER?'원장':'')).slice(0,10)||null; clsSet(o3); return; }
   if(a==='todo'){ var td=window.prompt('오늘 할 일 (여러 개는 / 로 나눠요)',v.todo||''); if(td==null) return; td=String(td).trim(); clsSet({todo:td?td.slice(0,300):null,todoBy:String(window.TNAME||(OWNER?'원장':'')).slice(0,10)||null}); return; }
   if(a==='etc'){ var e2=window.prompt('기타 (숙제 관리에 적던 메모)',v.etc||''); if(e2==null) return; e2=String(e2).trim(); clsSet({etc:e2||null,etcBy:'t'}); try{ daySync(); }catch(x){} return; }
   if(a==='ed'){ var cur=b2NL(v).join(' / '); var x=window.prompt('이번 숙제 (여러 개는 / 로 나눠요)',cur); if(x==null) return; x=String(x).trim(); if(!x) return; var o3=b2Um({next:x.slice(0,200),nextBy:'t',nextAt:Date.now()}); o3.nextOk=Date.now(); o3.nextOkBy=String(window.TNAME||(OWNER?'원장':'')).slice(0,10)||null; clsSet(o3); try{ daySync(); }catch(e){} return; }   /* 선생님이 적은 숙제는 바로 승인 */
   if(a==='fm'){ if(v.tmOk){ M('먼저 「승인 풀기」를 눌러 주세요'); return; } var I=CLS.info, n2=+t.getAttribute('data-n'); if(!KEY||!I) return; var m=clsMin(I.from)||clsNowMin(); m+=n2; var tt=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); M('바꾸는 중…');
     call('apiNbAlimFrom',[KEY,tt],function(r){ if(r&&r.ok){ CLS.info=r; try{ clsSet({info:{tin:r.tin||'',from:r.from||'',late:r.late||0,add:r.add||0,why:r.lateWhy||'',tout:r.tout||''},msgOk:null,msg:null}); }catch(x){} M('하원 '+(r.from||'')+' 로 바꿨어요 · 다시 「승인」 해 주세요'); } else M((r&&r.msg)||'바꾸지 못했어요'); }); return; } }
+function b2T4(v){ return (v.todo4!=null)?v.todo4:(v.todo||''); }
+function b2Par(t){ t=String(t||'').trim(); return t?' ('+t.split(' / ').join(' · ')+')':''; }   /* 12-24 · 원장님 「할 일을 위에 쓰지 말고 3번 4번에 괄호로」 · 3번 todo3 · 4번 todo4(옛 todo 도 4번) · 없으면 괄호도 없음 */
 function b2Steps(v,I){ var S=[], pg=curPage();   /* 12-23 · 원장님 「저장 → 수정하기 → 선생님 승인이면 확정 · 승인 전에는 아이가 고침 · 선생님은 승인 해제」 · 번호 불 = 선생님 승인(별표·진도는 아이 체크) */
   if(I&&+I.late>0) S.push({k:'late',t:'지각 사유 적기',done:!!v.lwOk,sv:!!v.lateWhy});
   var pN=pvN(v.prev); S.push({k:'prev',t:'지난 숙제 체크',done:!!v.prevOk,sv:!!v.prev&&(pN==='완성'||!!v.prevWhy)});
-  S.push({k:'st',t:'지난번 개념서 별표 문제 다시 풀기',done:!!v.stOk});
-  S.push({k:'pg',t:'진도 나가기'+(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/\.pdf$/i,'').slice(0,24)+'」 '+(+pg.n||'')+'쪽부터':''),done:!!v.pgOk});
+  S.push({k:'st',t:'틀린 ★ 문제와 숙제에서 틀린 문제 다시 풀기'+b2Par(v.todo3),done:!!v.stOk});
+  S.push({k:'pg',t:'오늘 진도 나가기'+(b2T4(v)?b2Par(b2T4(v)):(pg&&pg.f?' · 「'+String(pg.t||'교재').replace(/\.pdf$/i,'').slice(0,24)+'」 '+(+pg.n||'')+'쪽부터':'')),done:!!v.pgOk});
   S.push({k:'next',t:'이번 숙제 적기',done:!!v.nextOk,sv:!!v.next});
   S.push({k:'msg',t:'하원'+(I&&I.from?' · 하원 가능 시간 '+b2Hm(I.from):'')+' · 선생님 승인',done:!!v.msgOk});   /* 12-23 · 원장님 「하원 안내글이라는 말은 빼 주세요」 */   /* 12-23 · 원장님 「하원 안내글도 승인 · 눌러져야 하원할 수 있는 상태」 */
   return S; }
@@ -3050,7 +3060,7 @@ function b2Draw(){ var d=$('b2P'); if(!d||d.style.display==='none') return; if(k
   else if(!I||!I.tin) h+='<div style="font-size:19px;font-weight:900;color:#C0392B">현관에서 출석을 먼저 찍어 주세요</div>';
   else { h+='<div style="font-size:20px;font-weight:900">등원 시간 '+b2Hm(I.tin)+'</div>'; if(I.from) h+='<div style="font-size:26px;font-weight:900;margin-top:2px">'+(I.eng?'수학 끝':'하원 가능 시간')+' <span style="color:#B8860B">'+b2Hm(I.from)+'</span></div><div style="font-size:15px;font-weight:800;color:'+(+I.late>0?'#C0392B':'#5A6385')+';margin-top:2px">'+b2Esc(t2End(I,v).replace(/^[^·]*· /,''))+'</div>';
     if(+I.late>0) h+='<div style="font-size:15px;font-weight:800;color:#C0392B;margin-top:4px">지각 '+I.late+'분 → 하원 '+(I.add||I.late)+'분 늦춰짐</div>';
-    if(v.todo) h+='<div style="background:#EEF2FF;border:2px solid #1B2A6B;border-radius:12px;padding:8px 12px;margin-top:8px"><div style="font-size:14px;font-weight:900;color:#1B2A6B">오늘 할 일</div><div style="font-size:18px;font-weight:800;white-space:pre-wrap;color:#141A33">'+b2Esc(String(v.todo).split(' / ').join('\n'))+'</div></div>';   /* 12-23 · 원장님 「오늘 할 일」 · 선생님이 적음 · 날짜별(cls/날짜) */
+    if(false) h+='<div style="background:#EEF2FF;border:2px solid #1B2A6B;border-radius:12px;padding:8px 12px;margin-top:8px"><div style="font-size:14px;font-weight:900;color:#1B2A6B">오늘 할 일</div><div style="font-size:18px;font-weight:800;white-space:pre-wrap;color:#141A33">'+b2Esc(String(v.todo).split(' / ').join('\n'))+'</div></div>';   /* 12-23 · 원장님 「오늘 할 일」 · 선생님이 적음 · 날짜별(cls/날짜) */
     if(I.fromBy||v.fmWhy) h+='<div style="font-size:14px;color:#5A6385;margin-top:4px">선생님이 바꿈'+(v.fmWhy?' · '+b2Esc(v.fmWhy):'')+'</div>';
     if(I.tout) h+='<div style="font-size:15px;font-weight:800;margin-top:4px">하원 '+b2Esc(I.tout)+' 찍힘</div>'; }
   h+='<!--PG--></div>';
