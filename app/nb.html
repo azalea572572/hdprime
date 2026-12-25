@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-25T08:07"><script src="gs.js?202612250807"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-25T09:32"><script src="gs.js?202612250932"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -222,6 +222,15 @@ html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg .c{width:18px!important;heig
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg #mcol{width:20px!important;height:20px!important;border-radius:50%!important;font-size:13px!important;padding:0!important;flex:none!important}
 html:not(.afq) body.nbin.tea:not(.afol) #bar #khome{order:1} html:not(.afq) body.nbin.tea:not(.afol) #bar #who{order:1} html:not(.afq) body.nbin.tea:not(.afol) #bar #bk{order:2;font-size:14px!important;min-height:52px} html:not(.afq) body.nbin.tea:not(.afol) #bar #pgr{order:3} html:not(.afq) body.nbin.tea:not(.afol) #bar #pgr .t{height:40px!important;flex:0 0 26px!important} html:not(.afq) body.nbin.tea:not(.afol) #bar #pgr input{font-size:16px}
 html:not(.afq) body.nbin.tea:not(.afol) #bar #zm{order:4} html:not(.afq) body.nbin.tea:not(.afol) #bar #fg{order:5} html:not(.afq) body.nbin.tea:not(.afol) #bar #dqb{order:7} html:not(.afq) body.nbin.tea:not(.afol) #bar #blank{order:8} html:not(.afq) body.nbin.tea:not(.afol) #bar #phb{order:9} html:not(.afq) body.nbin.tea:not(.afol) #bar #hwm{order:1} html:not(.afq) body.nbin.tea:not(.afol) #bar #lz{order:11}
+/* 12-24 · 원장님 「사이즈 줄이면 메뉴 아이콘이 겹쳐 넘침 · 아이콘만 · 색은 펜 아래 점 · 누르면 색 바꿈 · 가늘게 중간 두껍게 작게」 (선생님 관리패드 띠만) */
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg{flex:0 0 54px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t span{font-size:10px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg{display:none!important;position:fixed;top:66px;z-index:60;background:#141A33;border:2px solid #C8A84B;border-radius:12px;padding:8px;grid-template-columns:repeat(4,30px)!important;grid-auto-rows:30px!important;gap:8px!important;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.open{display:grid!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg .c{width:26px!important;height:26px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg #mcol{width:28px!important;height:28px!important;font-size:16px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #pen{position:relative} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #pen .pdot{display:block;position:absolute;left:50%;margin-left:-6px;bottom:3px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:1.5px solid #fff;pointer-events:none} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #pen span{display:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #pen svg{margin-bottom:9px}   /* 12-25 · 점검: 넓은 폭에서 글씨와 점이 함께 들어가 펜 그림이 쪼그라듦 → 「펜」 글씨 대신 색 점 */
+@media (max-width:640px){ html:not(.afq) body.nbin.tea:not(.afol) #tstrip{gap:4px!important;padding:5px 4px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .t span{display:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .t svg{transform:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #grd{flex:1.2 1 0!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm{grid-template-columns:repeat(2,34px)!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg{flex:0 0 34px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t::after{content:'';display:block;width:18px;border-radius:3px;background:currentColor} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t[data-w="3"]::after{height:2px} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t[data-w="4.5"]::after{height:4px} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t[data-w="6"]::after{height:7px} }
 html:not(.afq) body.nbin.tea:not(.afol) #bar #mtv,html:not(.afq) body.nbin.tea:not(.afol) #bar #mtc{order:12;width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px)!important} html:not(.afq) body.nbin.tea:not(.afol) #bar #fol{order:13} html:not(.afq) body.nbin.tea:not(.afol) #bar #more{order:30;margin-top:8px}
 </style></head><body><script id="mirj" type="application/json"></script><script>try{document.getElementById("mirj").textContent=HPQ.mir||"";}catch(e){}</script>
 <div id="bar">
@@ -379,7 +388,12 @@ var NBIN=((HPQ.in||'')==='1'); if(NBIN) document.body.classList.add('nbin');
 if(NBIN) setTimeout(function tstMove(){ var ts=document.getElementById('tstrip'); if(!ts||AFQ) return; ['grd','pen','hlm','lso','er','era'].forEach(function(id){ var b=document.getElementById(id); if(b) ts.appendChild(b); });   /* 12-16 · 원장님 「올가미는 펜들 옆에 점선 기호만 조그맣게」 */
   var g=document.createElement('div'); g.className='wg'; [].forEach.call(document.querySelectorAll('#bar [data-w]'),function(b){ g.appendChild(b); }); ts.appendChild(g);
   var sm=document.createElement('div'); sm.className='sm'; ['un','rd'].forEach(function(id){ var b=document.getElementById(id); if(b) sm.appendChild(b); }); ts.appendChild(sm);
-  var cg=document.createElement('div'); cg.className='cg'; [].forEach.call(document.querySelectorAll('#bar > .c'),function(b){ cg.appendChild(b); }); var mc=document.getElementById('mcol'); if(mc) cg.appendChild(mc); ts.appendChild(cg); try{ fit.k=0; fit(); }catch(e){} },0);
+  var cg=document.createElement('div'); cg.className='cg'; [].forEach.call(document.querySelectorAll('#bar > .c'),function(b){ cg.appendChild(b); }); var mc=document.getElementById('mcol'); if(mc) cg.appendChild(mc); ts.appendChild(cg); { var pb=document.getElementById('pen'); if(pb&&!pb.querySelector('.pdot')){ var pd=document.createElement('i'); pd.className='pdot'; pb.appendChild(pd); } try{ pdotSet(); }catch(e){} } try{ fit.k=0; fit(); }catch(e){} },0);
+/* 12-24 · 원장님 「색은 펜 하위 · 펜 아래 색 점 · 누르면 색 바꿈」 · 선생님 관리패드 띠: 색 칸은 펜을 누르면 펜 아래에 뜨고, 색을 고르면 닫힘 */
+function pdotSet(){ var d=document.querySelector('#tstrip #pen .pdot'); if(d&&d._c!==COLOR){ d._c=COLOR; d.style.background=COLOR; } }
+function pcolPop(m,at){ var g=document.querySelector('#tstrip .cg'), pb=at||document.getElementById('pen'); if(!g||!pb) return; var op=(m==='close')?false:(m==='toggle'?!g.classList.contains('open'):true); if(op){ var r=pb.getBoundingClientRect(); g.style.left=Math.max(4,Math.min(r.left,innerWidth-g.offsetWidth-8,innerWidth-170))+'px'; g.style.top=(r.bottom+4)+'px'; } g.classList.toggle('open',op); var br=document.getElementById('bar'); if(br) br.style.zIndex=op?'32':''; }   /* 12-25 · 점검: 아이 요청 상자(z 15)에 색 칸이 가려짐 → 열린 동안만 줄을 위로 */
+if(NBIN) window.addEventListener('resize',function(){ if(document.querySelector('#tstrip .cg.open')) pcolPop('close'); });
+if(NBIN) document.addEventListener('pointerdown',function(e){ var g=document.querySelector('#tstrip .cg.open'); if(!g) return; var t=e.target; if(t&&t.closest&&(t.closest('#tstrip .cg')||t.closest('#pen')||t.closest('#hlm'))) return; pcolPop('close'); },true);
 if(NBIN) window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='nb_cmd'||ROLE!=='t'||AFQ||AFOL) return; var b=document.getElementById(d.a); if(b){ BACT=false; act(b); } });   /* 12-06 · 세 칸 관리패드 안의 칸 · 업무 종료 · 새 판 단추는 바깥 화면이 */
 var GM=(HPQ.g||''), KT=(HPQ.kt||HPQ.gt||''), GATE=(HPQ.g?HPG(HPQ.g==='t'?'tgate':'kgate'):''); if(GM.indexOf('__')===0) GM=''; if(KT.indexOf('__')===0) KT=''; if(GATE.indexOf('__')===0) GATE='';   /* 12-06 · 입구(tgate · kgate)로 연 공책 · [524] */
 function call(fn,args,ok){
@@ -1729,6 +1743,7 @@ $('bar').addEventListener('pointerup',function(e){
 var ACTT=0; document.addEventListener('click',function(e){ if(Date.now()-ACTT<500&&!(e.target&&e.target.closest&&e.target.closest('#bar'))){ e.stopPropagation(); e.preventDefault(); } },true);
 function act(b){
   ACTT=Date.now();
+  if(NBIN&&ROLE==='t'&&b&&b.closest&&b.closest('#tstrip')){ try{ if(b.id==='pen'&&!WIPEM){ var pw=b.classList.contains('on'); setTimeout(function(){ pcolPop(pw?'toggle':'open'); },0); } else if(b.id==='hlm'){ setTimeout(function(){ pcolPop(HLM&&!WIPEM?'open':'close',b); },0); }   /* 12-25 · 형광펜 「색을 고르면 그 색」도 형광펜 아래에서 바로 */ else if(b.getAttribute('data-c')||b.id==='mcol'||b.closest('#tstrip .cg')==null) setTimeout(function(){ pcolPop('close'); },0); }catch(e){} }   /* 12-24 · 펜 → 색 칸 열기 · 색 고르거나 다른 도구면 닫기 */
   if(WIPEM&&/^(lz|lso|st|grd|wrb|qk|pen|mcol)$/.test(b.id)&&b.id!=='ovB'){   /* 12-17 · 원장님 「편집 중 지우개도」 */ msg('편집 중에는 형광펜만 씁니다 · 편집을 누르면 꺼져요',2000); return; }   /* 12-17 · 원장 편집 · 형광펜만 */
   var c=b.getAttribute('data-c'), w=b.getAttribute('data-w');
   if(HLM&&/^(er|lz|lso|st|grd|wrb|qk)$/.test(b.id)){ HLM=false; lsoBtn(); }
@@ -1798,6 +1813,7 @@ var PENR=false;
 function penLoad(){ try{ var o=JSON.parse(localStorage.getItem('nb_pen_'+ROLE)||'null'); if(o){ if(o.c) COLOR=o.c; if(o.w) WID=+o.w; if(o.h&&typeof HLM!=='undefined'&&!HLM){ HLM=true; try{ lsoBtn(); }catch(e){} } } }catch(e){} PENR=true; try{ paint(); }catch(e){} }
 function penSave(){ if(!PENR) return; try{ localStorage.setItem('nb_pen_'+ROLE,JSON.stringify({c:COLOR,w:WID,h:(typeof HLM!=='undefined'&&HLM)?1:0})); }catch(e){} }
 function paint(){ penSave();
+  try{ if(typeof pdotSet==='function') pdotSet(); }catch(e){}
   [].forEach.call(document.querySelectorAll('[data-c]'),function(x){ x.classList.toggle('on',!ER&&!LASER&&x.getAttribute('data-c')===COLOR); });
   [].forEach.call(document.querySelectorAll('[data-w]'),function(x){ x.classList.toggle('on',+x.getAttribute('data-w')===WID); });
   $('er').classList.toggle('on',ER); try{ $('pen').classList.toggle('on',!ER&&!LASER&&!STMODE&&!GMODE&&!HLM&&!LSO); }catch(e){} $('lz').classList.toggle('on',LASER); $('st').classList.toggle('on',STMODE); try{ $('grd').classList.toggle('on',GMODE==='auto'); $('wrb').classList.toggle('on',GMODE==='re'); grdDraw(); }catch(e){}
@@ -2294,7 +2310,7 @@ function afolWarm(pg,m){
   }
   next();
 }
-function afolStop(forget){
+function afolStop(forget){ try{ if(typeof pcolPop==='function') pcolPop('close'); }catch(e){}
   if(!AFOL) return; if(AFOL.ref) AFOL.ref.off(); AFOL=null; if(forget) afolMem(false); setTimeout(function(){ fit.k=0; fit(); },0);
   document.body.classList.remove('afol'); ansClose();
 }
@@ -2672,7 +2688,7 @@ function drawAreq(){
   Object.keys(TRQ).filter(mine).forEach(function(r){ var a=TRQ[r]; h+=row(esc(a.k.name)+' · 테스트 요청'+(a.v.n?' ('+a.v.n+'쪽)':''),bt('tsy',r,'확인',1)); });
   Object.keys(AREQ).filter(mine).forEach(function(r){ var a=AREQ[r]; h+=row(esc(a.k.name)+' · '+(a.v.n||'')+'쪽 답지 보기 승인할까요?',bt('ok',r,'승인 ('+ANSMIN+'분)',1)+bt('no',r,'거절')); });
   var box=$('areq'); if(!h){ box.style.display='none'; box.innerHTML=''; try{ var sb0=$('stkB'); if(sb0&&sb0.style.position==='fixed') sb0.style.top=stkTopT(); }catch(e){} return; }
-  var bb=0; try{ ['grd','pen','er','un','mcol'].forEach(function(id){ var e=$(id); if(e&&e.offsetParent) bb=Math.max(bb,e.getBoundingClientRect().bottom); }); }catch(e){} if(!(bb>0&&bb<window.innerHeight*0.45)) bb=0; box.style.top=(bb+6)+'px'; box.style.display='block'; box.innerHTML=h; try{ var sb=$('stkB'); if(sb&&sb.style.position==='fixed') sb.style.top=stkTopT(); }catch(e){}   /* 12-23 · 원장님 「알림 깜박이니까 메뉴가 다 없어집니다」 · 요청 상자가 채점·펜·지우개 줄을 덮었음(패드 안에서 맨 위 6px) → 늘 도구 줄 아래 */
+  var bb=0; try{ ['grd','pen','er','un','mcol'].forEach(function(id){ var e=$(id); if(e&&e.offsetParent&&!e.closest('#tstrip .cg')) bb=Math.max(bb,e.getBoundingClientRect().bottom); }); }catch(e){} if(!(bb>0&&bb<window.innerHeight*0.45)) bb=0; box.style.top=(bb+6)+'px'; box.style.display='block'; box.innerHTML=h; try{ var sb=$('stkB'); if(sb&&sb.style.position==='fixed') sb.style.top=stkTopT(); }catch(e){}   /* 12-23 · 원장님 「알림 깜박이니까 메뉴가 다 없어집니다」 · 요청 상자가 채점·펜·지우개 줄을 덮었음(패드 안에서 맨 위 6px) → 늘 도구 줄 아래 */
 }
 $('areq').onclick=function(e){
   var b=e.target.closest('button'); if(!b) return;
