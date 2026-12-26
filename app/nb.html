@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-26T06:22"><script src="gs.js?202612260622"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-26T06:27"><script src="gs.js?202612260627"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -232,6 +232,70 @@ html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg .c{position:relative;width:1
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg #mcol{width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;padding:0!important;font-size:13px!important;line-height:1!important;position:relative} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg #mcol::before{content:'';position:absolute;inset:-6px}
 html:not(.afq) body.nbin.tea:not(.afol) #tstrip #pen,html:not(.afq) body.nbin.tea:not(.afol) #tstrip #hlm{position:relative} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .pdot{display:block;position:absolute;left:50%;margin-left:-5px;bottom:3px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #141A33;pointer-events:none} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #pen span,html:not(.afq) body.nbin.tea:not(.afol) #tstrip #hlm span{display:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #pen svg,html:not(.afq) body.nbin.tea:not(.afol) #tstrip #hlm svg{margin-bottom:14px;transform:none!important}   /* 12-25 · 원장님 「펜을 누르면 펜 · 아래 색깔을 누르면 색깔 설정」 · 글씨 대신 색 점을 크게 */
 @media (max-width:640px){ html:not(.afq) body.nbin.tea:not(.afol) #tstrip{gap:4px!important;padding:5px 4px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .t span{display:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .t svg{transform:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip #grd{flex:1.2 1 0!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .sm{grid-template-columns:repeat(2,34px)!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg{flex:0 0 34px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t::after{content:'';display:block;width:18px;border-radius:3px;background:currentColor} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t[data-w="3"]::after{height:2px} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t[data-w="4.5"]::after{height:4px} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t[data-w="6"]::after{height:7px} }
+/* 12-26 낮 · 두께 세 선 · 색 칸 오른쪽 · 한 칸 44×64 · 지우개를 누르면 색 없이 동그라미 세 개(지우개 크기) */
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg{grid-template-columns:repeat(4,32px) auto!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg .wg{grid-column:5;grid-row:1/span 2;display:flex!important;flex-direction:row!important;gap:2px!important;margin-left:4px;padding-left:4px;border-left:1.5px solid #3B4C93;align-self:center}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t{flex:0 0 44px!important;width:44px!important;height:60px!important;min-width:0!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;background:transparent!important;border:2px solid transparent!important;border-radius:8px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t.on{background:#3B4C93!important;border-color:#FFE08A!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t span{display:none!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t::after{content:'';display:block;width:30px!important;height:2px!important;border-radius:9px;background:#fff!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t[data-w="4.5"]::after{height:5px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg .t[data-w="6"]::after{height:9px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg.hb .t::after{height:7px!important;background:var(--hb,#FFF23D)!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg.hb .t[data-w="4.5"]::after{height:12px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg.hb .t[data-w="6"]::after{height:18px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.er{grid-template-columns:auto!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.er .c, html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.er #mcol{display:none!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.er .wg{grid-column:1;margin-left:0;padding-left:0;border-left:0}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg.er .t::after{width:10px!important;height:10px!important;border-radius:50%}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg.er .t[data-w="4.5"]::after{width:18px!important;height:18px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .wg.er .t[data-w="6"]::after{width:30px!important;height:30px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #pen .pdot, html:not(.afq) body.nbin.tea:not(.afol) #tstrip #hlm .pdot{margin-left:-14px}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .pln{display:block;position:absolute;left:50%;margin-left:1px;bottom:8px;width:14px;height:2px;border-radius:4px;background:#fff;transform:translateY(50%);box-shadow:0 0 0 1px #141A33;pointer-events:none}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #er{position:relative}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #er .pdot{background:#fff}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #er span{display:none!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip #er svg{margin-bottom:14px;transform:none!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl>.wg{flex:0 0 auto!important;display:flex!important;flex-direction:row!important;gap:0!important;align-items:stretch;background:#0E1330;border-radius:10px}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl>.wg .t{flex:0 0 42px!important;width:42px!important;height:auto!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl .pln{display:none!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl #pen .pdot,html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl #hlm .pdot{margin-left:-5px}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl #er .pdot{display:none!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl #er svg{margin-bottom:0!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl .cg{grid-template-columns:repeat(4,32px)!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#penW,html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#hlmW{flex:0 0 28px!important;width:28px!important;margin-left:-3px!important;border-radius:9px!important;gap:6px!important;background:#1B2553!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.wlb i{display:block;width:16px;height:2px;border-radius:4px;background:#fff;pointer-events:none} html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.wlb i:nth-child(2){height:4px} html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.wlb i:nth-child(3){height:7px} html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.wlb i.w1{background:#FFD24A}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#pen .pdot,html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#hlm .pdot{margin-left:-5px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg:not(.er):not(.w) .wg{display:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg:not(.er):not(.w){grid-template-columns:repeat(4,32px)!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.w,html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.er{grid-template-columns:auto!important;grid-auto-rows:auto!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.w .c,html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.w #mcol{display:none!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.w .wg,html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.er .wg{grid-column:1!important;grid-row:1!important;margin:0!important;padding:0!important;border:0!important;flex-direction:column!important;gap:3px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.w .wg .t,html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.er .wg .t{flex:0 0 44px!important;width:92px!important;height:44px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip .cg.w .wg .t::after{width:62px!important}
+/* 12-26 13:20 · 원장님 「아이 메뉴 끝에 돌아가는 버튼은 아이한테 없어도 됩니다」 · 동기화(금색 화살표)는 선생님 화면에만 */
+body:not(.tea) #bar #fol{display:none!important}
+/* 12-26 낮 · 원장님 「전체보기라고 써주세요 · 아이콘 크기가 작아요」 · 단추 높이를 띠에 꽉 채우고 그림·글씨를 키움(색 점은 그대로) · 선생님 띠와 아이 위 메뉴 */
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.t{height:auto!important;min-height:0!important;max-height:none!important;align-self:stretch!important;overflow:hidden}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.t svg{width:auto!important;height:32px!important;max-width:calc(100% - 4px)!important;transform:none!important;flex:none}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#pen svg,html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#hlm svg{height:30px!important;margin-bottom:13px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#er svg{height:30px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip:not(.wl)>#er svg{margin-bottom:13px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#grd svg{height:auto!important;width:calc(100% - 6px)!important;max-width:62px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#lso svg{height:32px!important;width:auto!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#wipeB,html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#ovB#ovB#ovB{font-size:17px!important;line-height:1.12!important;letter-spacing:-.5px;white-space:normal!important;word-break:keep-all}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#rdyB{font-size:13.5px!important;line-height:1.2!important;letter-spacing:-1px!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#ovB#ovB#ovB{height:auto!important;display:block!important;text-align:center;padding:0!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.sm .t{height:auto!important}
+html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.sm .t#un::before,html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.sm .t#rd::before{width:34px!important;height:34px!important;background-size:contain!important}
+@media (min-width:641px){ html:not(.afq) body.nbin.tea:not(.afol) #tstrip>.t svg{height:34px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#pen svg,html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#hlm svg{height:32px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#lso{flex:1 1 0!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#wipeB,html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#ovB#ovB#ovB{font-size:21px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#rdyB{font-size:14.5px!important} }
+@media (min-width:900px){ html:not(.afq) body.nbin.tea:not(.afol) #tstrip>#rdyB{font-size:19px!important} }
+@media (min-width:601px) and (min-height:500px){ body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar .t{height:44px;font-size:15px}
+body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar .t.ic svg{width:auto!important;height:25px!important;max-width:100%} body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar .t.ic span{font-size:11px!important}
+body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar #un,body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar #rd{height:44px!important} body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar #un svg,body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar #rd svg{width:30px!important;height:25px!important;margin:0!important} body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar .t[data-w],body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar .t[data-w] span{font-size:15px!important} body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar .t[data-w]{padding:0 7px} body:not(.nbin):not(.mir):not(.tea):not(.alim) #bar #ovB{font-size:15px!important;line-height:1.15!important;min-width:44px} }
+/* 알림판 켜진 아이(30칸으로 줄여 두었던 것) · 두 줄 안에서 키움 */
+@media (min-width:601px) and (min-height:500px){ body.alim:not(.nbin):not(.mir):not(.tea) #bar .t{height:38px!important;min-height:38px!important;font-size:14px!important}
+body.alim:not(.nbin):not(.mir):not(.tea) #bar .t svg{transform:none!important;width:auto!important;height:23px!important;margin:0!important} body.alim:not(.nbin):not(.mir):not(.tea) #bar #rd svg{transform:scaleX(-1)!important}
+body.alim:not(.nbin):not(.mir):not(.tea) #bar .t.ic svg{height:22px!important} body.alim:not(.nbin):not(.mir):not(.tea) #bar .t.ic span{font-size:10px!important} body.alim:not(.nbin):not(.mir):not(.tea) #bar .t[data-w] span{font-size:14px!important}
+body.alim:not(.nbin):not(.mir):not(.tea) #bar #ovB{font-size:14px!important;line-height:1.12!important;min-width:40px!important} body.alim:not(.nbin):not(.mir):not(.tea) #bar #bk{height:38px!important;min-height:38px!important;font-size:15px!important} }
+@media (max-width:760px){ html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl #era span{display:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl #era svg{transform:none!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl>.wg .t{flex:0 0 32px!important;width:32px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl>.wg .t::after{width:22px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl>.wg.er .t::after{width:8px!important;height:8px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl>.wg.er .t[data-w="4.5"]::after{width:15px!important;height:15px!important} html:not(.afq) body.nbin.tea:not(.afol) #tstrip.wl>.wg.er .t[data-w="6"]::after{width:24px!important;height:24px!important} }
 html:not(.afq) body.nbin.tea:not(.afol) #bar #mtv,html:not(.afq) body.nbin.tea:not(.afol) #bar #mtc{order:12;width:calc(50% - 3px)!important;flex:0 0 calc(50% - 3px)!important} html:not(.afq) body.nbin.tea:not(.afol) #bar #fol{order:13} html:not(.afq) body.nbin.tea:not(.afol) #bar #more{order:30;margin-top:8px}
 </style></head><body><script id="mirj" type="application/json"></script><script>try{document.getElementById("mirj").textContent=HPQ.mir||"";}catch(e){}</script>
 <div id="bar">
@@ -387,17 +451,20 @@ var PRF=(HPQ.t||''); if(PRF.indexOf('__')===0) PRF='';   /* 11-29 · 선생님 �
 var NBIN=((HPQ.in||'')==='1'); if(NBIN) document.body.classList.add('nbin');
 /* 12-16 · 관리패드 A안 2 · 큰 도구 띠로 단추 옮김(같은 #bar 안이라 누르기는 그대로) · 관리패드 맨 위 줄 단추(되돌리기·다시·색·올가미)는 nb_cmd 로 받음 */
 if(NBIN) setTimeout(function tstMove(){ var ts=document.getElementById('tstrip'); if(!ts||AFQ) return; ['grd','pen','hlm','lso','er','era'].forEach(function(id){ var b=document.getElementById(id); if(b) ts.appendChild(b); });   /* 12-16 · 원장님 「올가미는 펜들 옆에 점선 기호만 조그맣게」 */
-  var g=document.createElement('div'); g.className='wg'; [].forEach.call(document.querySelectorAll('#bar [data-w]'),function(b){ g.appendChild(b); }); ts.appendChild(g);
+  var g=document.createElement('div'); g.className='wg'; [].forEach.call(document.querySelectorAll('#bar [data-w]'),function(b){ g.appendChild(b); });
   var sm=document.createElement('div'); sm.className='sm'; ['un','rd'].forEach(function(id){ var b=document.getElementById(id); if(b) sm.appendChild(b); }); ts.appendChild(sm);
-  var cg=document.createElement('div'); cg.className='cg'; [].forEach.call(document.querySelectorAll('#bar > .c'),function(b){ cg.appendChild(b); }); var mc=document.getElementById('mcol'); if(mc) cg.appendChild(mc); ts.appendChild(cg); ['pen','hlm'].forEach(function(id){ var pb=document.getElementById(id); if(pb&&!pb.querySelector('.pdot')){ var pd=document.createElement('i'); pd.className='pdot'; pb.appendChild(pd); } }); try{ pdotSet(); }catch(e){} try{ fit.k=0; fit(); }catch(e){} },0);
+  var cg=document.createElement('div'); cg.className='cg'; [].forEach.call(document.querySelectorAll('#bar > .c'),function(b){ cg.appendChild(b); }); var mc=document.getElementById('mcol'); if(mc) cg.appendChild(mc); cg.appendChild(g); ts.appendChild(cg); try{ wlSet(); }catch(e){}   /* 12-26 낮 · 두께 세 선은 펜·형광펜 옆에 · 맨 옆 두께 칸 없앰 */ ['pen','hlm','er'].forEach(function(id){ var pb=document.getElementById(id); if(pb&&!pb.querySelector('.pdot')){ var pd=document.createElement('i'); pd.className='pdot'; pb.appendChild(pd); if(id!=='er'){ var wb=document.createElement('button'); wb.className='t wlb'; wb.id=id+'W'; wb.title='두께'; wb.innerHTML='<i></i><i></i><i></i>'; pb.parentNode.insertBefore(wb,pb.nextSibling); } } });   /* 12-26 · 원장님 「색깔 옆에 세로로 세 줄 · 누르면 메뉴가 열려 세 가지 중 하나로」 */ try{ pdotSet(); }catch(e){} try{ fit.k=0; fit(); }catch(e){} },0);
 /* 12-24 · 원장님 「색은 펜 하위 · 펜 아래 색 점 · 누르면 색 바꿈」 · 선생님 관리패드 띠: 색 칸은 펜을 누르면 펜 아래에 뜨고, 색을 고르면 닫힘 */
-function pdotSet(){ [['pen',COLOR],['hlm',typeof hlCol==='function'?hlBri(hlCol()):COLOR]].forEach(function(q){ var d=document.querySelector('#tstrip #'+q[0]+' .pdot'); if(d&&d._c!==q[1]){ d._c=q[1]; d.style.background=q[1]; } }); }
+function pdotSet(){ [['pen',COLOR],['hlm',typeof hlCol==='function'?hlBri(hlCol()):COLOR]].forEach(function(q){ var d=document.querySelector('#tstrip #'+q[0]+' .pdot'); if(d&&d._c!==q[1]){ d._c=q[1]; d.style.background=q[1]; } }); [['pen',WID],['hlm',HWID]].forEach(function(q){ var l=document.getElementById(q[0]+'W'), tb=document.getElementById(q[0]); if(!l||!tb) return; l.style.display=getComputedStyle(tb).display==='none'?'none':''; var n=+q[1]>=6?2:(+q[1]>=4.5?1:0); [].forEach.call(l.children,function(x,i){ x.classList.toggle('w1',i===n); }); }); var ed=document.querySelector('#tstrip #er .pdot'); if(ed){ var es=ERS<=12?6:(ERS<=22?10:14); ed.style.width=ed.style.height=es+'px'; ed.style.marginLeft=(-es/2)+'px'; ed.style.bottom=(9-es/2)+'px'; } var wg=document.querySelector('#tstrip .wg'); if(wg){ wg.classList.toggle('er',ER); wg.classList.toggle('hb',HLM&&!ER); wg.style.setProperty('--hb',hlBri(hlCol())); } }
+/* 12-26 낮 · 두께 세 선 자리 · 넓으면(560 이상) 형광펜 바로 옆에 늘 보임(한 번에) · 좁으면 색 칸 창 안으로 */
+function wlSet(){ var ts=document.getElementById('tstrip'), g=ts&&ts.querySelector('.wg'), h=document.getElementById('hlm'), cg=ts&&ts.querySelector('.cg'); if(!g||!h||!cg) return; var on=false; if(on===(g.parentNode===ts)&&wlSet.k) return; wlSet.k=1; ts.classList.toggle('wl',on); if(on) ts.insertBefore(g,h.nextSibling); else cg.appendChild(g); }
 /* 12-25 · 색 점 자리인지 · 단추 아래쪽 21px과 그 밑 빈 띠까지(작은 점이라 누르는 자리는 넉넉히) */
-function pcAt(e){ if(!NBIN||AFQ||ROLE!=='t'||AFOL) return null; var ts=document.getElementById('tstrip'), o=null; if(!ts) return null; var t=ts.getBoundingClientRect(); if(!t.height||e.clientY>t.bottom) return null; ['pen','hlm'].forEach(function(id){ var b=document.getElementById(id); if(!b||!b.querySelector('.pdot')) return; var r=b.getBoundingClientRect(); if(r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.bottom-21) o=b; }); return o; }
-function pcTap(b){ if(WIPEM&&b.id==='pen'){ act(b); return; } var op=!!document.querySelector('#tstrip .cg.open')&&pcTap.b===b; if(b.id==='hlm'?!HLM:!b.classList.contains('on')||HLM) act(b); pcTap.b=b; pcolPop(op?'close':'open',b); }
-function pcolPop(m,at){ var g=document.querySelector('#tstrip .cg'), pb=at||document.getElementById('pen'); if(!g||!pb) return; var op=(m==='close')?false:(m==='toggle'?!g.classList.contains('open'):true); if(op){ var r=pb.getBoundingClientRect(); g.style.left=Math.max(4,Math.min(r.left,innerWidth-g.offsetWidth-8,innerWidth-170))+'px'; g.style.top=(document.getElementById('tstrip').getBoundingClientRect().bottom+2)+'px'; } if(op){ var hb=pb.id==='hlm'; [].forEach.call(g.querySelectorAll('.c[data-c]'),function(x){ var c0=x.getAttribute('data-c'); x.style.background=hb?hlBri(/^#(111111|000000|1B2A6B)$/i.test(c0)?'#FFD600':c0):c0; }); var yb=g.querySelector('.c[data-c="#111111"]:not(.fav):not(.tcol)'); if(yb) yb.style.display=(hb&&!g.querySelector('.c.fav[data-c="#111111"]'))?'':((hb||TCOL)?'none':''); }   /* 형광펜에서 열면 칠해질 밝은 색으로 보임 */ g.classList.toggle('open',op); var br=document.getElementById('bar'); if(br) br.style.zIndex=op?'32':''; }   /* 12-25 · 점검: 아이 요청 상자(z 15)에 색 칸이 가려짐 → 열린 동안만 줄을 위로 */
-if(NBIN) window.addEventListener('resize',function(){ if(document.querySelector('#tstrip .cg.open')) pcolPop('close'); });
-if(NBIN) document.addEventListener('pointerdown',function(e){ var g=document.querySelector('#tstrip .cg.open'); if(!g) return; var t=e.target; if(t&&t.closest&&(t.closest('#tstrip .cg')||pcAt(e))) return; pcolPop('close'); },true);
+function pcAt(e){ if(!NBIN||AFQ||ROLE!=='t'||AFOL) return null; var ts=document.getElementById('tstrip'), o=null; if(!ts) return null; var t=ts.getBoundingClientRect(); if(!t.height||e.clientY>t.bottom) return null; (ts.classList.contains('wl')?['pen','hlm']:['pen','hlm','er']).forEach(function(id){ var b=document.getElementById(id); if(!b||!b.querySelector('.pdot')) return; var r=b.getBoundingClientRect(); if(r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.bottom-21) o=b; }); return o; }
+function pcTap(b){ if(WIPEM&&b.id==='pen'){ act(b); return; } var op=!!document.querySelector('#tstrip .cg.open:not(.w)')&&pcTap.b===b; if(b.id==='hlm'?!HLM:(b.id==='er'?!ER:(!b.classList.contains('on')||HLM))) act(b); pcTap.b=b; pcolPop(op?'close':'open',b); }
+function wTap(wb){ var b=document.getElementById(wb.id.slice(0,-1)); if(!b) return; if(WIPEM&&b.id==='pen'){ act(b); return; } var op=!!document.querySelector('#tstrip .cg.open.w')&&pcTap.b===b; if(b.id==='hlm'?!HLM:(!b.classList.contains('on')||HLM)) act(b); pcTap.b=b; pcolPop(op?'close':'open',b,wb); }
+function pcolPop(m,at,wb){ var g=document.querySelector('#tstrip .cg'), pb=at||document.getElementById('pen'); if(!g||!pb) return; var op=(m==='close')?false:(m==='toggle'?!g.classList.contains('open'):true); if(op){ var hb=pb.id==='hlm'; g.classList.toggle('er',pb.id==='er'); g.classList.toggle('w',!!wb); [].forEach.call(g.querySelectorAll('.c[data-c]'),function(x){ var c0=x.getAttribute('data-c'); x.style.background=hb?hlBri(/^#(111111|000000|1B2A6B)$/i.test(c0)?'#FFD600':c0):c0; }); var yb=g.querySelector('.c[data-c="#111111"]:not(.fav):not(.tcol)'); if(yb) yb.style.display=(hb&&!g.querySelector('.c.fav[data-c="#111111"]'))?'':((hb||TCOL)?'none':''); }   /* 형광펜에서 열면 칠해질 밝은 색으로 보임 */ g.classList.toggle('open',op); if(op){ var r=(wb||pb).getBoundingClientRect(); g.style.left=Math.max(4,Math.min(r.left,innerWidth-g.offsetWidth-8))+'px'; g.style.top=(document.getElementById('tstrip').getBoundingClientRect().bottom+2)+'px'; } var br=document.getElementById('bar'); if(br) br.style.zIndex=op?'32':''; }   /* 12-25 · 점검: 아이 요청 상자(z 15)에 색 칸이 가려짐 → 열린 동안만 줄을 위로 */
+if(NBIN) window.addEventListener('resize',function(){ try{ wlSet(); }catch(e){} if(document.querySelector('#tstrip .cg.open')) pcolPop('close'); });
+if(NBIN) document.addEventListener('pointerdown',function(e){ var g=document.querySelector('#tstrip .cg.open'); if(!g) return; var t=e.target; if(t&&t.closest&&(t.closest('#tstrip .cg')||t.closest('#tstrip .wlb')||pcAt(e))) return; pcolPop('close'); },true);
 if(NBIN) window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='nb_cmd'||ROLE!=='t'||AFQ||AFOL) return; var b=document.getElementById(d.a); if(b){ BACT=false; act(b); } });   /* 12-06 · 세 칸 관리패드 안의 칸 · 업무 종료 · 새 판 단추는 바깥 화면이 */
 var GM=(HPQ.g||''), KT=(HPQ.kt||HPQ.gt||''), GATE=(HPQ.g?HPG(HPQ.g==='t'?'tgate':'kgate'):''); if(GM.indexOf('__')===0) GM=''; if(KT.indexOf('__')===0) KT=''; if(GATE.indexOf('__')===0) GATE='';   /* 12-06 · 입구(tgate · kgate)로 연 공책 · [524] */
 function call(fn,args,ok){
@@ -1314,6 +1381,7 @@ function loadBg(pg){
 var cur=null, PEN=false, Z={k:1,x:0,y:0}, TP={}, PINCH=null, PAN=null, LSEND=0;
 var sheet=$('sheet');
 function fit(){
+  if(NBIN){ try{ wlSet(); }catch(e){} }
   if(NBIN){ var tsh=($('tstrip')&&$('tstrip').offsetHeight)||0; $('wrap').style.top=tsh+'px'; $('wrap').style.left=$('bar').offsetWidth+'px'; } else
   $('wrap').style.top=$('bar').offsetHeight+'px';
   $('wrap').style.bottom=($('bv').style.display==='block'?$('bv').offsetHeight:0)+'px';
@@ -1365,9 +1433,9 @@ function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; penSeen(); return true; 
 var PENT=0; try{ PENT=+(localStorage.getItem('nb_pent')||0)||0; }catch(e){}
 /* 12-17 13시 · 원장님 「굿노트처럼 전체를 보는 화면 · 누르면 그리로 이동」(승인) · 원장 칸 「전체」 단추 → 쪽 작은 그림 목록 · 누르면 그 쪽
    그림은 패드에 받아 둔 것(nbimg3)을 먼저 · 없으면 서울에서 한 번 받아 남김 · 보이는 칸만 차례로(동시에 3장) · 작은 그림으로 줄여 메모리 아낌 */
-function ovBtn(){ if($('ovB')) return;   /* 12-17 · 원장님 「아이들도 선생님들도」 */   /* 12-17 · 원장님 「선생님들께도」 */ var e=$('rdyB')||$('wipeB')||$('era'); if(!e||!e.parentNode) return; var b=document.createElement('button'); b.id='ovB'; b.className=e.className; b.title='전체 페이지 · 눌러서 바로 가기'; b.innerHTML='전체<br>페이지'; b.style.cssText='font-weight:900;font-size:10px;line-height:1.1;white-space:nowrap;padding:2px 4px';   /* 칸에 맞게 두 줄 */ e.parentNode.insertBefore(b,e.nextSibling); }
+function ovBtn(){ if($('ovB')) return;   /* 12-17 · 원장님 「아이들도 선생님들도」 */   /* 12-17 · 원장님 「선생님들께도」 */ var e=$('rdyB')||$('wipeB')||$('era'); if(!e||!e.parentNode) return; var b=document.createElement('button'); b.id='ovB'; b.className=e.className; b.title='전체보기 · 눌러서 바로 가기'; b.innerHTML='전체<br>보기'; b.style.cssText='font-weight:900;font-size:10px;line-height:1.1;white-space:nowrap;padding:2px 4px';   /* 칸에 맞게 두 줄 */ e.parentNode.insertBefore(b,e.nextSibling); }
 function ovOpen(){ var old=$('ovW'); if(old){ old.remove(); return; } var w=document.createElement('div'); w.id='ovW'; w.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(20,26,51,.96);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:56px 12px 24px'; ['pointerdown','pointermove','pointerup','touchstart'].forEach(function(t){ w.addEventListener(t,function(e){ e.stopPropagation(); },false); });
-  var hd=document.createElement('div'); hd.style.cssText='position:fixed;left:0;right:0;top:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#1B2A6B;color:#fff;font-weight:900;font-size:16px;z-index:1'; hd.innerHTML='<span>전체 페이지 · '+PAGES.length+'쪽 · 누르면 바로 가기</span>'; var x=document.createElement('button'); x.textContent='닫기'; x.style.cssText='background:#C8A84B;color:#1B2A6B;border:0;border-radius:10px;padding:8px 16px;font-weight:900;font-size:15px'; x.onclick=function(){ w.remove(); }; hd.appendChild(x); w.appendChild(hd);
+  var hd=document.createElement('div'); hd.style.cssText='position:fixed;left:0;right:0;top:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#1B2A6B;color:#fff;font-weight:900;font-size:16px;z-index:1'; hd.innerHTML='<span>전체보기 · '+PAGES.length+'쪽 · 누르면 바로 가기</span>'; var x=document.createElement('button'); x.textContent='닫기'; x.style.cssText='background:#C8A84B;color:#1B2A6B;border:0;border-radius:10px;padding:8px 16px;font-weight:900;font-size:15px'; x.onclick=function(){ w.remove(); }; hd.appendChild(x); w.appendChild(hd);
   /* 12-18 · 원장님 「전체 페이지에서 여러 쪽 골라 한 번에 빼기 · 편집이 힘듦」 · 원장 계정 선생님 칸만 · 고르기 → 누른 쪽에 빨간 표 → 「n쪽 빼기」 · 되돌리기 한 번에 모두 돌아옴 */
   var SELP={}, selOnP=false, selMk=null; if(OWNER&&ROLE==='t'){ var sb=document.createElement('button'); sb.textContent='고르기'; sb.style.cssText='background:#fff;color:#1B2A6B;border:0;border-radius:10px;padding:8px 14px;font-weight:900;font-size:15px;margin-left:auto;margin-right:8px'; var db=document.createElement('button'); db.style.cssText='display:none;background:#D32F2F;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:900;font-size:15px;margin-right:8px';
     function selN(){ var n=Object.keys(SELP).length; db.textContent=n+'쪽 빼기'; db.style.display=selOnP&&n?'inline-block':'none'; }
@@ -1511,7 +1579,10 @@ function wIcons(){ var k=HLM?'h':'p'; if(wIcons.k===k) return; wIcons.k=k; ['3',
 
 var CLIP=null, HLM=false;   /* 12-12 · 형광펜(시범학생 먼저) · 글씨 아래에 비치게 · 검정이면 노랑 */
 /* 12-26 · 원장님 「펜색깔은 안에 넣어준건 좋은데 형광펜이랑 두개가 색이 같이 바뀌는 건 안좋아요」 · 선생님은 펜 색(COLOR)과 형광펜 색(HCOL)을 따로 기억 */
-var HCOL='#FFD600';
+var HCOL='#FFD600', HWID=3;   /* 12-26 낮 · 원장님 「그 옆에 선을 세개 그려놓고 그걸 누르면 두께가 각각 변경」 · 두께도 펜(WID)·형광펜(HWID) 따로 · 선생님만 */
+function wdTea(){ return NBIN&&ROLE==='t'&&!AFQ&&!AFOL; }   /* 두께 세 선은 관리패드 띠에서만 */
+function actW(){ return (HLM&&wdTea())?HWID:WID; }
+function setW(w){ if(HLM&&wdTea()) HWID=w; else WID=w; }
 function actCol(){ return (HLM&&ROLE==='t')?HCOL:COLOR; }
 function setCol(c){ if(HLM&&ROLE==='t') HCOL=c; else COLOR=c; }
 function hlCol(){ var c=ROLE==='t'?HCOL:COLOR; return /^#(111111|000000|1B2A6B)$/i.test(c)?'#FFD600':c; }
@@ -1520,7 +1591,9 @@ var HLB={};
 function hlBri(c){ if(HLB[c]) return HLB[c]; var m=/^#([0-9a-f]{6})$/i.exec(c||''); if(!m) return c; var v=parseInt(m[1],16), r=(v>>16&255)/255, g=(v>>8&255)/255, b=(v&255)/255, x=Math.max(r,g,b), n=Math.min(r,g,b), d=x-n, h=50; if(d>0.12) h=x===r?((g-b)/d+6)%6*60:(x===g?((b-r)/d+2)*60:((r-g)/d+4)*60);
   if(h>40&&h<62) h=56; var L=(h>=48&&h<=175)?(h<65?0.62:0.72):(h>175&&h<200?0.74:0.80), a=1-Math.abs(2*L-1), f=function(k){ var t=(k+h/30)%12; return Math.round(255*(L-a/2*Math.max(-1,Math.min(t-3,9-t,1)))); };
   return HLB[c]='#'+((1<<24)+(f(0)<<16)+(f(8)<<8)+f(4)).toString(16).slice(1); }
-function hlWhole(c,s){ var p=s.p, n=p.length; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=penW(s); c.strokeStyle=hlBri(s.c); var gc0=c.globalCompositeOperation; if(c===ox) c.globalAlpha=0.5; else { c.globalAlpha=1; c.globalCompositeOperation='darken'; } c.beginPath(); c.moveTo(p[0][0],p[0][1]); for(var j=1;j<n-1;j++){ var m=mid(p[j],p[j+1]); c.quadraticCurveTo(p[j][0],p[j][1],m[0],m[1]); } c.lineTo(p[n-1][0],p[n-1][1]); c.stroke(); c.globalAlpha=1; c.globalCompositeOperation=gc0; }
+/* 12-26 낮 · 원장님 「형광펜은 색깔은 이뻐졌는데 투명도가 좀 더 투명해야 할 거 같구요」 · 색은 그대로 두고 흰 쪽으로 섞어 비치게(HLT 1=v873 · 작을수록 투명) · 겹치기가 그대로라 두 번 칠해도 안 어두워지고 글씨도 안 흐려짐 */
+var HLT=0.55, HLX={}; function hlSee(c){ var k=c+HLT; if(HLX[k]) return HLX[k]; var m=/^#([0-9a-f]{6})$/i.exec(hlBri(c)||''); if(!m) return hlBri(c); var v=parseInt(m[1],16), f=function(x){ return Math.round(255-(255-x)*HLT); }; return HLX[k]='#'+((1<<24)+(f(v>>16&255)<<16)+(f(v>>8&255)<<8)+f(v&255)).toString(16).slice(1); }
+function hlWhole(c,s){ var p=s.p, n=p.length; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=penW(s); var gc0=c.globalCompositeOperation; if(c===ox){ c.strokeStyle=hlBri(s.c); c.globalAlpha=HLT; } else { c.strokeStyle=hlSee(s.c); c.globalAlpha=1; c.globalCompositeOperation='darken'; } c.beginPath(); c.moveTo(p[0][0],p[0][1]); for(var j=1;j<n-1;j++){ var m=mid(p[j],p[j+1]); c.quadraticCurveTo(p[j][0],p[j][1],m[0],m[1]); } c.lineTo(p[n-1][0],p[n-1][1]); c.stroke(); c.globalAlpha=1; c.globalCompositeOperation=gc0; }
 //   /* 12-12 · 올가미 복사·붙이기(시범학생 먼저) */
 function lsoBtn(){ var b=$('lso'); if(!b) return; b.style.display='';   /* 12-14 · 원장님 「올가미와 형광펜이 없어졌습니다」 → 모든 공책에 */ var hu=$('hwu'); if(hu) hu.style.display=penTry()?'':'none'; b.classList.toggle('on',LSO); var h=$('hlm'); if(h){ h.style.display=''; h.classList.toggle('on',HLM); } try{ wIcons(); }catch(e){}
   var on=LSO, sl=on&&selOn(), own=sl&&SEL.k.length>0, bk=sl&&curPage()&&curPage().f&&!curPage().cr; [['lcp',false],['ldl',false],['lps',on&&!!CLIP],['lnx',false],['lsp',false]].forEach(function(x){ var e=$(x[0]); if(e) e.style.display=x[1]?'':'none'; }); lsmShow(sl,own,bk); }
@@ -1616,7 +1689,7 @@ cv.addEventListener('pointerdown',function(e){
   if(ER){ cur={erase:1}; eraseAt(p); erRing(e); return; }
   if(GMODE==='re'&&ROLE==='t'){ wrgTap(p); return; }
   if(GMODE&&ROLE==='t'){ cur={a:ROLE,k:'pc',c:TCOL||COLOR,w:11,p:[p],g:1,touch:e.pointerType==='touch'}; return; }   /* 12-08 · 원장님 「채점하기는 누르면 색연필 두꺼운게 나오고 좀 더 채점하는 질감」 → 누르면 바로 굵은 채점 색연필(고유 색) · ○△／는 맞춰 줌 · 아니면 색연필 줄 그대로 */   /* 12-08 · 채점: 그린 모양을 알아보고 깔끔하게 (up 에서) */
-  if(HLM){ cur={a:ROLE,k:'hl',c:hlCol(),w:WID>=6?28:(WID>=4.5?20:13),p:[p],touch:e.pointerType==='touch'}; holdArm(p); return; }   /* 12-12 · 형광펜 */
+  if(HLM){ cur={a:ROLE,k:'hl',c:hlCol(),w:actW()>=6?28:(actW()>=4.5?20:13),p:[p],touch:e.pointerType==='touch'}; holdArm(p); return; }   /* 12-12 · 형광펜 */
   cur={a:ROLE,c:COLOR,w:WID,p:[p],touch:e.pointerType==='touch',d:String(e.pointerType||'').charAt(0)}; holdArm(p);
   /* 12-18 · 원장님 「ㄱ·ㄹ 꺾이는 곳에 흰 틈 · 사인펜처럼 일정하게」 · 기록: 꺾을 때 펜이 0.07~0.2초 떨어졌다 4~27px 옆에 다시 닿음(brk) → 그 틈을 앞 획 끝점부터 이어 그림 */
   if(PJOIN&&e.pointerType==='pen'&&PUP0&&PUP0.pp&&PUP0.c===COLOR&&PUP0.w===WID&&PUP0.z===Z.k&&Date.now()-PUP0.t<110&&Math.hypot(e.clientX-PUP0.x,e.clientY-PUP0.y)<14){ cur.p.unshift(PUP0.pp);   /* 12-18 v743 뒤 · 원장님 「글씨가 붙어버림」 → 0.3초·30px 를 0.11초·14px 로 좁힘 */ PUP0.pp=null; try{ penPiece(cx,cur,1); }catch(x){} }
@@ -1744,7 +1817,7 @@ var BD=null;
 var BNOW=/^(er|hlm|lso|lz|grd|wrb|pen)$/;
 var BACT=false;   /* 12-14 · 원장님 「아이패드에서 단추가 잘 안 먹힘」 · 옆 줄은 위아래로 밀리는 칸이라 손가락이 조금만 움직여도 누름이 취소됨 → 그때는 「눌림(click)」으로 한 번 더 받음 */
 $('bar').addEventListener('click',function(e){ var b=e.target.closest('button,.c'); if(!b||BACT) return; act(b); },false);
-$('bar').addEventListener('pointerdown',function(e){ var b=e.target.closest('button,.c'); BD=null; BACT=false; var pz=(e.target.closest('.cg'))?null:pcAt(e); if(pz){ e.preventDefault(); BACT=true; ACTT=Date.now(); pcTap(pz); return; } if(!b) return;
+$('bar').addEventListener('pointerdown',function(e){ var b=e.target.closest('button,.c'); BD=null; BACT=false; var pz=(e.target.closest('.cg'))?null:pcAt(e); if(pz){ e.preventDefault(); BACT=true; ACTT=Date.now(); pcTap(pz); return; } if(b&&b.classList.contains('wlb')){ e.preventDefault(); BACT=true; ACTT=Date.now(); wTap(b); return; } if(!b) return;
   if(b.getAttribute('data-c')||b.getAttribute('data-w')||BNOW.test(b.id)){ e.preventDefault(); BACT=true; act(b); return; }
   BD={b:b,x:e.clientX,y:e.clientY,t:Date.now()}; });
 $('bar').addEventListener('pointermove',function(e){ if(BD){ BD.lx=e.clientX; BD.ly=e.clientY; } });
@@ -1767,8 +1840,8 @@ function act(b){
   if(LSO&&!/^(lso|un|lcp|lps|ldl|lnx|lsp)$/.test(b.id)&&(c||w||/^(er|grd|mcol|wrb|lz|qk|st|pen)$/.test(b.id))){ LSO=false; SEL=null; lsoBtn(); drawAll(); }   /* 12-10 · 다른 도구를 고르면 올가미 끔 */
   if(b.classList&&b.classList.contains('fe')){ mcolOpen(); return; }   /* 12-09 · 빈 모아두기 칸 */
   if(c){ setCol(c); ER=false; LASER=false; STMODE=false; GMODE=''; if(QMODE){ QMODE=false; qBtn(); } paint(); return; }
-  if(w&&ER){ ERS=+w<=3?12:(+w<=4.5?22:44); try{ localStorage.setItem('nb_ers',ERS); }catch(e){} msg('지우개 '+(ERS<=12?'작게':(ERS<=22?'중간':'크게')),1200); return; }   /* 12-19 · 원장님 「지우개 크기」 · 지우개를 켠 채 굵기 단추 = 지우개 크기 (지우개 단추는 예전처럼 켜고 끄기) */
-  if(w){ WID=+w; ER=false; GMODE=''; paint(); return; }
+  if(w&&ER){ ERS=+w<=3?12:(+w<=4.5?22:44); try{ localStorage.setItem('nb_ers',ERS); }catch(e){} msg('지우개 '+(ERS<=12?'작게':(ERS<=22?'중간':'크게')),1200); if(ROLE==='t') paint(); return; }   /* 12-19 · 원장님 「지우개 크기」 · 지우개를 켠 채 굵기 단추 = 지우개 크기 (지우개 단추는 예전처럼 켜고 끄기) */
+  if(w){ setW(+w); ER=false; GMODE=''; paint(); return; }
   switch(b.id){
     case 'hlm': if(WIPEM){ HLM=true; ER=false; paint(); lsoBtn(); break; } HLM=!HLM; ER=false; LASER=false; STMODE=false; GMODE=''; if(LSO){ LSO=false; SEL=null; drawAll(); } paint(); lsoBtn(); if(HLM) msg('형광펜 · 색을 고르면 그 색 · 검정은 노랑',1800); break;
     case 'lcp': selCopy(); break;
@@ -1777,7 +1850,7 @@ function act(b){
     case 'lnx': lsoNext(); break;
     case 'lsp': lsoSpring(); break;
     case 'lso': LSO=!LSO; ER=false; LASER=false; STMODE=false; GMODE=''; if(QMODE){ QMODE=false; qBtn(); } SEL=null; drawAll(); paint(); lsoBtn(); if(LSO) msg('펜으로 문제나 글씨 둘레를 빙 둘러 주세요 · 「옆 장에 붙여넣기」로 바로 뒤 쪽에서 풀 수 있습니다',2600); break;
-    case 'er': ER=!ER; if(ER) msg('지우개 · 굵기 단추로 크기를 고릅니다',1400); LASER=false; STMODE=false; GMODE=''; if(WIPEM&&!ER) HLM=true; paint(); break;   /* 편집 중 지우개를 끄면 형광펜으로 */
+    case 'er': ER=!ER; if(ER) msg((NBIN&&ROLE==='t')?(document.querySelector('#tstrip.wl')?'지우개 · 옆 동그라미로 크기를 고릅니다':'지우개 · 아래 동그라미를 누르면 크기'):'지우개 · 굵기 단추로 크기를 고릅니다',1400); LASER=false; STMODE=false; GMODE=''; if(WIPEM&&!ER) HLM=true; paint(); break;   /* 편집 중 지우개를 끄면 형광펜으로 */
     case 'pen': ER=false; LASER=false; STMODE=false; GMODE=''; if(HLM){ HLM=false; lsoBtn(); } paint(); break;
     case 'grd': grdOpen(); break;
     case 'mcol': mcolOpen(); break;
@@ -1828,12 +1901,12 @@ function act(b){
 }
 /* 12-16 · 원장님 「새로 자료를 받거나 할 때 펜이 초기로 되돌아가는데 · 설정된 그대로 이어서」 · 펜 색·굵기·형광펜을 이 기기에 기억(선생님·아이 따로) → 새 판으로 다시 열려도, 다른 자료를 열어도 그대로 */
 var PENR=false;
-function penLoad(){ try{ var o=JSON.parse(localStorage.getItem('nb_pen_'+ROLE)||'null'); if(o){ if(o.c) COLOR=o.c; if(o.hc) HCOL=o.hc; else if(o.h&&o.c) HCOL=o.c; if(o.w) WID=+o.w; if(o.h&&typeof HLM!=='undefined'&&!HLM){ HLM=true; try{ lsoBtn(); }catch(e){} } } }catch(e){} PENR=true; try{ paint(); }catch(e){} }
-function penSave(){ if(!PENR) return; try{ localStorage.setItem('nb_pen_'+ROLE,JSON.stringify({c:COLOR,hc:HCOL,w:WID,h:(typeof HLM!=='undefined'&&HLM)?1:0})); }catch(e){} }
+function penLoad(){ try{ var o=JSON.parse(localStorage.getItem('nb_pen_'+ROLE)||'null'); if(o){ if(o.c) COLOR=o.c; if(o.hc) HCOL=o.hc; else if(o.h&&o.c) HCOL=o.c; if(o.w) WID=+o.w; if(o.hw||o.w) HWID=+(o.hw||o.w); if(o.h&&typeof HLM!=='undefined'&&!HLM){ HLM=true; try{ lsoBtn(); }catch(e){} } } }catch(e){} PENR=true; try{ paint(); }catch(e){} }
+function penSave(){ if(!PENR) return; try{ localStorage.setItem('nb_pen_'+ROLE,JSON.stringify({c:COLOR,hc:HCOL,w:WID,hw:HWID,h:(typeof HLM!=='undefined'&&HLM)?1:0})); }catch(e){} }
 function paint(){ penSave();
   try{ if(typeof pdotSet==='function') pdotSet(); }catch(e){}
   [].forEach.call(document.querySelectorAll('[data-c]'),function(x){ x.classList.toggle('on',!ER&&!LASER&&x.getAttribute('data-c')===actCol()); });
-  [].forEach.call(document.querySelectorAll('[data-w]'),function(x){ x.classList.toggle('on',+x.getAttribute('data-w')===WID); });
+  [].forEach.call(document.querySelectorAll('[data-w]'),function(x){ x.classList.toggle('on',+x.getAttribute('data-w')===((ER&&wdTea())?(ERS<=12?3:(ERS<=22?4.5:6)):actW())); });
   $('er').classList.toggle('on',ER); try{ $('pen').classList.toggle('on',!ER&&!LASER&&!STMODE&&!GMODE&&!HLM&&!LSO); }catch(e){} $('lz').classList.toggle('on',LASER); $('st').classList.toggle('on',STMODE); try{ $('grd').classList.toggle('on',GMODE==='auto'); $('wrb').classList.toggle('on',GMODE==='re'); grdDraw(); }catch(e){}
   if(paint.sm!==STMODE){ paint.sm=STMODE; if(curPage()) drawAll(); }   /* 11-27 · 스티커 손잡이 보이기·숨기기 */
 }
