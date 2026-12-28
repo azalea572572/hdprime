@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-28T14:05"><script src="gs.js?202612281405"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-28T15:26"><script src="gs.js?202612281526"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -3202,7 +3202,7 @@ function didLine(d){ if(!d) return '오늘 쓴 쪽 없음'; var B=d.b||{}, L=Obj
 function tBy(v,k){ var n=String((v||{})[k+'By']||'').replace(/[<&]/g,''); if(!(v||{})[k]) return ''; if(!n) return ' · ✓ 선생님 체크'; return ' · ✓ '+tNickK(n)+' 체크'; }   /* 「알파 선생님」→「알파샘」 · 시범 선생님→원장샘 */   /* 12-22 · 예전 확인(이름 없음)은 「선생님 체크」 */
 /* 12-14 · 원장님 「수업관리는 숙제 관리라고만 · 화살표 자리에 숙제관리 · 안 했으면 빨간색 체크해주세요 · 되어 있으면 초록 · 매우잘함 보통 덜함 · 중간에도 수정」 · cls/날짜/prev 그대로 씀 */
 /* 12-26 14:37 · 원장님 「지각체크·숙제 체크·숙제 적기·선생님 한마디 · 누른 선생님 색으로 · 신호등처럼 왼쪽에 · 다 되면 초록 · 그 전까지는 보이게만」 · 왼쪽 「알림」 단추 바로 아래 · 막거나 재촉하지 않음 · 한마디 스위치(sy)와 같은 아이만 */
-function apLC(by,c){ if(/^#[0-9A-Fa-f]{3,8}$/.test(String(c||''))) return c; by=String(by||''); return /알파/.test(by)?'#FF7A00':(/베타/.test(by)?'#E91E8C':(/원장/.test(by)?'#7B2FBE':'#1E8E4E')); }
+function apLC(by,c){ if(/^#[0-9A-Fa-f]{3,8}$/.test(String(c||''))) return c; by=String(by||''); return /알파/.test(by)?'#FF7A00':(/베타/.test(by)?'#E91E8C':/초록/.test(by)?'#0B9E3F':(/원장/.test(by)?'#7B2FBE':'#1E8E4E')); }
 function apLL(){ var v=CLS.v||{}, I=CLS.info||{}, i0=v.info||{}, tin=I.tin||i0.tin, late=+(I.late||i0.late)||0, k=function(n,q){ return {n:n,ok:!!v[q],by:v[q+'By'],c:v[q]?apLC(v[q+'By'],v[q+'Bc']):''}; }, w=SAY.room===ROOM?sayL(clsYmd()).pop():null;
   return (late>0?[k('지각 체크','lwOk')]:[]).concat([k('숙제 체크','prevOk'),k('숙제 적기','nextOk'),{n:'한마디',ok:!!w,by:w?w.by:'',c:w?apLC(w.by,w.c):''},k('문자 확인','msgOk')]); }   /* 12-27 · 원장님 「지각체크는 지각 안한 학생은 안뜨면」 · 「정시」 줄도 뺌 */   /* 12-26 14:51 원장님 「초록은 문자 보낼 것까지 확인되면」 · 학부모 알림 승인(msgOk)까지 */
 function apLDraw(){ var h=$('hwm'), b=$('apL'); if(!h) return; var on=h.style.display!=='none'&&t2On()&&sayOn(); if(!on){ document.body.classList.remove('aplon'); if(b) b.style.display='none'; return; } sayUse();
