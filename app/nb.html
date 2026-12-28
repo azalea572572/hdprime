@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-28T08:35"><script src="gs.js?202612280835"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-28T08:57"><script src="gs.js?202612280857"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -3931,8 +3931,13 @@ if(GM==='t'&&!EMB&&!NBIN){ var gb=document.createElement('button'); gb.id='gateB
   document.body.appendChild(gb); }
 /* 12-08 · 미러링용 QR로 연 화면 · 선생님(시범 선생님)이 지금 보는 공책 쪽을 TV 등에 그대로 · 메뉴 없음 */
 var MIR=null; try{ var mj=$('mirj').textContent; if(mj&&mj.indexOf('__')!==0) MIR=JSON.parse(mj); }catch(e){}
+/* 12-28 · 원장님 「미러링은 너무 심합니다」 · 미러링도 깃허브 화면에서 바로 뜸 · 지난번 받은 값으로 먼저 열고 확인은 뒤에서 · 서버가 잠깐 안 되면 3초마다 다시 */
+var MIRK=''; try{ MIRK=/^[12]$/.test((window.HPQ&&HPQ.mirk)||'')?HPQ.mirk:''; if(!MIR&&MIRK) MIR=JSON.parse(localStorage.getItem('mirb_'+MIRK)||'null'); }catch(e){}
+function mirBoot(){ var dk='',fresh=!MIR; try{ dk=localStorage.getItem('hp_dk_'+(localStorage.getItem('hp_a')||''))||''; }catch(e){} if(fresh) msg('미러링을 여는 중입니다',0);
+  HPPOST('apiMirBoot',[dk]).then(function(o){ if(!o||!o.ok||!o.j||o.j.m!==MIRK){ try{ localStorage.removeItem('mirb_'+MIRK); }catch(e){} try{ window.top.postMessage({note:'hp_rt_bad'},'*'); }catch(e){} if(fresh) msg('이 기기는 미러링 연결이 끊겼습니다 · 새 QR을 찍어 주세요',0); return; }
+    try{ localStorage.setItem('mirb_'+MIRK,JSON.stringify(o.j)); }catch(e){} if(fresh){ MIR=o.j; msg('',1); mirStart(); } },function(){ setTimeout(mirBoot,fresh?3000:60000); }); }
 function mirFit(){ var d=Math.min(2,window.devicePixelRatio||1),   /* 12-15 · 원장님 「미러링 폰이 뜨거워요」 · 화면 실제 밀도까지만(최대 2배) */ w=Math.round(innerWidth*d), h=Math.round(innerHeight*d), k=Math.min(1,2600/Math.max(w,h)); bvc.width=Math.round(w*k); bvc.height=Math.round(h*k); try{ if(KG) kgDraw(); else bvDraw(); }catch(e){} }
-window.addEventListener('resize',function(){ if(MIR) setTimeout(mirFit,150); });
+window.addEventListener('resize',function(){ if(MIR) setTimeout(mirFit,150); }); if(MIRK&&MIR) setTimeout(mirBoot,8000);
 /* 12-12 · 원장님 「미러링 첫 화면에 로고와 아이들에게 하는 좋은 말」 · 선생님이 들어오기 전 · 10초마다 바뀜 · 문구는 MIRQ 에 더하면 됨 */
 var MIRQ=['스스로 알아챈 것은 오래 남습니다','모르는 건 부끄러운 게 아니라, 알아 갈 차례라는 뜻입니다','틀린 문제가 오늘 나를 가장 많이 키웁니다','별표 하나가 다음 시간의 내 실력이 됩니다','끝까지 풀어 낸 한 문제가 대충 본 열 문제보다 큽니다','답보다 먼저, 무엇을 구하는지 말해 봅니다','막히면 한 줄만 더 써 봅니다','어제의 나보다 한 문제 더','천천히 해도 괜찮습니다. 멈추지만 않으면 됩니다','내 손으로 쓴 풀이가 진짜 내 실력입니다','작은 「아하!」가 모여 수학이 됩니다','오늘도 스스로 해내는 하루'], MIRT=0;
 function mirWait(g){ var CW=bvc.width, CH=bvc.height, u=Math.min(CW,CH)/100, q=MIRQ[Math.floor(Date.now()/10000)%MIRQ.length];
@@ -4060,7 +4065,7 @@ gg.fillStyle='#fff'; gg.fillRect(vr[0],y0,rw,vh);
     g.restore(); }
   g.setTransform(1,0,0,1,0,0); }
 function mirStart(){ document.body.classList.add('mir'); (function(){ var r=document.createElement('button'); r.textContent='↻'; r.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99;width:44px;height:44px;border-radius:22px;border:1px solid #C8A84B;background:rgba(20,26,51,.6);color:#E4C877;font-size:22px;opacity:.5'; r.onclick=function(){ BB.log('mir_btn',{}); mirRe(1); }; document.body.appendChild(r); })(); try{ window.top.postMessage({note:'mir'},'*'); }catch(e){} mirFit(); CFG=MIR.cfg; fbReady().then(function(){ if(mirMode()!=='t'&&MIR.k){ kgStart(mirMode()); return; } bvOpen({room:MIR.b,name:MIR.n}); }).catch(function(e){ document.body.classList.remove('mir'); msg('연결하지 못했습니다 · '+((e&&e.message)||''),0); }); }
-if(MIR) mirStart(); else if(EMB) parent.postMessage({note:'ready'},'*'); else if(KT){ var DEVK=''; try{ DEVK=localStorage.getItem('hp_gate')||''; }catch(e){} msg('공책을 여는 중입니다',0); try{ fbJs(); }catch(e){}
+if(MIR) mirStart(); else if(EMB) parent.postMessage({note:'ready'},'*'); else if(MIRK) mirBoot(); else if(KT){ var DEVK=''; try{ DEVK=localStorage.getItem('hp_gate')||''; }catch(e){} msg('공책을 여는 중입니다',0); try{ fbJs(); }catch(e){}
   /* 12-14 · 원장님 「시중 앱처럼 바로」 · 같은 입구 표로 다시 열면(앱 다시 열기·새로고침) 지난번 받은 것으로 바로 열고 서버 확인은 뒤에서 */
   var NC='nbc_'+GM+'_'+KT, NC0=null; try{ NC0=JSON.parse(localStorage.getItem(NC)||'null'); }catch(e){}
   var ncSave=function(r){ try{ if(r&&r.mb) mbSet(r.mb); if(!r||!r.ok) return; for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(k&&k.indexOf('nbc_')===0&&k!==NC) localStorage.removeItem(k); } localStorage.setItem(NC,JSON.stringify(r)); }catch(e){} };
