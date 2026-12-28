@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-28T02:35"><script src="gs.js?202612280235"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-28T07:41"><script src="gs.js?202612280741"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1600,7 +1600,7 @@ function liveStat(b){ var S=liveStat; S.b=(S.b||0)+b; S.n=(S.n||0)+1; if(!S.t) S
 function tvBox(){ if(true||ROLE!=='t'||AFOL||document.body.classList.contains('mir')){   /* 12-14 · 원장님 「확대하면 나오는 금색 점선은 일단 없애주세요」 · true|| 빼면 다시 */ var x=$('tvb'); if(x) x.style.display='none'; return null; } var b=$('tvb'); if(!b){ b=document.createElement('div'); b.id='tvb'; b.style.cssText='position:absolute;z-index:6;pointer-events:none;border:2px dashed rgba(240,205,70,.7);border-radius:3px;display:none'; $('wrap').appendChild(b); } return b; }   /* 12-13 · 원장님 「점선으로 흐리게 노랑 · 옮기기 기능은 없애도」 · 자리는 동기화 칸 아래 고정 */
 var TVP={x:0.5,y:null};
 function sendView(){
-  if(!RR||!curPage()||AFOL||window.HPTEST) return;
+  if(!RR||!curPage()||AFOL||window.HPTEST) return; nowPid();
   var now=Date.now(); clearTimeout(sendView.q);
   if(now-(sendView.t||0)<70){ sendView.q=setTimeout(sendView,80); return; }
   sendView.t=now;
@@ -2464,7 +2464,9 @@ function afolStart0(){
   if(!NBIN) afolMem(true); AFOL={pid:'',room:''}; document.body.classList.add('afol'); $('lib').style.display='none'; fit.k=0; fit();   /* 12-13 · 답지 따라가기는 가로 틀 없이 */
   afolWait('선생님 아이패드에서 아이 공책을 열면 여기에 그 쪽 답지가 뜹니다');
   AFOL.ref=DB.ref('r/'+MYBOARD+'/now');
-  AFOL.ref.on('value',function(s){ if(!AFOL) return; var v=s.val()||{}; if(!v.room||v.room===AFOL.room) return;
+  AFOL.ref.on('value',function(s){ if(!AFOL) return; var v=s.val()||{}; if(!v.room) return; clearTimeout(AFOL.nt);
+    if(v.pid) AFOL.np=String(v.pid); else if(v.room!==AFOL.room) AFOL.np=''; else if(AFOL.np) AFOL.nt=setTimeout(function(){ if(AFOL){ AFOL.np=''; afolFollow(); } },15000);   /* 12-28 · 잠깐 끊긴 것이면 보던 쪽 그대로 */
+    if(v.room===AFOL.room){ afolFollow(); return; }
     var k=KIDS.filter(function(x){ return x.room===v.room; })[0]||{room:v.room,key:'',name:'아이'};   /* 명단에 없는 아이(카드에서 연 공책)도 따라감 */
     AFOL.room=v.room; AFOL.pid=''; openRoom(k.room,k.key,k.name);
     ANS.on=1; ANS.full=1; $('ansP').style.display='flex'; ansLayout(); $('ansT').textContent=k.name+' · 아이 쪽을 기다리는 중'; afolFollow(); });
@@ -2472,7 +2474,7 @@ function afolStart0(){
 function afolWait(t){ ansBig(t); ANS.on=1; ANS.full=1; $('ansP').style.display='flex'; ansLayout(); $('ansT').textContent=t; var c=$('ansC'); c.width=c.height=0; }
 function afolFollow(){
   if(!AFOL||!RR) return;
-  var L=(LIVE.t&&LIVE.t.pid)?LIVE.t:LIVE.k; if(!L||!L.pid||L.pid===AFOL.pid) return;   /* 12-08 오후 · 원장님 「선생님이 보고 있는 화면과 답지 화면이 같이 · 동기화 누르면 아이 화면으로」 → 오른쪽 선생님 공책이 편 쪽을 따라감(아이가 넘겨도 그대로) · 선생님이 공책을 안 열었으면 아이 쪽 */
+  var L=(AFOL.np&&(ALLP[AFOL.np]||!Object.keys(ALLP).length))?{pid:AFOL.np}:((LIVE.t&&LIVE.t.pid)?LIVE.t:LIVE.k); if(!L||!L.pid||L.pid===AFOL.pid) return;   /* 12-28 · 내 패드가 편 쪽 먼저 */   /* 12-08 오후 · 원장님 「선생님이 보고 있는 화면과 답지 화면이 같이 · 동기화 누르면 아이 화면으로」 → 오른쪽 선생님 공책이 편 쪽을 따라감(아이가 넘겨도 그대로) · 선생님이 공책을 안 열었으면 아이 쪽 */
   var i=PAGES.map(function(p){ return p.id; }).indexOf(L.pid);
   if(i<0){ var q=ALLP[L.pid]; if(!q||q.x) return; var b=q.b||'main'; if(b!==BOOK){ setBook(b); i=PAGES.map(function(p){ return p.id; }).indexOf(L.pid); } if(i<0) return; }   /* 12-03 · 선생님이 다른 공책 칸을 보면 태블릿도 그 칸으로 */
   AFOL.pid=L.pid; ANS.on=1; ANS.full=1; goPage(i,true);
@@ -3845,7 +3847,11 @@ function bvClose(keep){
 }
 $('bvz').addEventListener('click',function(){ bvClose(); });
 /* 원장·선생님 · 내가 지금 보는 공책을 내 설명 자리에 알려 둡니다 */
-function presentHere(){ if(ROLE==='t'&&!AFOL&&!AFQ&&!window.HPTEST&&MYBOARD&&DB&&ROOM){ presentHere.t=Date.now(); DB.ref('r/'+MYBOARD+'/now').set({room:ROOM,t:Date.now()}); } }
+function presentHere(){ if(ROLE==='t'&&!AFOL&&!AFQ&&!window.HPTEST&&MYBOARD&&DB&&ROOM){ presentHere.t=Date.now(); var pp=curPage(), o={room:ROOM,t:Date.now()}; if(pp&&pp.id){ o.pid=pp.id; nowPid.v=ROOM+'|'+pp.id; } else nowPid.v=''; DB.ref('r/'+MYBOARD+'/now').set(o); } }
+/* 12-28 · 원장님 「가온이를 보고 있으니 베타선생님 답지도 연결이 되었다」 · 두 선생님이 같은 아이를 열면 live/t 한 칸을 같이 써서 답지가 마지막에 넘긴 분의 쪽으로 감 → 내가 편 쪽을 내 자리(now/pid)에도 적고, 답지 칸은 내 자리의 쪽을 먼저 따라감 */
+function nowPid(){ try{ if(ROLE!=='t'||AFOL||AFQ||window.HPTEST||!MYBOARD||!DB||!RR||!ROOM) return; var p=curPage(); if(!p||!p.id) return;
+  if(!nowPid.c){ nowPid.c=1; DB.ref('.info/connected').on('value',function(s){ if(!s.val()) return; nowPid.v=''; DB.ref('r/'+MYBOARD+'/now/pid').onDisconnect().remove(); setTimeout(nowPid,300); }); }
+  var v=ROOM+'|'+p.id; if(nowPid.v===v) return; nowPid.v=v; DB.ref('r/'+MYBOARD+'/now/pid').set(p.id); }catch(e){} }
 /* 12-16 19:2x · 원장님 「답지가 지맘대로 움직임」 · 까닭: 맥 자동 시험이 원장 보드로 시범학생을 열며 「선생님이 지금 여는 아이(now)」를 시범학생으로 덮음 → 답지 칸이 시범학생을 따라감 · 원장님 공책 칸은 진영이 그대로라 다시 안 알림
    고침: 시험(HPTEST)·답지 칸은 now를 안 씀 · 선생님 공책 칸은 now가 다른 아이로 바뀌면 3초 뒤 내 아이로 다시 알림(손으로 연 칸이 이김) · 다른 기기와 서로 덮으면 1분에 두 번까지만 */
 setTimeout(function nowGuard(){ try{ if(ROLE==='t'&&NBIN&&!AFOL&&!AFQ&&!window.HPTEST&&MYBOARD&&DB&&!nowGuard.r){ nowGuard.r=DB.ref('r/'+MYBOARD+'/now'); nowGuard.r.on('value',function(s){ var v=s.val()||{}; if(!ROOM||v.room===ROOM) return; clearTimeout(nowGuard.t); nowGuard.t=setTimeout(function(){ var nw=Date.now(); nowGuard.h=(nowGuard.h||[]).filter(function(x){ return nw-x<60000; }); if(nowGuard.h.length>=2) return; if(ROOM&&nw-(presentHere.t||0)>2500){ nowGuard.h.push(nw); try{ BB.log('now_fix',{was:String(v.room||'').slice(0,8)}); }catch(x){} presentHere(); } },3000); }); } }catch(e){} if(!nowGuard.r) setTimeout(nowGuard,3000); },3000);
