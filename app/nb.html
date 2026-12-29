@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-29T06:26"><script src="gs.js?202612290626"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-29T06:34"><script src="gs.js?202612290634"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -721,7 +721,7 @@ function goPage(i, keep){
     KREF.on('child_added',function(s){ STKR[s.key]=s.val(); drawAll(); });
     KREF.on('child_changed',function(s){ if(DRAG&&DRAG.id===s.key) return; STKR[s.key]=s.val(); drawAll(); });
     KREF.on('child_removed',function(s){ delete STKR[s.key]; drawAll(); });
-    if(!keep) zoomSet(1,0,0);
+    if(!keep) zoomSet(1,0,zTop());
     if(ZRR!==ROOM) setTimeout(zRestore,0);
   }
   drawAll(); sendView(); qBtn(); dqBtn(); qxMark(); nxfBtn(); try{ pgjSync(); }catch(e){}
@@ -1456,19 +1456,28 @@ function loadBg(pg){
 /* ── 펜 · 확대 ── */
 var cur=null, PEN=false, Z={k:1,x:0,y:0}, TP={}, PINCH=null, PAN=null, LSEND=0;
 var sheet=$('sheet');
+/* 12-29 · 원장님 「답지는 칸을 조절하는 대로 커지는데 본책은 왜 그대로」 「크게 보이는게 좋아요」 · 선생님 관리패드 본책은 칸 너비에 맞춤(위아래는 손가락으로 밂) · 「한 쪽」을 누르면 한 쪽 전체 · 패드에 기억 · 확대 배율(Z.k)은 1 그대로라 미러링은 종이 전체 */
+var WFM=0; try{ WFM=localStorage.getItem('nb_wf')==='0'?1:0; }catch(e){}
+function wfCan(){ return typeof NBIN!=='undefined'&&NBIN&&ROLE==='t'&&!AFOL&&!TVF&&!document.body.classList.contains('mir'); }
+function wfOn(){ return !!fit.wf&&!WFM&&wfCan(); }
+function zTop(){ return wfOn()?1e6:0; }
+function wfLab(){ return wfOn()?'한 쪽':((WFM&&wfCan()&&fit.wc)?'크게':'맞춤'); }
+function wfTog(){ if(Z.k<=1.02){ WFM=WFM?0:1; try{ localStorage.setItem('nb_wf',WFM?'0':'1'); }catch(e){} fit.k=0; fit(); } else zoomSet(1,0,zTop()); sendView(); }
+function wfBtn(){ var b=$('wfB'), on=wfCan()&&!!fit.wc; if(!b){ if(!on) return; b=document.createElement('button'); b.id='wfB'; b.style.cssText='position:absolute;right:8px;bottom:8px;z-index:20;min-width:58px;height:36px;padding:0 10px;border-radius:18px;border:2px solid #C8A84B;background:rgba(27,42,107,.82);color:#fff;font-size:14px;font-weight:900'; ['pointerdown','pointermove','pointerup'].forEach(function(t){ b.addEventListener(t,function(e){ e.stopPropagation(); }); }); b.addEventListener('click',function(e){ e.stopPropagation(); wfTog(); }); $('wrap').appendChild(b); } var d=on?'':'none', t=Z.k>1.02?'맞춤':(WFM?'크게':'한 쪽'); if(b.style.display!==d) b.style.display=d; if(b.textContent!==t) b.textContent=t; }
+function wfPan(e){ return wfOn()&&!cur&&!!PAN&&PENT<(PAN.t0||0)-600&&Math.max(e.width||0,e.height||0)<=63; }   /* 펜을 쓰는 동안의 손바닥은 밀지 않음 */
 function fit(){
   if(NBIN){ try{ wlSet(); }catch(e){} }
   if(NBIN){ var tsh=($('tstrip')&&$('tstrip').offsetHeight)||0; $('wrap').style.top=tsh+'px'; $('wrap').style.left=$('bar').offsetWidth+'px'; } else
   $('wrap').style.top=$('bar').offsetHeight+'px';
   $('wrap').style.bottom=($('bv').style.display==='block'?$('bv').offsetHeight:0)+'px';
   fit.t0=NBIN?0:$('bar').offsetHeight; wrapLand();
-  var r=$('wrap').getBoundingClientRect(), k=Math.min((r.width-20)/W,(r.height-20)/H);
+  var r=$('wrap').getBoundingClientRect(), k=Math.min((r.width-20)/W,(r.height-20)/H), ow=wfOn(), kw=(r.width-20)/W; fit.wc=kw>k*1.03; fit.wf=0; if(wfCan()&&!WFM&&fit.wc){ k=kw; fit.wf=1; } var oh=fit.h, fr=(ow&&fit.wf&&fit.k&&oh)?((oh-H*fit.k)/2+Z.y)/(H*fit.k):null; fit.h=r.height;
   /* 11-27 · 확대하면 떨리던 것: 위 줄 높이가 조금만 바뀌어도(맞춤↔150% 글자 폭) 맞춤으로 되돌렸음 → 종이 크기가 그대로면 확대를 지킴 */
   if(fit.k && Math.abs(k-fit.k)<0.02 && Z.k>1.02) return;
   /* 12-13 · 관리패드가 확대할 때 답지 칸을 줄이고 공책 칸을 넓힘 → 칸 크기가 바뀌어도 확대 배율·보던 곳 그대로 (예전엔 맞춤으로 돌아감) */
   if(fit.k && Z.k>1.02 && k>0){ var f0=fit.k*Z.k, u=(W*fit.k/2-Z.x)/f0, v=(H*fit.k/2-Z.y)/f0, k2=Math.max(1.05,f0/k);
     fit.k=k; sheet.style.width=(W*k)+'px'; sheet.style.height=(H*k)+'px'; zoomSet(k2, W*k/2-u*k*k2, H*k/2-v*k*k2); return; }
-  fit.k=k; sheet.style.width=(W*k)+'px'; sheet.style.height=(H*k)+'px'; zoomSet(1,0,0);
+  fit.k=k; sheet.style.width=(W*k)+'px'; sheet.style.height=(H*k)+'px'; zoomSet(1,0,fr==null?zTop():fr*H*k-(r.height-H*k)/2);
 }
 /* 12-13 · 원장님 「미러링은 TV·가로로 둔 휴대폰이 맞으니 선생님 판을 가로 사이즈로 · 그래야 확대해도 화면과 같게 미러링」
    왜: 선생님 칸은 세로로 길고 TV는 가로라, 미러링이 선생님 보는 곳을 잘라 내고 펜을 따라다녔음 → 선생님 공책 보는 칸을 16:9 가로 틀(금색 테두리)로 · 미러링은 그 틀(vf) 그대로 · 답지 따라가기·아이 화면은 그대로 */
@@ -1501,7 +1510,7 @@ function tzNote(k){ if(!NBIN||ROLE!=='t'||AFOL) return; var wt=700-(Date.now()-(
 var ZRR='', ZR0=null;
 function zSave(){ if(ROLE!=='t'||AFOL||!fit.k||!PAGES[P]||!ROOM||ZRR!==ROOM) return; try{ var f0=fit.k*Z.k; localStorage.setItem('nb_z_'+ROOM,JSON.stringify({p:PAGES[P].id,k:Z.k,u:(W*fit.k/2-Z.x)/f0,v:(H*fit.k/2-Z.y)/f0})); }catch(e){} }
 function zRestore(){ if(ROLE!=='t'||AFOL||!ROOM) return; if(ZRR!==ROOM){ ZRR=ROOM; ZR0=null; try{ ZR0=JSON.parse(localStorage.getItem('nb_z_'+ROOM)||'null'); }catch(e){} } var z=ZR0; ZR0=null; if(!z||!PAGES[P]||z.p!==PAGES[P].id||!(z.k>1.02)||!fit.k) return; var fk=fit.k; zoomSet(z.k, W*fk/2-z.u*fk*z.k, H*fk/2-z.v*fk*z.k); sendView(); }
-function zoomSet(k,x,y){ var cc=zClamp(k,x,y); x=cc[0]; y=cc[1]; if(HDON&&(k!==Z.k||x!==Z.x||y!==Z.y)) hdOff(); if(k!==Z.k||x!==Z.x||y!==Z.y){ if(IK.on&&IK.z0&&ROLE!=='t') ikFollow(k,x,y); else if(IK.on) ikOff(); if(SHK&&(PINCH||PAN)&&IK.t){} else ikSched(SHK?((PINCH||PAN)?16:60):(PINCH?400:(IK.on?90:260))); }   /* 검사관 ③ 움직이는 동안 걸린 타이머는 다시 걸지 않음(120Hz 패드에서 계속 밀리던 것) */   /* 12-18 · 원장님 「손가락 대고 있으면 흐려졌다 놓으면 진해짐 · 지금 고쳐 주세요」 · 확대·옮기는 동안 선명 겹을 내리지 않고 같이 키움 */ Z.k=k; Z.x=x; Z.y=y; clearTimeout(zSave.t); zSave.t=setTimeout(zSave,400); clearTimeout(CSQ); if(!PINCH) CSQ=setTimeout(cvFit,150);   /* 12-15 · 원장님 「선명해지는 시간 줄이기」 0.45→0.15초 */ sheet.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'; if(PINCH&&ROLE==='k') return; tzNote(k); $('zm').textContent=k>1.02?Math.round(k*100)+'%':'맞춤'; sendView(); }   /* 12-16 20:0x · 원장님 「확대·축소가 빨라졌는데 끊김」 · 두 손가락으로 움직이는 동안은 종이 위치(transform)만 바꿈 · 글자·알림·화면 재기는 손 뗀 뒤 한 번 */
+function zoomSet(k,x,y){ var cc=zClamp(k,x,y); x=cc[0]; y=cc[1]; if(HDON&&(k!==Z.k||x!==Z.x||y!==Z.y)) hdOff(); if(k!==Z.k||x!==Z.x||y!==Z.y){ if(IK.on&&IK.z0&&ROLE!=='t') ikFollow(k,x,y); else if(IK.on) ikOff(); if(SHK&&(PINCH||PAN)&&IK.t){} else ikSched(SHK?((PINCH||PAN)?16:60):(PINCH?400:(IK.on?90:260))); }   /* 검사관 ③ 움직이는 동안 걸린 타이머는 다시 걸지 않음(120Hz 패드에서 계속 밀리던 것) */   /* 12-18 · 원장님 「손가락 대고 있으면 흐려졌다 놓으면 진해짐 · 지금 고쳐 주세요」 · 확대·옮기는 동안 선명 겹을 내리지 않고 같이 키움 */ Z.k=k; Z.x=x; Z.y=y; clearTimeout(zSave.t); zSave.t=setTimeout(zSave,400); clearTimeout(CSQ); if(!PINCH) CSQ=setTimeout(cvFit,150);   /* 12-15 · 원장님 「선명해지는 시간 줄이기」 0.45→0.15초 */ sheet.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'; if(PINCH&&ROLE==='k') return; tzNote(k); $('zm').textContent=k>1.02?Math.round(k*100)+'%':wfLab(); wfBtn(); sendView(); }   /* 12-16 20:0x · 원장님 「확대·축소가 빨라졌는데 끊김」 · 두 손가락으로 움직이는 동안은 종이 위치(transform)만 바꿈 · 글자·알림·화면 재기는 손 뗀 뒤 한 번 */
 function pos(e){ var r=cv.getBoundingClientRect(), pe=(ROLE==='k'&&e.pointerType==='pen'&&typeof PCAL!=='undefined'), ox=pe?PCAL.x:0, oy=pe?PCAL.y:0; return [(e.clientX+ox-r.left)*W/r.width,(e.clientY+oy-r.top)*H/r.height,e.pressure||.5]; }   /* 12-17 · 펜 맞추기(패드마다 한 번 · 펜만) */
 function okPtr(e){ if(e.pointerType==='pen'){ PEN=true; penSeen(); return true; } if(e.pointerType==='touch'){ if(ROLE==='k') return false; return FINGER; } return true; }   /* 12-16 · 원장님 「굿노트처럼 손가락=확대·넘기기 · 펜=쓰기 · 분리」 · 아이 공책은 손가락으로 절대 안 그어짐 (오늘 아이 획 3,500개의 누름 값이 손가락과 달라 아이 펜슬은 펜으로 읽힘) */
 /* 12-15 밤 · 원장님 「손으로 확대하면 손글씨가 써져요」「단아 글씨가 많이 망가졌어요」 · 굿노트처럼 펜 우선: 펜(애플펜슬·펜으로 읽히는 펜)을 쓴 패드는 20분 동안 손가락은 쓰지 않고 확대·옮기기만
@@ -1821,7 +1830,7 @@ cv.addEventListener('pointermove',function(e){
     if(INP2&&ROLE==='k'&&tw(e)>=((PINCH&&PINCH.ids&&PINCH.ids.indexOf(e.pointerId)>=0)?188:PWM)){   /* 12-18 v738 뒤 · 기록: 확대하던 엄지가 104까지 눌려 손바닥으로 잡혀 되돌려짐(8번) → 확대 중인 손가락은 125부터 손바닥 */ e.preventDefault(); delete TP[e.pointerId]; bbG('tc',{w0:o.w0||0,wx:tw(e),ms:Date.now()-o.t0,c:'palm-up',z:Math.round(Z.k*100)/100}); rollback('palm'); return; }   /* 12-17 · 닿은 뒤 넓어진 손 = 손바닥 · 하던 확대·옮기기를 처음으로 */
     if(INP2&&ROLE==='k'&&RBL){ e.preventDefault(); return; }
     if(PINCH){ e.preventDefault(); pinchMove(); return; }
-    if(PAN){ e.preventDefault(); if(ROLE==='k'&&o.t0&&!o.mv){ if(Math.hypot(e.clientX-o.x0,e.clientY-o.y0)<=12) return; if(Date.now()-o.t0>300){ PAN=null; return; } TP[e.pointerId].mv=1; } if(Z.k>1){ PAN.mvd=1; zoomSet(Z.k,Z.x+e.clientX-o.x,Z.y+e.clientY-o.y); } return; }   /* 12-16 · ⓑ 0.3초 넘게 가만히 있다 움직인 손은 받친 손 → 옮기지 않음 · 12px 안 흔들림은 무시 */
+    if(PAN){ e.preventDefault(); if(ROLE==='k'&&o.t0&&!o.mv){ if(Math.hypot(e.clientX-o.x0,e.clientY-o.y0)<=12) return; if(Date.now()-o.t0>300){ PAN=null; return; } TP[e.pointerId].mv=1; } if(Z.k>1||wfPan(e)){ PAN.mvd=1; zoomSet(Z.k,Z.x+e.clientX-o.x,Z.y+e.clientY-o.y); } return; }   /* 12-16 · ⓑ 0.3초 넘게 가만히 있다 움직인 손은 받친 손 → 옮기지 않음 · 12px 안 흔들림은 무시 */
   }
   if(DRAG&&DRAG.rs){ e.preventDefault(); var rp=pos(e), s2=STKR[DRAG.id]; if(!s2) return;
     if(Math.hypot(rp[0]-DRAG.sx,rp[1]-DRAG.sy)>6) DRAG.moved=true;
@@ -1888,7 +1897,7 @@ function tpEnd(e){
   if(WIDE&&WIDE.id===e.pointerId) WIDE=null; IGN=IGN.filter(function(q){ return q.id!==e.pointerId; });
   if(ROLE==='k'&&TP[e.pointerId]&&tcLog.n<300){ var to=TP[e.pointerId]; tcLog.n++; bbG('tc',{w0:to.w0||0,wx:to.w||0,ms:Date.now()-to.t0,mv:Math.round(Math.hypot(to.x-to.x0,to.y-to.y0)),c:'f',sp:Math.min(99999,Date.now()-PENT),z:Math.round(Z.k*100)/100}); }
   delete TP[e.pointerId];
-  if(ROLE!=='k'&&PAN&&!PINCH&&PAN.k<=1.02&&Z.k<=1.02){   /* 12-15 오후 · 원장님 「정품 아닌 펜으로 쓰면 쪽이 날아가요」 · 아이 공책은 한 손가락 끌기로 쪽을 넘기지 않음(단추·두 손가락만) */ var dx=e.clientX-PAN.sx, dy=e.clientY-PAN.sy, big=Math.abs(dx)>Math.abs(dy)?dx:dy; if(Math.abs(big)>70){ if(big<0&&P>=PAGES.length-1) askNext(); else goPage(P+(big<0?1:-1)); } }
+  if(ROLE!=='k'&&PAN&&!PINCH&&PAN.k<=1.02&&Z.k<=1.02){   /* 12-15 오후 · 원장님 「정품 아닌 펜으로 쓰면 쪽이 날아가요」 · 아이 공책은 한 손가락 끌기로 쪽을 넘기지 않음(단추·두 손가락만) */ var dx=e.clientX-PAN.sx, dy=e.clientY-PAN.sy, big=Math.abs(dx)>Math.abs(dy)?dx:(wfOn()?0:dy); if(Math.abs(big)>70){ if(big<0&&P>=PAGES.length-1) askNext(); else goPage(P+(big<0?1:-1)); } }
   /* 12-16 · 원장님 「확대·손 대고 쓰기가 복불복 · 검증해서」 · 블랙박스에 아이 손동작(옆으로 60px 넘게 끈 것)과 그때 판단 재료를 남김 · 기기마다 하루 250줄까지 */
   if(ROLE==='k'&&PAN&&PAN.t0){ var gdx=e.clientX-PAN.sx, gdy=e.clientY-PAN.sy; if(Math.abs(gdx)>60) bbG('swipe',{dx:Math.round(gdx),dy:Math.round(gdy),ms:Date.now()-PAN.t0,z:Math.round(Z.k*100)/100,pk:Math.round(PAN.k*100)/100,pen:Date.now()-PENT<600?1:0,sp:Math.min(99999,Date.now()-PENT),w:Math.round(PAN.w||0),cur:cur?1:0,pinch:PINCH?1:0,P:P}); }
   /* 12-16 · 원장님 「쓸어 넘기기 몇 번 하다 보면 안 돼서 화살표를 눌러야」 · 까닭: 손바닥·두 손가락이 살짝 닿아 1.02배만 넘게 커져도 쓸기가 꺼지고 쪽 옮기기가 됨(맥 재현: 1.05배에서 안 넘어감) → 아이는 1.15배까지는 쓸어 넘김 · 넘기면 맞춤으로 */
@@ -1983,7 +1992,7 @@ function act(b){
     case 'rd': actRedo(); break;
     case 'pv': case 'pgrP': goPage(P-1); break;
     case 'nx': case 'pgrN': if(P<PAGES.length-1) goPage(P+1); else askNext(); break;
-    case 'zm': zoomSet(1,0,0); sendView(); break;
+    case 'zm': if(wfCan()&&fit.wc) wfTog(); else { zoomSet(1,0,zTop()); sendView(); } break;
     case 'fg': fgSet(!FINGER); try{ localStorage.setItem('nb_fg_'+ROLE,(FINGER?'1':'0')+'@'+fgDay()); }catch(e){} break;
     case 'fol': follow(); break;
     case 'mtv': mtvNext(); break;
@@ -3004,9 +3013,12 @@ function stkQT(a){ if((a.k!=='f'&&a.k!=='h')||!stqOn()) return ''; if(a.an&&STKA
 function stkQC(a){ return a.an==='fx'||a.an==='ok'?'#1E8E4E':(a.an==='no'?'#5B6587':(a.an==='th'?'#1B4FD8':(a.k==='h'?'#5B4BB5':'#E67E22'))); }
 function stkQW(t){ var f=cx.font, w; cx.font='bold 19px sans-serif'; w=Math.ceil(cx.measureText(t).width)+26; cx.font=f; return w; }
 /* 아이가 답을 고름 · 바꿔 고를 수 있음 */
-function stkAns(a,pid,an){ var t=Date.now(), u={}; u['stk/'+pid+'/'+a.id+'/an']=an; u['stk/'+pid+'/'+a.id+'/aat']=t; u['stko/'+a.id]={pid:pid,k:a.k,at:t,an:an}; RR.update(u); msg('선생님께 「'+STKAN[an]+'」라고 알렸어요',1800); }
+function stkSet(a,pid,w,o){ var R1=RR; R1.child('stk/'+pid+'/'+a.id).transaction(function(v){ if(!v||!v.k) return null; for(var q in w) v[q]=w[q]; return v; },function(e,c,sn){ if(e||!c||!sn||!sn.exists()) return; if(o) R1.child('stko/'+a.id).set(o).then(function(){ return R1.child('stk/'+pid+'/'+a.id+'/k').once('value'); }).then(function(x){ if(x&&!x.val()) R1.child('stko/'+a.id).remove(); }).catch(function(){}); },false); }   /* 12-29 · 뗀 스티커가 답·옮기기로 되살아나지 않게 */
+function stkAns(a,pid,an){ var t=Date.now(); stkSet(a,pid,{an:an,aat:t},{pid:pid,k:a.k,at:t,an:an}); msg('선생님께 「'+STKAN[an]+'」라고 알렸어요',1800); }
 /* 선생님이 해결 · 보이는 곳에서 없애고 이력으로 옮기기를 한 번에 */
 function stkDone(a,pid,who){ var o=(STK2.v[pid]||{})[a.id]; if(!o) return; var h={d:Date.now(),dby:who}, u={}; ['k','x','y','t','by','c','an','aat'].forEach(function(q){ if(o[q]!=null) h[q]=o[q]; }); u['stk/'+pid+'/'+a.id]=null; u['stko/'+a.id]=null; u['stkh/'+pid+'/'+a.id]=h; var R1=RR, r1=ROOM; R1.update(u,function(e){ if(e){ msg('해결하지 못했어요 · 다시 눌러 주세요',2200); return; } if(STKH.room===r1){ (STKH.v[pid]=STKH.v[pid]||{})[a.id]=h; if(STKH.on) drawAll(); } }); }
+/* 12-29 · 원장님 「서로가 스티커를 떼어줄 수 있고 학생도 다시 지울 수 있게 · 선생님은 무조건 스티커를 없애는 방식」 · 스티커·남은 목록·옛 깃발을 함께 없앰 · 뗀 기록은 이력(stkh)에만 */
+function stkOff(a,pid,who){ var mine=stkMine(a); stkDone(a,pid,who); if(a.k==='g'||a.k==='q'){ stkFlag(a,pid); if(ROLE==='t'){ try{ tLog(a.k==='g'?'채점':'질문',1,pid); }catch(x){} } } else { var R1=RR; R1.child('grq').once('value',function(x){ var v=x.val(); if(v&&v.fix&&v.pid===pid) R1.child('grq').remove(); }); } msg('스티커를 뗐어요',1500); }
 /* 이력 · 원장 「편집」을 켰을 때만 · 그 아이 것만 한 번 받음 */
 function stkHist(){ var on=(typeof WIPEM!=='undefined'&&WIPEM&&ROLE==='t'&&!!RR&&stqOn())?ROOM:''; if(on===STKH.on) return; STKH.on=on; if(!on){ drawAll(); return; } if(STKH.room!==on){ STKH.room=on; STKH.v={}; }
   RR.child('stkh').once('value',function(x){ if(STKH.room!==on) return; STKH.v=x.val()||{}; if(STKH.on===on) drawAll(); },function(){}); drawAll(); }
@@ -3022,7 +3034,7 @@ function stkOn(){ return !!RR&&!!ROOM&&alimOn()&&(ROLE==='k'||ROLE==='t')&&!AFOL
 function stkTick(){ var on=stkOn(); if(!on){ if(STK2.ref){ STK2.ref.off(); STK2.ref=null; STK2.room=''; STK2.v={}; } STK2.mode=''; var b0=$('stkB'); if(b0) b0.style.display='none'; return; }
   if(STK2.room!==ROOM){ if(STK2.ref) STK2.ref.off(); STK2.room=ROOM; STK2.v={}; STK2.mode=''; STK2.ref=RR.child('stk'); STK2.ref.on('value',function(x){ STK2.v=x.val()||{}; stkDraw(); try{ drawAll(); }catch(e){} }); }
   var pg=curPage(), id=pg?pg.id:''; if(id!==STK2.pid){ STK2.pid=id; stkDraw(); } stkHist(); }
-function stkHere(){ var pg=curPage(), o=(pg&&STK2.v[pg.id])||{}; return Object.keys(o).map(function(k){ var a=o[k]; return a&&{id:k,k:a.k,x:+a.x,y:+a.y,d:a.d||0,fx:a.fx||(a.an==='fx'?1:0),an:a.an||'',c:/^#[0-9A-Fa-f]{6}$/.test(String(a.c||''))?a.c:''}; }).filter(function(a){ return a&&((a.k!=='f'&&a.k!=='r')||stkFOn())&&(a.k!=='h'||stqOn())&&!a.d; }); }   /* 12-23 · 해결됨은 양쪽 화면에서 사라짐(기록은 d로 남음) */
+function stkHere(){ var pg=curPage(), o=(pg&&STK2.v[pg.id])||{}; return Object.keys(o).map(function(k){ var a=o[k]; return a&&a.k&&{id:k,k:a.k,x:+a.x,y:+a.y,d:a.d||0,fx:a.fx||(a.an==='fx'?1:0),an:a.an||'',c:/^#[0-9A-Fa-f]{6}$/.test(String(a.c||''))?a.c:''}; }).filter(function(a){ return a&&((a.k!=='f'&&a.k!=='r')||stkFOn())&&(a.k!=='h'||stqOn())&&!a.d; }); }   /* 12-23 · 해결됨은 양쪽 화면에서 사라짐(기록은 d로 남음) */
 function stkW(a){ var qt=stkQT(a); if(qt) return stkQW(qt); return a.k==='g'?320:(a.k==='f'?(a.fx?220:120):(a.k==='r'?(a.fx?250:140):128)); }   /* 12-24 · 원장님 「고치기 ✓ · 다시보기 ★」 · 글이 짧아져 폭도 줄임 */
 function stkH(a){ return a.k==='g'?50:((a.k==='f'||a.k==='r'||a.k==='h')?36:32); }   /* 12-21 · 원장님 「채점은 이 페이지를 채점해 주세요 · 좀 더 커도」 */   /* 12-21 · 점검 ⑧ 작게 · 누른 자리 오른쪽(윗줄 글씨를 덮지 않게) */
 function stkX(a){ return Math.max(4,Math.min(a.x+14,(typeof W==='number'?W:9999)-stkW(a)-6)); }   /* 12-21 · 점검 · 쪽 밖으로 나가지 않게 */
@@ -3041,25 +3053,26 @@ function stkCanvas(){ if(!stkOn()) return; try{ stkHDraw(); }catch(e){} stkHere(
 function stkHit(p){ var L=stkHere().filter(function(a){ return !a.d; }); for(var i=L.length-1;i>=0;i--){ var a=L[i], w=stkW(a), h=stkH(a); if(p[0]>=stkX(a)-4&&p[0]<=stkX(a)+w+4&&p[1]>=stkY(a)-4&&p[1]<=stkY(a)+h+4) return a; } return null; }
 function stkFlag(a,pid){ var fl=a.k==='q'?'ask':'grq', R1=RR; setTimeout(function(){ R1.child('stko').once('value',function(y){ var o=y.val()||{}, left=Object.keys(o).filter(function(id){ return id!==a.id&&o[id]&&o[id].k===a.k; }).length; R1.child(fl).once('value',function(x){ var v=x.val(); if(v&&!v.fix&&(v.pid===pid||!left)) R1.child(fl).remove(); }); }); },300); }   /* 12-23 · 판정 · 그 종류 남은 스티커가 0이면 옛 깃발도 지움(원장님 「0이면 사라짐」) · 고쳐 주세요 해결(fix)은 그대로 */
 function stkDown(p){ if(!stkOn()) return false; var pg=curPage(); if(!pg) return false; var X=Math.round(p[0]), Y=Math.round(p[1]);
-  if(STK2.mv){ var id=STK2.mv; STK2.mv=''; RR.child('stk/'+pg.id+'/'+id).update({x:X,y:Y}); msg('옮겼어요',1400); return true; }   /* 12-21 · 옮기기: 다음에 누른 자리로 */
+  if(STK2.mv){ var id=STK2.mv; STK2.mv=''; stkSet({id:id},pg.id,{x:X,y:Y}); msg('옮겼어요',1400); return true; }   /* 12-21 · 옮기기: 다음에 누른 자리로 */
   if(STK2.mode){ var k=STK2.mode; STK2.mode='';
     var old=(k==='g')?stkHere().filter(function(a){ return a.k==='g'&&!a.d; })[0]:null; if(old&&ROLE==='k'){ msg('이 쪽에는 이미 채점 스티커가 있어요',1800); stkDraw(); return true; }   /* 채점은 한 쪽에 하나 · 이미 있으면 그 자리로 옮김 */
     if(k==='f'||k==='r'||k==='h'){ var nr=RR.child('stk/'+pg.id).push({k:k,x:X,y:Y,t:Date.now(),by:String(window.TNAME||'').slice(0,10),c:TCOL||(OWNER?'#7B2FBE':null)}); RR.child('stko/'+nr.key).set({pid:pg.id,k:k,at:Date.now()}); msg(k==='h'?'「힌트가 필요한가요?」를 붙였어요':(k==='f'?'✓ 「고치기」':'★ 「다시보기」')+(stqOn()&&k==='f'?'를 붙였어요 · 아이가 답하면 이름이 빨개져요':'를 붙였어요 · 아이가 해결됨을 누르면 이름이 빨개져요'),2200); stkDraw(); return true; }   /* 12-23 · 선생님이 붙임 */
     if(old) RR.child('stk/'+pg.id+'/'+old.id).update({x:X,y:Y,t:Date.now()}); else { var nr2=RR.child('stk/'+pg.id).push({k:k,x:X,y:Y,t:Date.now()}); RR.child('stko/'+nr2.key).set({pid:pg.id,k:k,at:Date.now()}); }   /* 12-23 · 원장님 「안 끝난 것 남은 개수 · 계속 뜨게」 · 남은 스티커 목록 r/방/stko(작은 값) */
     RR.child(k==='g'?'grq':'ask').set({at:Date.now(),pid:pg.id}); msg(k==='g'?'♥ 「이 페이지 채점해 주세요」를 붙였어요':'★ 「질문할게요」를 붙였어요',1800); stkDraw(); return true; }
   var a=STK2.pen?null:stkHit(p); STK2.pen=false; if(!a) return false;
-  if(ROLE!=='t'&&ROLE!=='k') return false; if(ROLE==='k'&&a.fx&&!stqOn()){ msg('선생님이 보고 확인해 주실 거예요',1600); return true; }
+  if(ROLE!=='t'&&ROLE!=='k') return false; 
   stkMenu(a,pg.id); return true; }
 /* 12-21 · 원장님 「다시 눌러서 옮기기가 되거나 지우기 누르면 지워지게」 · 스티커를 누르면 아래에 옮기기 · 해결 · 지우기 */
 function stkMenu(a,pid){ var d=$('stkM'); if(!d){ d=document.createElement('div'); d.id='stkM'; d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;background:#141A33;padding:8px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.4)'; document.body.appendChild(d); }
   var b=function(k,t,c){ return '<button data-m="'+k+'" style="font-size:16px;font-weight:900;padding:10px 16px;border-radius:12px;border:0;background:'+c+';color:#fff">'+t+'</button>'; };
-  var mine=stkMine(a); d.innerHTML=(mine&&a.fx?b('done','✓ 확인했어요 · 없애기','#1E8E4E'):mine?b('cx','취소하기','#D93025'):'<button data-m="ok" style="font-size:22px;font-weight:900;padding:14px 26px;border-radius:14px;border:0;background:#1E8E4E;color:#fff">✓ 해결됨</button>')+b('x','닫기','#5B6587'); if((a.k==='f'||a.k==='h')&&stqOn()) d.innerHTML=(ROLE==='t'?'<button data-m="done" style="font-size:20px;font-weight:900;padding:12px 22px;border-radius:14px;border:0;background:#1E8E4E;color:#fff">✓ 해결</button>'+(a.an?'':b('cx','취소하기','#D93025')):(a.k==='f'?b('an-fx','고쳤어요,<br>채점해 주세요','#1E8E4E')+b('an-no','아직 잘<br>모르겠어요','#6B7490'):b('an-hn','힌트 주세요','#5B4BB5')+b('an-th','제가 더<br>생각해 볼게요','#1B4FD8')+b('an-ok','해결<br>되었습니다','#1E8E4E')))+b('x','닫기','#3A4570'); d.style.width='max-content'; d.style.maxWidth='calc(100vw - 16px)'; [].forEach.call(d.children,function(e){ e.style.whiteSpace='nowrap'; }); d.style.display='flex';   /* 12-23 · 원장님 「붙인 사람은 취소하기(옮기기) · 안 붙인 사람은 해결됨 · 해결됨이면 없어짐」 */
+  var mine=stkMine(a), off='<button data-m="off" style="font-size:20px;font-weight:900;padding:12px 22px;border-radius:14px;border:0;background:#D93025;color:#fff">'+(ROLE==='t'?'✓ 없애기':'떼기')+'</button>'; d.innerHTML=(mine&&a.fx?b('done','✓ 확인했어요 · 없애기','#1E8E4E'):mine?b('cx','취소하기','#D93025'):'<button data-m="ok" style="font-size:22px;font-weight:900;padding:14px 26px;border-radius:14px;border:0;background:#1E8E4E;color:#fff">✓ 해결됨</button>')+b('x','닫기','#5B6587'); if((a.k==='f'||a.k==='h')&&stqOn()) d.innerHTML=(ROLE==='t'?'<button data-m="done" style="font-size:20px;font-weight:900;padding:12px 22px;border-radius:14px;border:0;background:#1E8E4E;color:#fff">✓ 해결</button>'+(a.an?'':b('cx','취소하기','#D93025')):(a.k==='f'?b('an-fx','고쳤어요,<br>채점해 주세요','#1E8E4E')+b('an-no','아직 잘<br>모르겠어요','#6B7490'):b('an-hn','힌트 주세요','#5B4BB5')+b('an-th','제가 더<br>생각해 볼게요','#1B4FD8')+b('an-ok','해결<br>되었습니다','#1E8E4E')))+b('x','닫기','#3A4570'); if(ROLE==='t') d.innerHTML=off+b('x','닫기','#3A4570'); else if(a.k==='g'||a.k==='q') d.innerHTML=off+b('x','닫기','#3A4570'); else d.insertBefore((function(){ var z=document.createElement('span'); z.innerHTML=off; return z.firstChild; })(),d.lastChild); d.style.width='max-content'; d.style.maxWidth='calc(100vw - 16px)'; [].forEach.call(d.children,function(e){ e.style.whiteSpace='nowrap'; }); d.style.display='flex';   /* 12-23 · 원장님 「붙인 사람은 취소하기(옮기기) · 안 붙인 사람은 해결됨 · 해결됨이면 없어짐」 */
   d.onclick=function(e){ var t=e.target.closest('[data-m]'); if(!t) return; var m=t.getAttribute('data-m'); d.style.display='none';
     var who=ROLE==='t'?String(window.TNAME||'선생님').slice(0,10):'아이';
     if(m.slice(0,3)==='an-'){ stkAns(a,pid,m.slice(3)); }
+    else if(m==='off'){ if(ROLE==='k'&&a.k==='q') RR.child('qlog/'+pid+'/'+a.id).set({x:a.x,y:a.y,t:Date.now()}); stkOff(a,pid,who); }
     else if(m==='done'){ stkDone(a,pid,who); msg('해결 · 스티커를 없앴어요 · 편집에서 다시 보여요',1800); }
     else if(m==='mv'){ STK2.mv=a.id; msg('옮길 자리를 눌러 주세요',2200); drawAll(); }
-    else if(m==='ok'&&ROLE==='k'&&(a.k==='f'||a.k==='r')){ var t9=Date.now(), u9={}; u9['stk/'+pid+'/'+a.id+'/an']='fx'; u9['stk/'+pid+'/'+a.id+'/aat']=t9; u9['stko/'+a.id]={pid:pid,k:a.k,at:t9,an:'fx'}; RR.update(u9); msg('선생님께 알렸어요',1800); }   /* 12-28 · 원장님 「건병이가 고쳤다는 걸 봤다면 선생님은 아무 흔적도 없고」 · 스티커를 없애지 않고 「고쳤어요」로 바꿔 둠 */
+    else if(m==='ok'&&ROLE==='k'&&(a.k==='f'||a.k==='r')){ var t9=Date.now(); stkSet(a,pid,{an:'fx',aat:t9},{pid:pid,k:a.k,at:t9,an:'fx'}); msg('선생님께 알렸어요',1800); }   /* 12-28 · 원장님 「건병이가 고쳤다는 걸 봤다면 선생님은 아무 흔적도 없고」 · 스티커를 없애지 않고 「고쳤어요」로 바꿔 둠 */
     else if(m==='ok'){ RR.child('stk/'+pid+'/'+a.id).update({d:Date.now(),dby:who}); RR.child('stko/'+a.id).remove(); if(a.k==='f'||a.k==='r'){ RR.child('grq').once('value',function(x){ if(x.val()) RR.child('grq').update({fix:1,fat:Date.now()}); else RR.child('grq').set({at:Date.now(),pid:pid,fix:1}); }); } else { stkFlag(a,pid); try{ tLog(a.k==='g'?'채점':'질문',1,pid); }catch(x){} } msg('해결됨 · 스티커를 없앴어요',1800); }
     else if(m==='cx'){ RR.child('stko/'+a.id).remove(); if(a.k==='q') RR.child('qlog/'+pid+'/'+a.id).set({x:a.x,y:a.y,t:Date.now()}); RR.child('stk/'+pid+'/'+a.id).remove(); if(a.k==='g'||a.k==='q') stkFlag(a,pid); msg('취소했어요',1400); } };
   clearTimeout(stkMenu.t); stkMenu.t=setTimeout(function(){ d.style.display='none'; },stqOn()?15000:8000); }
