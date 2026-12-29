@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-29T08:58"><script src="gs.js?202612290858"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-29T10:58"><script src="gs.js?202612291058"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -4038,15 +4038,18 @@ document.addEventListener('click',function(e){ if(MIR&&!MIR.m&&!e.target.closest
 /* 12-28 · 원장님 「미러링 1이 잘 안 뜹니다 · 새로고침도 안 먹고」 · 왜: 이 칸을 안에서 다시 읽으면(reload) 흰 화면이 됨 → 화면은 그대로 두고 서버 연결만 끊었다 다시 잇고 다시 그림 */
 /* 12-28 저녁 · 원장님 「지금 멈춤입니다 · 중간 중간에 로딩시켜주시죠」 · 왜: 끊긴 뒤 40초를 기다렸다 이었고, 끊긴 줄 모르고 멈춘 것(반쯤 죽은 연결)은 못 알아챘음
    → 8초마다 서버에 작은 맥박을 보내 7초 안에 답이 없으면 바로 다시 이음 · 끊기면 5초 뒤부터 · 멀쩡해도 3분마다(글씨 쓰는 중이면 잠깐 뒤) 새로 이음 · 화면은 그대로 둠 */
-function mirBeat(){ var off=0, up=0, tries=0, wait=0, last=Date.now(), hb=DB.ref('r/'+(MIR.mb||MIR.b)+'/hb/'+(KG?KG.n:0)), seq=0, hung=0;
-  function go(w){ var n=Date.now(); if(n-last<4000) return; try{ if(w!=='turn') BB.log('mir_re',{w:w,off:off?n-off:0,lp:KG&&KG.lp?Math.round((n-KG.lp)/1000):-1}); }catch(e){} last=n; hung=0; seq++; if(KG) KG.raf=0; mirRe(); }
-  DB.ref('.info/connected').on('value',function(s){ if(s.val()){ off=0; tries=0; hung=0; up=Date.now(); } else if(!off) off=Date.now(); });
+/* 12-29 19:45 · 원장님 「미러링 스톱됩니다 · 쌓이지 않게」 · 왜: 다시 이으면 글씨를 처음부터 다시 받는데, 느린 폰은 다 받기 전에 「7초 안에 답 없음」으로 또 끊어 제자리(그날 97번) · 이어지는 중인 것도 5초 만에 끊음
+   → 갓 이은 줄은 첫 답까지 40초 기다림 · 그 뒤엔 12초, 또 멈추면 24·30초 · 끊긴 뒤 기다림 12·20·30초 · 멀쩡할 때 새로 잇기는 3분→10분 · 다시 이은 기록은 1분에 한 줄(하루 400줄에 안 막히게) · 끄기 = MIRSLOW=false */
+var MIRSLOW=true;
+function mirBeat(){ var ok=0, hk=1, gd=0, lg=0, ln=0, off=0, up=0, tries=0, wait=0, last=Date.now(), hb=DB.ref('r/'+(MIR.mb||MIR.b)+'/hb/'+(KG?KG.n:0)), seq=0, hung=0;
+  function go(w){ var n=Date.now(); if(n-last<4000) return; try{ ln++; if(w!=='turn'&&(!MIRSLOW||n-lg>60000)){ BB.log('mir_re',{w:w,off:off?n-off:0,lp:KG&&KG.lp?Math.round((n-KG.lp)/1000):-1,c:ln}); lg=n; ln=0; } }catch(e){} if(w==='hung'){ hk=Math.min(4,hk*2); gd=0; } last=n; hung=0; seq++; if(KG) KG.raf=0; mirRe(); }
+  DB.ref('.info/connected').on('value',function(s){ if(s.val()){ off=0; tries=0; hung=0; ok=0; up=Date.now(); } else if(!off) off=Date.now(); });
   window.addEventListener('online',function(){ go('online'); });
   document.addEventListener('visibilitychange',function(){ if(!document.hidden){ if(off) go('show'); else if(KG){ KG.raf=0; kgDraw(); } } });
-  setInterval(function(){ if(off||hung||!KG) return; var q=++seq; hung=Date.now(); hb.set(Date.now(),function(){ if(q===seq) hung=0; }); },8000);
-  setInterval(function(){ var n=Date.now(); if(off){ wait=[5000,10000,15000,20000][Math.min(tries,3)]; if(n-Math.max(off,last)>=wait){ tries++; go('off'); } return; }
-    if(hung&&n-hung>7000){ go('hung'); return; }
-    if(n-last>180000&&n-up>60000){ var w=KG&&KG.kids.some(function(o){ return n-(o.lt||0)<5000; }); if(!w||n-last>240000) go('turn'); } },1000); }
+  setInterval(function(){ if(off||hung||!KG) return; var q=++seq; hung=Date.now(); hb.set(Date.now(),function(){ if(q===seq){ hung=0; ok=1; if(++gd>=8) hk=1; } }); },8000);
+  setInterval(function(){ var n=Date.now(); if(off){ wait=(MIRSLOW?[12000,20000,30000,30000]:[5000,10000,15000,20000])[Math.min(tries,3)]; if(n-Math.max(off,last)>=wait){ tries++; go('off'); } return; }
+    if(hung&&n-hung>(MIRSLOW?(ok?Math.min(30000,12000*hk):40000):7000)){ go('hung'); return; }
+    if(n-last>(MIRSLOW?600000:180000)&&n-up>60000){ var w=KG&&KG.kids.some(function(o){ return n-(o.lt||0)<5000; }); if(!w||n-last>(MIRSLOW?720000:240000)) go('turn'); } },1000); }
 function mirRe(b){ try{ if(!DB) return; DB.goOffline(); setTimeout(function(){ try{ DB.goOnline(); if(KG) kgDraw(); }catch(e){} },400); if(b) msg('다시 잇는 중입니다',1500); }catch(e){} }
 function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big'); setInterval(function(){ if(KG) kgFree(); },300000);   /* 12-21 · 원장님 「계속 비워야」 · 5분마다 */
   /* 12-16 · 검사관 「미러링이 왜 멈췄는지 기록이 없음」 · 미러링도 블랙박스(r/<원장 칸>/log/날짜/기기)에 열림·끊김·마지막 그린 시각 · 서버와 40초 넘게 끊기면 스스로 ↻ */
@@ -4054,7 +4057,7 @@ function kgStart(n){ KG={n:+n,kids:[],sel:{},raf:0}; $('bv').classList.add('big'
     setInterval(function(){ try{ if(KG) BB.log('mir_ok',{lp:KG.lp?Math.round((Date.now()-KG.lp)/1000):-1,k:kgShown().length}); }catch(e){} },600000); }catch(e){}   /* 12-15 · 원장님 「미러링 너무 느려요 · 입히는 대로 바로」 · 왜: 수학 아이 전부(수십 명)의 필기를 늘 받고 있었음 → 자리에 앉힌 아이만 받음 */
   DB.ref('r/'+(MIR.mb||MIR.b)+'/mirc').on('value',function(s){ KG.c=s.val()||{}; kgDraw(); });
   DB.ref('r/'+(MIR.mb||MIR.b)+'/mir').on('value',function(s){ KG.sel=s.val()||{}; var mine=Object.keys(KG.sel).filter(function(r){ return KG.sel[r].n===KG.n; });
-    KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ if(o.tc0){ o.tc0.width=o.tc0.height=0; o.tc0=null; } }catch(e){} try{ o.R.child('grq').off(); o.R.child('ask').off(); o.R.child('live/k').off(); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
+    KG.kids=KG.kids.filter(function(o){ if(mine.indexOf(o.r)>=0) return true; try{ if(o.tc0){ o.tc0.width=o.tc0.height=0; o.tc0=null; } }catch(e){} try{ o.R.child('grq').off(); o.R.child('ask').off(); o.R.child('live/k').off(); o.R.child('live/t').off(); clearTimeout(o.tchT); if(o.pref) o.pref.off(); if(o.sref) o.sref.off(); if(o.kref) o.kref.off(); }catch(e){} return false; });
     mine.forEach(function(r){ if(!KG.kids.some(function(o){ return o.r===r; })) kgAdd(KG.sel[r].nm||'',r); }); kgDraw(); });
   setInterval(kgDraw,5000); kgDraw(); }   /* 12-15 · 1초마다 다시 그리던 것을 5초로 (발열) · 필기·자리 바뀜은 그때그때 바로 */
 /* 12-16 20:2x · 원장님 「시범 선생님이 아니라 원장샘 알파샘 베타샘」 */
