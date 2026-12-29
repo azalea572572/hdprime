@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-29T07:15"><script src="gs.js?202612290715"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-29T08:58"><script src="gs.js?202612290858"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -3953,6 +3953,14 @@ function verCheck(){
 /* 12-16 · 원장님 「바로바로 수정이라도 되면」 · 새 앱(깃허브)은 1분마다 nb.html 의 판 시각(hp-build)을 봄 → 새 판이 있으면 쓰는 중엔 기다렸다가 쪽을 넘길 때 저절로 새로 열기(같은 쪽으로 돌아옴) · 펜을 뗀 지 4초 지나고 그리는 중이 아닐 때만 */
 var HPB=(function(){ var m=document.querySelector('meta[name="hp-build"]'); return m?m.content:''; })(), HPNEW='';
 function hpVer(){ if(!HPB||HPNEW||!window.fetch) return; fetch(location.href.split('?')[0].split('#')[0]+'?hv='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ var m=(t||'').match(/name="hp-build" content="([^"]+)"/); if(m&&m[1]&&m[1]!==HPB) HPNEW=m[1]; }).catch(function(){}); }
+/* 12-29 · 원장님 「확대를 하고 왼쪽으로 넘기기를 하면 로그아웃이 된다」 · 황성조 17:38~17:43 네 번 · 화면 끝에서 밀면 아이패드가 「뒤로 가기」로 받아 번호 화면으로 나감
+   고침: 아이 공책(입구로 연 것)에만 뒤로 갈 자리를 이 공책 안에 네 칸 만들어 둠 → 뒤로 가면 곧바로 앞 칸으로 되돌림 · 늘 같은 공책 그대로 · 칸은 누를 때 만듦(사파리는 손짓 없이 만든 칸을 건너뜀) · 나가기 단추는 그대로 · 막으면 블랙박스 bkg 한 줄 · 끄기 = BKON=false */
+var BKON=true, BKN=0, BKT=0; try{ BKN=BKT=+((history.state||{}).hpg||0)||0; }catch(e){}
+function bkOk(){ try{ return BKON&&ROLE==='k'&&GM==='k'&&!NBIN&&window.top===window; }catch(e){ return false; } }
+function bkArm(){ if(BKT>=4||BKN!==BKT||!bkOk()) return; try{ var u=navigator.userActivation; if(u&&!u.isActive) return; while(BKT<4){ history.pushState({hpg:BKT+1},''); BKT++; BKN=BKT; } }catch(e){} }
+window.addEventListener('popstate',function(e){ var n=+((e.state||{}).hpg||0)||0, b=n<BKN; BKN=n; if(!b||!bkOk()) return; try{ BB.log('bkg',{n:n}); }catch(x){} clearTimeout(bkArm.t); bkArm.t=setTimeout(function(){ if(BKN<BKT&&bkOk()) try{ history.go(BKT-BKN); }catch(x){} },60); });
+['touchend','click'].forEach(function(k){ document.addEventListener(k,bkArm,{capture:true,passive:true}); });
+setTimeout(function(){ try{ if(ROLE==='k'){ var v=performance.getEntriesByType('navigation')[0]; BB.log('nav',{w:v&&v.type,l:history.length}); } }catch(e){} },6000);
 function hpGo(){ if(NBIN) return false; if(!HPNEW||cur||Date.now()-PENT<4000) return false; try{ if(window.BB) BB.log('upd',{from:HPB,to:HPNEW}); }catch(e){} hpGo.on=1; setTimeout(function(){ location.reload(); },400); return true; }
 if(HPB){ setTimeout(hpVer,20000); setInterval(hpVer,60000); document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') hpVer(); }); }
 verCheck(); setInterval(verCheck,60000); setInterval(function(){ if(AFOL) verCheck(); },20000); setInterval(bvBoards,180000);
