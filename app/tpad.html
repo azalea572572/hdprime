@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-29T10:58"><script src="gs.js?202612291058"></script>
+<html lang="ko"><head><meta charset="utf-8"><title>교사용앱</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-29T12:47"><script src="gs.js?202612291247"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#141A33;color:#F2F0E8;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -12,6 +12,7 @@ html{background:#1B2A6B}
 #who{font-size:12px;color:#CFD3E0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ly,.tb{height:30px;min-width:30px;border-radius:8px;font-size:14px;font-weight:900;background:#141A33;color:#E4C877;border:1.5px solid #C8A84B;padding:0 6px}
 .ly.on{background:#C8A84B;color:#141A33;border:0}
+#tw{display:none} body.own #tw{display:flex;gap:9px;align-items:center;flex:0 0 auto;height:30px;padding:0 6px;color:#fff;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer} #tw i{display:inline-block;width:11px;height:11px;border-radius:6px;border:1.5px solid #fff;vertical-align:-1px;margin-right:4px} #tw .no{color:#8C94B4;font-weight:600;font-size:12px} body.own #who,body.own #fs,body.own #out{display:none!important}   /* 12-29 · 원장님 화면만 */
 #out{height:30px;border-radius:8px;border:1px solid #C8A84B;background:transparent;color:#E4C877;font-size:13px;font-weight:800;padding:0 10px;white-space:nowrap}
 .pn .h button[data-f]{display:none!important}   /* 12-08 · 원장님 「좌우를 누를 필요 없다」 · 왼쪽 답지 · 오른쪽 아이 공책 고정 */
 #out.on{background:#C8A84B;color:#141A33}
@@ -124,6 +125,7 @@ body.port #sp span{width:50px;height:3px}
 <button class="tab on" data-t="nb">수학 공책</button><button class="tab" data-t="tv">자료실 (답지)</button><button class="tab" data-t="lib">학습자료실</button>
 <div id="rq"></div>
 <span id="who"></span>
+<span id="tw"></span>
 <button class="tb" id="rub">수업 원칙</button>
 <button class="tb" id="spb" style="display:none!important">연습장</button>
 <button class="tb" id="fs" aria-label="전체 화면">⛶</button>
@@ -222,9 +224,9 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 
 function load(){
   var q='&gt='+encodeURIComponent(GT)+'&in=1';
-  $('f2').src='nb.html?v=202612291058&action=nbg&g=t'+q;
-  $('f1').src='nb.html?v=202612291058&action=nbg&g=t&af=1'+q;
-  $('f3').src='tv.html?v=202612291058&tv=&in=1&gt='+encodeURIComponent(GT);
+  $('f2').src='nb.html?v=202612291247&action=nbg&g=t'+q;
+  $('f1').src='nb.html?v=202612291247&action=nbg&g=t&af=1'+q;
+  $('f3').src='tv.html?v=202612291247&tv=&in=1&gt='+encodeURIComponent(GT);
   NBOK={f1:0,f2:0}; clearTimeout(load.w); load.w=setTimeout(nbWatch,30000);
 }
 /* 12-16 · 검사관 「답지 칸이 새로 열린 뒤 멈춤」 · 칸(공책 f2 · 답지 f1)이 열리면 nb_ok 를 보냄 → 30초 안에 안 오면 그 칸만 한 번 더 엶 */
@@ -234,7 +236,7 @@ function nbWatch(){ ['f1','f2'].forEach(function(id){ if(!NBOK[id]){ var f=$(id)
 /* 12-14 · 원장님 「답지 칸에서 학습자료실도 보고 다운도」 · 위 탭 「학습자료실」 = 같은 큰 칸에 학습자료실 · 「자료실 (답지)」 누르면 답지로 */
 var LIBON=false, LIBU='';
 function libSwap(t){
-  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612291058&tv=&in=1&gt='+encodeURIComponent(GT); return; }
+  if(t==='tv'&&LIBON){ LIBON=false; $('f3').src='tv.html?v=202612291247&tv=&in=1&gt='+encodeURIComponent(GT); return; }
   if(t!=='lib'||LIBON) return;
   if(LIBU){ LIBON=true; $('f3').src=LIBU; return; }
   run('apiTpadLib',[GT,DEV],function(r){
@@ -250,7 +252,7 @@ run('apiTpadInfo',[GT,DEV,hpPid()],function(r){
   if(!r||!r.ok){ try{ window.top.postMessage({note:'hp_rt_bad'},'*'); }catch(e){}   /* 12-14 · 홈 아이콘이 기억한 길이 낡았으면 새로 받게 */
     $('who').innerHTML='<b style="color:#FF8A80">'+((r&&r.msg)||'열 수 없습니다')+' · 입구에서 다시 번호를 눌러 주세요</b>'; return; }
   $('nm').textContent=r.name+' 선생님'; if(r.cfg&&r.spring){ SPC=r.cfg; SPROOM=r.spring; if(SPOPEN) spStart(); }
-  TIN=r.tin||0; TDEMO=!!r.demo; TOWN=!!r.owner; $('who').textContent=r.tin?('출근 '+hm(r.tin)):(r.demo?'출퇴근 안 찍음':'');
+  TIN=r.tin||0; TDEMO=!!r.demo; TOWN=!!r.owner; document.body.classList.toggle('own',TOWN); $('who').textContent=r.tin?('출근 '+hm(r.tin)):(r.demo?'출퇴근 안 찍음':'');
 });
 /* 표가 6시간에 끝나지 않게 30분마다 늘림 */
 setInterval(function(){ run('apiTpadInfo',[GT,DEV,hpPid()],function(){}); },1800000);
@@ -264,6 +266,10 @@ function wkMain(){ var w=$('wk');
   $('wkN').onclick=wkClose; $('wkY').onclick=doOut; if(TOWN) wkAll(); if(!wkMain.r){ wkMain.r=1; run('apiTpadInfo',[GT,DEV,hpPid()],function(r){ wkMain.r=0; if(r&&r.ok&&!r.owner&&(r.tin||'')!==(TIN||'')){ TIN=r.tin||0; $('who').textContent=TIN?('출근 '+hm(TIN)):''; if($('wk').style.display==='block') wkMain(); } }); } }   /* 12-19 · 원장님 「출근 안 했으면 출근 중이 아닙니다 · 출근하면 출근 중」 · 창을 열 때 지금 출근 상태를 다시 받음 */
 $('out').onclick=function(e){ e.stopPropagation(); var w=$('wk'); if(w.style.display==='block'){ wkClose(); return; }
   var r=this.getBoundingClientRect(); w.style.top=(r.bottom+6)+'px'; wkMain(); w.style.display='block'; this.classList.add('on'); };
+/* 12-29 · 원장님 화면 오른쪽 위 = 지금 접속한 선생님 · 누르면 예전 「출퇴근」 창(오늘 선생님 근무) */
+function twDraw(L){ var e=$('tw'); if(!e) return; e.innerHTML=(L&&L.length)?L.slice(0,6).map(function(x){ return '<span><i style="background:'+String(x.c||'').replace(/[^#0-9A-Fa-f]/g,'')+'"></i>'+String(x.n||'').replace(/[<&"]/g,'')+'</span>'; }).join(''):'<span class="no">접속한 선생님 없음</span>'; }
+twDraw([]); $('tw').onclick=function(e){ $('out').onclick.call(this,e); };
+window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note==='hp_tw') twDraw(d.list||[]); });
 $('wk').addEventListener('click',function(e){ e.stopPropagation(); });
 document.addEventListener('click',function(){ if($('wk').style.display==='block') wkClose(); });
 function doOut(){ var b=$('out'); wkClose(); if(b.disabled) return; b.disabled=true; b.textContent='찍는 중';
