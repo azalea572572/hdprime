@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-30T06:05"><script src="gs.js?202612300605"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-30T12:46"><script src="gs.js?202612301246"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -708,6 +708,18 @@ function takePages(o){
   if(i<0){ var last=null; try{ last=localStorage.getItem('nb_'+ROOM); }catch(e){} i=PAGES.map(function(p){ return p.id; }).indexOf(last); }
   KFGO++; goPage(i<0?0:i, true); KFGO--; kfolAuto(true);
 }
+/* 12-30 · 원장님 「확대중에 화면 쓸기가 동시에 안되서요」 「실험을 통해서 올려봅시다」 · 선생님 공책에서 확대한 채 넘기기 · 시범학생 먼저(스위치 zk)
+   ◀ ▶ = 확대 크기 그대로 · 새 쪽은 왼쪽 위부터 / 옆 끝에 닿아 있을 때 한 손가락으로 한 번 더 쓸면 다음·앞 쪽(앞 쪽은 오른쪽 위부터)
+   안 넘어감: 끝에 안 닿은 채 시작 · 펜 쓴 뒤 1초 안 · 손바닥(63 넘게 닿음) · 0.9초 넘게 끈 것 · 두 손가락 · 위아래로 민 것 · 아이 화면 · ZKEEP=false 로 모두 끔 */
+var ZKEEP=true, ZKRE=/시범/, ZKF=1;   /* ZKF=1 휙 쓸기도(0.2초 안 · 1px/ms 넘게) · 0 끝에서 한 번 더만 · 기준은 12-28~30 아이 패드의 진짜 쓸기 776번에서 */
+function zkOn(){ return ZKEEP&&ROLE==='t'&&!AFOL&&!MIR&&Z.k>1.02&&ZKRE.test(String(NAME||'')); }
+function zkTop(m){ if(HDON) hdOff(); if(IK.on) ikOff(); zoomSet(Z.k,m==='zr'?-1e7:1e7,1e7); ikSched(60); }
+function zkSwipe(e){ var p=PAN; if(!p||PINCH||cur||DRAG||e.type!=='pointerup'||p.zx==null||!p.t0||tpL().length||!(p.k>1.02)||Z.k!==p.k||!zkOn()) return;
+  var dx=e.clientX-p.sx, dy=e.clientY-p.sy, ax=Math.abs(dx), ms=(p.ts&&e.timeStamp>p.ts)?Math.round(e.timeStamp-p.ts):Date.now()-p.t0,   /* 손이 실제로 닿고 뗀 시각 · 패드가 바빠 늦게 처리해도 빠르기가 안 틀리게 */
+       lo=zClamp(Z.k,-1e7,0)[0], hi=zClamp(Z.k,1e7,0)[0], side=ax>Math.abs(dy)*1.8, bad=Math.max(p.w||0,p.wm||0)>63?'w':PENT>p.t0-1000?'p':'', edge=dx<0?p.zx<=lo+4:p.zx>=hi-4;
+  var go=!side||bad?'':(edge&&ax>90&&ms<=900)?'e':(ZKF&&ax>=90&&ms<=200&&ax/Math.max(1,ms)>=1)?'f':'';
+  if(side&&ax>60&&(zkSwipe.n||0)<80){ zkSwipe.n=(zkSwipe.n||0)+1; try{ BB.log('zks',{dx:Math.round(dx),ms:ms,z:+Z.k.toFixed(2),e:edge?1:0,g:go,b:bad}); }catch(x){} }   /* 쓸기 빠르기 기록 · 기준을 맞추려고(글씨는 안 읽음) */
+  if(!go) return; if(dx<0){ PAN=null; if(P>=PAGES.length-1) askNext(); else goPage(P+1,'zl'); } else if(P>0){ PAN=null; goPage(P-1,'zr'); } }
 function goPage(i, keep){
   if(!PAGES.length) return;
   i=Math.max(0,Math.min(PAGES.length-1,i));
@@ -730,7 +742,7 @@ function goPage(i, keep){
     KREF.on('child_added',function(s){ STKR[s.key]=s.val(); drawAll(); });
     KREF.on('child_changed',function(s){ if(DRAG&&DRAG.id===s.key) return; STKR[s.key]=s.val(); drawAll(); });
     KREF.on('child_removed',function(s){ delete STKR[s.key]; drawAll(); });
-    if(!keep) zoomSet(1,0,zTop());
+    if(keep==='zl'||keep==='zr') zkTop(keep); else if(!keep) zoomSet(1,0,zTop());
     if(ZRR!==ROOM) setTimeout(zRestore,0);
   }
   drawAll(); sendView(); qBtn(); dqBtn(); qxMark(); nxfBtn(); try{ pgjSync(); }catch(e){}
@@ -1840,7 +1852,7 @@ cv.addEventListener('pointerdown',function(e){
     if(ROLE==='k'&&tpL().length<=1&&curPage()&&typeof stkOn==='function'&&stkOn()&&(STK2.mode||STK2.mv||(e.pointerType!=='pen'&&stkHit(pos(e))))){ e.preventDefault(); if(stkDown(pos(e))) return; }
     if(ROLE==='t'&&tpL().length<=1&&curPage()&&typeof stkOn==='function'&&stkOn()&&(STK2.mode||STK2.mv||(e.pointerType!=='pen'&&stkHit(pos(e))))){ e.preventDefault(); if(stkDown(pos(e))) return; }   /* 12-22 · 원장님 「채점해 주세요·질문할게요 스티커 누르면 해결됨」 · 선생님 손가락으로 눌러도 메뉴 (전엔 펜으로만) */   /* 12-21 · 원장님 「스티커가 잘 안 붙어요」 · 손가락으로 눌러도 붙고 떼짐 (손가락 X여도) */
     if(!okPtr(e)){ if(ROLE==='k'&&Z.k>1.05&&Date.now()-PENT<(INP2?1000:12000)){ try{ bbG('pan1',{z:Math.round(Z.k*100)/100,sp:Math.min(99999,Date.now()-PENT),w:Math.round(Math.max(e.width||0,e.height||0))}); }catch(x){} return; }   /* 12-16 19:4x · 검사관 「진영이는 5~10초 쉬며 손을 얹어 둠 · 그 손이 확대한 종이를 600px 밀어 다음 글씨가 위에 찍힘」 → 펜을 쓴 패드는 확대한 동안 한 손가락으로 안 옮김(두 손가락으로만 옮기기·확대) · 20:0x 진영이가 1분 넘게 안 쓰고 한 손가락으로 옮기려다 18번 막힘 → 펜 뗀 뒤 12초 넘으면 한 손가락 옮기기 됨(손바닥 밀기는 4.5~9.8초) */
-      PAN={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,k:Z.k,zx:Z.x,zy:Z.y,t0:Date.now(),w:Math.max(e.width||0,e.height||0)}; return; }
+      PAN={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,k:Z.k,zx:Z.x,zy:Z.y,ts:e.timeStamp,t0:Date.now(),w:Math.max(e.width||0,e.height||0)}; return; }
   }
   if(!okPtr(e)||!curPage()) return;
   e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){}
@@ -1887,7 +1899,7 @@ cv.addEventListener('pointermove',function(e){
     if(INP2&&ROLE==='k'&&tw(e)>=((PINCH&&PINCH.ids&&PINCH.ids.indexOf(e.pointerId)>=0)?188:PWM)){   /* 12-18 v738 뒤 · 기록: 확대하던 엄지가 104까지 눌려 손바닥으로 잡혀 되돌려짐(8번) → 확대 중인 손가락은 125부터 손바닥 */ e.preventDefault(); delete TP[e.pointerId]; bbG('tc',{w0:o.w0||0,wx:tw(e),ms:Date.now()-o.t0,c:'palm-up',z:Math.round(Z.k*100)/100}); rollback('palm'); return; }   /* 12-17 · 닿은 뒤 넓어진 손 = 손바닥 · 하던 확대·옮기기를 처음으로 */
     if(INP2&&ROLE==='k'&&RBL){ e.preventDefault(); return; }
     if(PINCH){ e.preventDefault(); pinchMove(); return; }
-    if(PAN){ e.preventDefault(); if(ROLE==='k'&&o.t0&&!o.mv){ if(Math.hypot(e.clientX-o.x0,e.clientY-o.y0)<=12) return; if(Date.now()-o.t0>300){ PAN=null; return; } TP[e.pointerId].mv=1; } if(Z.k>1||wfPan(e)){ PAN.mvd=1; zoomSet(Z.k,Z.x+e.clientX-o.x,Z.y+e.clientY-o.y); } return; }   /* 12-16 · ⓑ 0.3초 넘게 가만히 있다 움직인 손은 받친 손 → 옮기지 않음 · 12px 안 흔들림은 무시 */
+    if(PAN){ e.preventDefault(); if(ROLE==='k'&&o.t0&&!o.mv){ if(Math.hypot(e.clientX-o.x0,e.clientY-o.y0)<=12) return; if(Date.now()-o.t0>300){ PAN=null; return; } TP[e.pointerId].mv=1; } if(ROLE==='t') PAN.wm=Math.max(PAN.wm||0,tw(e)); if(Z.k>1||wfPan(e)){ PAN.mvd=1; zoomSet(Z.k,Z.x+e.clientX-o.x,Z.y+e.clientY-o.y); } return; }   /* 12-16 · ⓑ 0.3초 넘게 가만히 있다 움직인 손은 받친 손 → 옮기지 않음 · 12px 안 흔들림은 무시 */
   }
   if(DRAG&&DRAG.rs){ e.preventDefault(); var rp=pos(e), s2=STKR[DRAG.id]; if(!s2) return;
     if(Math.hypot(rp[0]-DRAG.sx,rp[1]-DRAG.sy)>6) DRAG.moved=true;
@@ -1957,6 +1969,7 @@ function tpEnd(e){
   if(WIDE&&WIDE.id===e.pointerId) WIDE=null; IGN=IGN.filter(function(q){ return q.id!==e.pointerId; });
   if(ROLE==='k'&&TP[e.pointerId]&&tcLog.n<300){ var to=TP[e.pointerId]; tcLog.n++; bbG('tc',{w0:to.w0||0,wx:to.w||0,ms:Date.now()-to.t0,mv:Math.round(Math.hypot(to.x-to.x0,to.y-to.y0)),c:'f',sp:Math.min(99999,Date.now()-PENT),z:Math.round(Z.k*100)/100}); }
   delete TP[e.pointerId];
+  zkSwipe(e);
   if(ROLE!=='k'&&PAN&&!PINCH&&PAN.k<=1.02&&Z.k<=1.02){   /* 12-15 오후 · 원장님 「정품 아닌 펜으로 쓰면 쪽이 날아가요」 · 아이 공책은 한 손가락 끌기로 쪽을 넘기지 않음(단추·두 손가락만) */ var dx=e.clientX-PAN.sx, dy=e.clientY-PAN.sy, big=Math.abs(dx)>Math.abs(dy)?dx:(wfOn()?0:dy); if(Math.abs(big)>70){ if(big<0&&P>=PAGES.length-1) askNext(); else goPage(P+(big<0?1:-1)); } }
   /* 12-16 · 원장님 「확대·손 대고 쓰기가 복불복 · 검증해서」 · 블랙박스에 아이 손동작(옆으로 60px 넘게 끈 것)과 그때 판단 재료를 남김 · 기기마다 하루 250줄까지 */
   if(ROLE==='k'&&PAN&&PAN.t0){ var gdx=e.clientX-PAN.sx, gdy=e.clientY-PAN.sy; if(Math.abs(gdx)>60) bbG('swipe',{dx:Math.round(gdx),dy:Math.round(gdy),ms:Date.now()-PAN.t0,z:Math.round(Z.k*100)/100,pk:Math.round(PAN.k*100)/100,pen:Date.now()-PENT<600?1:0,sp:Math.min(99999,Date.now()-PENT),w:Math.round(PAN.w||0),cur:cur?1:0,pinch:PINCH?1:0,P:P}); }
@@ -2050,8 +2063,8 @@ function act(b){
     case 'barf': if(KM){ brOpen(!$('bar').classList.contains('fop')); break; } barFold(1); break;
     case 'un': actUndo(); break;   /* 12-16 · 옛 MINE 하나씩 되돌리기는 끔(백업 500_되돌리기한일단위전) */
     case 'rd': actRedo(); break;
-    case 'pv': case 'pgrP': goPage(P-1); break;
-    case 'nx': case 'pgrN': if(P<PAGES.length-1) goPage(P+1); else askNext(); break;
+    case 'pv': case 'pgrP': goPage(P-1,zkOn()?'zl':undefined); break;
+    case 'nx': case 'pgrN': if(P<PAGES.length-1) goPage(P+1,zkOn()?'zl':undefined); else askNext(); break;
     case 'zm': if(wfCan()&&fit.wc) wfTog(); else { zoomSet(1,0,zTop()); sendView(); } break;
     case 'fg': fgSet(!FINGER); try{ localStorage.setItem('nb_fg_'+ROLE,(FINGER?'1':'0')+'@'+fgDay()); }catch(e){} break;
     case 'fol': follow(); break;
@@ -2714,7 +2727,7 @@ var AIMG={}; try{ if(window.caches) caches.delete('nbimg'); }catch(e){}   /* 12-
 function aBlobImg(b){ return new Promise(function(ok){ var u=URL.createObjectURL(b), im=new Image(); im.onload=function(){ ok(im); setTimeout(function(){ URL.revokeObjectURL(u); },1000); }; im.onerror=function(){ ok(null); }; im.src=u; }); }
 /* 12-09 · 긴 답지 교재는 기기에 받아 둔 옛 한 장짜리 그림과 이름을 달리 함(옛 그림이 뜨지 않게) */
 var ATALL={};
-var AVER={'1trHsg78Fj9j1d9ZBB-viIcu7l72EXogv':'/t1','1x6_gRp_OSCfJMPkNQYaPq-I_lIE7zJ36':'/u1','1c6TK5GjOoT4hUFaVmaqJBJE10xsoju4e':'/u1','1eWYxM9S0laTzt1kpsTYFHLYkRBroXZD3':'/h3','1c7ImajxopMSTilmgMAEnI-NU9WZlaIJu':'/t1','1wdgA8Bb7scWKzAvhokc8cNK_EAy0uOF1':'/h2','1uV0IrOjlRaCz0fyqxoQwwwze1vXvhM6g':'/h2','11eFNyx1O8Ge_F0E5a4PlRjzDWNTMLe4k':'/t4','1INqRNGm8e49OeN55V1nI5h7oMm7ZEpwq':'/h1','1IQ082BXZcawuJ7gdSpZaoZ2jpUgoMA1r':'/t5','1RbWYYLZnQPO9NMsG3A_olJzb485ClqJ3':'/t3','1YnwjMLkaoFkt36Yl2nDs1QNh3PmJgcUH':'/h5','1hlmCLQS7SkmF_mXHR4_2bG7Z1Ud7K2Nb':'/h3','1KgYN_k3eeyGP48_xEjwdtAzrHAC73q2T':'/h1','1MpGyzN9LhIhM9rh-14QEtRYlMFSsE8rs':'/h1','1xr5rT1T2XJRnDYtQHn5AJwnHNR6Qndpc':'/h1','1xwi8-5_2RD22AVNZ5RVuJhQjtVw2y33J':'/h1','1cnfdQ3fDUQ_-wT42-ajXqgutWAkj87ra':'/h1','1AxeCeCz5LwQNDpzOjxP4xtcSMThpfXfQ':'/h1','1-t9gmIDw_hdzEYanhwsgXFI8l6wr4svk':'/h1','1ptC109waa_BNWOpSklcL48xRArHl9xLh':'/h2','1tD2lkYO4WB6Lo9e9lHggwS5zcSHnYSNm':'/h1','1G-3ksvWRaBsbTbGiPmE9t034BPcYPvj5':'/h1','1UGdOJFj6uJz1UopqCKttfG2IPGNTOWpb':'/h1','1bhRBC6aMIrF-XemcN8hYZQkLXp7f0L2C':'/h1','1lN8R8hRDMicR7XU0kBrak1m_ojXze6wP':'/t2','1MPZZIcR_zxbKGkyBFJiaMHkVtzvIno8x':'/s1','1QA8HsNAo7DnlAQ_4OfKwFz_DANC0gaIM':'/t1','1ZYc4Cbo_FxdjQfDsAx4W9oW5zlLAhsFu':'/s6','1CSrXwdXiPEYkekW4RlGRhxdZqgrm3cff':'/t2','1FZyUgOkQVezRpImTuGkybnMYNSDpd06Q':'/s6','1RLwOetr6SLcjuhParwogAdm5Hbs6Nrzu':'/t1','1KjhFNJVcAvZNqK0T8omjfh4Tg5k5mfAA':'/s8','140OqY__V50UPB9I-IV3ziYegyRro0xi4':'/s7','1gZ0pd1PvyrOCrtuTpg2VyhJBTOz-_bap':'/s6','13ccNsC6c_LbkmgBlCZhbSLe50cNRVL0z':'/s6','18RuywVDhH6jC_gg_PDR2DGqfTzbPFzhB':'/s6','1S5Vp5zzBVn_1e-c-vmn8rjZSdXKczKBP':'/s6','1YXpTdxAlkjJpUPDKnjJQCVoD5rJmNYnk':'/s6','1otZeJRzKd3E3R2yRSN9f85orqaZu6-jW':'/s6','14QWsfuRkwWzicOYQh0qUKB_CXPGjStns':'/s6','10QL4NR21gGIJWEbuwr4p_SrjfTqO0nlp':'/t1','1tRoamQo5CBHOxeIyKvRLAxA0QnHgHLOX':'/t2'};   /* 12-24 아침 · 중2-1 큰 답 답지(개념편 1KjhFN·라이트 1YnwjM) 판 올림 */   /* 12-23 밤2 · 답지 새 그림 5권(중2-1 개념편 1KjhFN·1YnwjM·11eFNy·140OqY·1hlmCL) 판 올림 */   /* 12-23 밤 · 답지 새 판 5권(3-1 라이트·체크체크 3-1·체크체크 2-1·반복수학 대수·2-1 라이트) /h2 */   /* 12-14 · 교사용 9권 답 크게 통일판 서울 덮어 올림 /t1 */   /* 12-10 · 개념원리 대수 교사용 2200칸 선명판(교사용 쪽 그림 6) · 패드에 받아 둔 1600칸 대신 새로 */   /* 12-09 · 원장님 「파랑을 빨강으로 바꾼 부분이 색이 두 개로 · 별로」 → 쎈 공통수학1 교사용_풀이는 원래 색 그대로 다시 뽑음(「교사용 쪽 그림 5」) · 패드에 받아 둔 옛 그림 대신 새로 받게 */
+var AVER={'1trHsg78Fj9j1d9ZBB-viIcu7l72EXogv':'/t1','1x6_gRp_OSCfJMPkNQYaPq-I_lIE7zJ36':'/u1','1c6TK5GjOoT4hUFaVmaqJBJE10xsoju4e':'/u1','1eWYxM9S0laTzt1kpsTYFHLYkRBroXZD3':'/h3','1c7ImajxopMSTilmgMAEnI-NU9WZlaIJu':'/t2','1wdgA8Bb7scWKzAvhokc8cNK_EAy0uOF1':'/h3','1uV0IrOjlRaCz0fyqxoQwwwze1vXvhM6g':'/h2','11eFNyx1O8Ge_F0E5a4PlRjzDWNTMLe4k':'/t4','1INqRNGm8e49OeN55V1nI5h7oMm7ZEpwq':'/h1','1IQ082BXZcawuJ7gdSpZaoZ2jpUgoMA1r':'/t6','1RbWYYLZnQPO9NMsG3A_olJzb485ClqJ3':'/t4','1YnwjMLkaoFkt36Yl2nDs1QNh3PmJgcUH':'/h5','1hlmCLQS7SkmF_mXHR4_2bG7Z1Ud7K2Nb':'/h3','1KgYN_k3eeyGP48_xEjwdtAzrHAC73q2T':'/h1','1MpGyzN9LhIhM9rh-14QEtRYlMFSsE8rs':'/h1','1xr5rT1T2XJRnDYtQHn5AJwnHNR6Qndpc':'/h1','1xwi8-5_2RD22AVNZ5RVuJhQjtVw2y33J':'/h1','1cnfdQ3fDUQ_-wT42-ajXqgutWAkj87ra':'/h1','1AxeCeCz5LwQNDpzOjxP4xtcSMThpfXfQ':'/h1','1-t9gmIDw_hdzEYanhwsgXFI8l6wr4svk':'/h1','1ptC109waa_BNWOpSklcL48xRArHl9xLh':'/h2','1tD2lkYO4WB6Lo9e9lHggwS5zcSHnYSNm':'/h1','1G-3ksvWRaBsbTbGiPmE9t034BPcYPvj5':'/h1','1UGdOJFj6uJz1UopqCKttfG2IPGNTOWpb':'/h1','1bhRBC6aMIrF-XemcN8hYZQkLXp7f0L2C':'/h1','1lN8R8hRDMicR7XU0kBrak1m_ojXze6wP':'/t3','1H59rCFAz_iwGWmmpQybXSBiCv5gwoZg8':'/t1','1MPZZIcR_zxbKGkyBFJiaMHkVtzvIno8x':'/s1','1QA8HsNAo7DnlAQ_4OfKwFz_DANC0gaIM':'/t2','1ZYc4Cbo_FxdjQfDsAx4W9oW5zlLAhsFu':'/s6','1CSrXwdXiPEYkekW4RlGRhxdZqgrm3cff':'/t2','1FZyUgOkQVezRpImTuGkybnMYNSDpd06Q':'/s6','1RLwOetr6SLcjuhParwogAdm5Hbs6Nrzu':'/t1','1KjhFNJVcAvZNqK0T8omjfh4Tg5k5mfAA':'/s8','140OqY__V50UPB9I-IV3ziYegyRro0xi4':'/s8','1gZ0pd1PvyrOCrtuTpg2VyhJBTOz-_bap':'/s6','13ccNsC6c_LbkmgBlCZhbSLe50cNRVL0z':'/s6','18RuywVDhH6jC_gg_PDR2DGqfTzbPFzhB':'/s6','1S5Vp5zzBVn_1e-c-vmn8rjZSdXKczKBP':'/s6','1YXpTdxAlkjJpUPDKnjJQCVoD5rJmNYnk':'/s6','1otZeJRzKd3E3R2yRSN9f85orqaZu6-jW':'/s6','14QWsfuRkwWzicOYQh0qUKB_CXPGjStns':'/s6','10QL4NR21gGIJWEbuwr4p_SrjfTqO0nlp':'/t2','1tRoamQo5CBHOxeIyKvRLAxA0QnHgHLOX':'/t2'};   /* 12-24 아침 · 중2-1 큰 답 답지(개념편 1KjhFN·라이트 1YnwjM) 판 올림 */   /* 12-23 밤2 · 답지 새 그림 5권(중2-1 개념편 1KjhFN·1YnwjM·11eFNy·140OqY·1hlmCL) 판 올림 */   /* 12-23 밤 · 답지 새 판 5권(3-1 라이트·체크체크 3-1·체크체크 2-1·반복수학 대수·2-1 라이트) /h2 */   /* 12-14 · 교사용 9권 답 크게 통일판 서울 덮어 올림 /t1 */   /* 12-10 · 개념원리 대수 교사용 2200칸 선명판(교사용 쪽 그림 6) · 패드에 받아 둔 1600칸 대신 새로 */   /* 12-09 · 원장님 「파랑을 빨강으로 바꾼 부분이 색이 두 개로 · 별로」 → 쎈 공통수학1 교사용_풀이는 원래 색 그대로 다시 뽑음(「교사용 쪽 그림 5」) · 패드에 받아 둔 옛 그림 대신 새로 받게 */
 function aKey(id,n){ return 'https://nbimg.local/'+id+(ATALL[id]?'/L':'')+(AVER[id]||'')+'/'+n; }
 function ansSeed(id,o){
   var k=id+'|'+o.n; if(AIMG[k]) return;
@@ -3362,7 +3375,7 @@ function clsDraw(){ try{ hwmDraw(); }catch(e){}
 var B2KIDS=/시범/, KORE=/시범/, NO_OUT=true;   /* 12-28 11:24 원장님 「하원은 무조건 바깥 키오스크 · 공책에서는 등하원 안 되는 거로 · 하원 가능한 시간만 떠 있게」 → 단추 대신 안내 글 */   /* 12-26 · KORE = 공책 「하원하기」로 실제 하원이 찍히는 아이(ko 스위치) · 나머지는 예전처럼 현관에서 */
 function koOn(){ return ROLE==='k'&&GM==='k'&&!!KT&&KORE.test(String(NAME||'')); }
 /* 12-29 15:39 · 원장님 「스티커는 안 붙었어요」 · 지난번 받아 둔 것으로 먼저 열면 새 스위치가 다음 번에야 보이던 것 → 서버 답이 오면 이 화면에도 바로 */
-function nnSet(r){ if(!r||!r.ok) return; if(r.nnew){ try{ B2KIDS=nnRe(r.nnew.b2); STKF=nnRe(r.nnew.stk,1); KMRE=nnRe(r.nnew.km); KORE=nnRe(r.nnew.ko); STQ=nnRe(r.nnew.sq,1); SAYRE=nnRe(r.nnew.sy); window.SHRE=nnRe(r.nnew.sh); UPRE=nnRe(r.nnew.up); TSRE=nnRe(r.nnew.ts); window.NNONE=!!r.nnew.one; }catch(e){} } }
+function nnSet(r){ if(!r||!r.ok) return; if(r.nnew){ try{ B2KIDS=nnRe(r.nnew.b2); STKF=nnRe(r.nnew.stk,1); KMRE=nnRe(r.nnew.km); KORE=nnRe(r.nnew.ko); STQ=nnRe(r.nnew.sq,1); SAYRE=nnRe(r.nnew.sy); window.SHRE=nnRe(r.nnew.sh); UPRE=nnRe(r.nnew.up); TSRE=nnRe(r.nnew.ts); ZKRE=nnRe(r.nnew.zk); window.NNONE=!!r.nnew.one; }catch(e){} } }
 function nnRe(t,tr){ t=String(t||'').trim(); if(t==='*') return /./; var L=t.split(/[,\s]+/).filter(Boolean).map(function(x){ return x.replace(/[^가-힣A-Za-z0-9]/g,''); }).filter(Boolean); L.push('시범학생'); return new RegExp('^'+(tr?'(?:시험·)?':'')+'('+L.join('|')+')$'); }   /* 12-23 · 서버가 정한 이름만 · 시범학생은 늘 */
 function b2On(){ return ROLE==='k'&&alimOn()&&B2KIDS.test(String(NAME||'')); }
 var B2={fake:null,pt:0};
