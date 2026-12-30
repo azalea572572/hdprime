@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-30T12:55"><script src="gs.js?202612301255"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-30T13:03"><script src="gs.js?202612301303"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1858,6 +1858,7 @@ cv.addEventListener('pointerdown',function(e){
     if(tpL().length>=2){ e.preventDefault(); if(DRAG){ DRAG=null; drawAll(); } if(cur&&cur.touch){ clearTimeout(HLD); holdArm.p=null; cur=null; drawAll(); liveSet({cur:null,force:1}); } PAN=null; pinchStart(); return; }
     if(LSO&&!cur&&selT()&&tpL().length<=1&&tw(e)<PW&&Date.now()-RPEN>500&&selHit(pos(e))>=0){ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} selGrab(pos(e),e); return; }   /* 12-29 · 고른 글씨는 손가락으로도 끌기 */
     if((STMODE||ROLE==='t')&&curPage()&&stickerGrab(pos(e))){   /* 11-29 · 선생님은 붙인 스티커를 손가락으로 다시 만지면 옮기기·크기·떼기 (원장님 말씀) */ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} return; }
+    if(STK2.mode&&tpL().length<=1&&curPage()&&stkOn()&&spOn()){ e.preventDefault(); STK2.tc={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),p:pos(e)}; return; }
     if(ROLE==='k'&&tpL().length<=1&&curPage()&&typeof stkOn==='function'&&stkOn()&&(STK2.mode||STK2.mv||(e.pointerType!=='pen'&&stkHit(pos(e))))){ e.preventDefault(); if(stkDown(pos(e))) return; }
     if(ROLE==='t'&&tpL().length<=1&&curPage()&&typeof stkOn==='function'&&stkOn()&&(STK2.mode||STK2.mv||(e.pointerType!=='pen'&&stkHit(pos(e))))){ e.preventDefault(); if(stkDown(pos(e))) return; }   /* 12-22 · 원장님 「채점해 주세요·질문할게요 스티커 누르면 해결됨」 · 선생님 손가락으로 눌러도 메뉴 (전엔 펜으로만) */   /* 12-21 · 원장님 「스티커가 잘 안 붙어요」 · 손가락으로 눌러도 붙고 떼짐 (손가락 X여도) */
     if(!okPtr(e)){ if(ROLE==='k'&&Z.k>1.05&&Date.now()-PENT<(INP2?1000:12000)){ try{ bbG('pan1',{z:Math.round(Z.k*100)/100,sp:Math.min(99999,Date.now()-PENT),w:Math.round(Math.max(e.width||0,e.height||0))}); }catch(x){} return; }   /* 12-16 19:4x · 검사관 「진영이는 5~10초 쉬며 손을 얹어 둠 · 그 손이 확대한 종이를 600px 밀어 다음 글씨가 위에 찍힘」 → 펜을 쓴 패드는 확대한 동안 한 손가락으로 안 옮김(두 손가락으로만 옮기기·확대) · 20:0x 진영이가 1분 넘게 안 쓰고 한 손가락으로 옮기려다 18번 막힘 → 펜 뗀 뒤 12초 넘으면 한 손가락 옮기기 됨(손바닥 밀기는 4.5~9.8초) */
@@ -1868,6 +1869,7 @@ cv.addEventListener('pointerdown',function(e){
   var p=pos(e);
   if(STMODE){ stickerGrab(p); return; }
   if(LSO&&selGrab(p,e)) return;
+  if(STK2.pt&&e.pointerType==='pen'&&Date.now()-STK2.pt.t<350&&Math.hypot(e.clientX-STK2.pt.x,e.clientY-STK2.pt.y)<20){ STK2.pt=null; return; } STK2.pt=(STK2.mode&&e.pointerType==='pen'&&spOn())?{t:Date.now(),x:e.clientX,y:e.clientY}:null;
   STK2.pen=(e.pointerType==='pen'); if((STK2.mode||ROLE==='t'||ROLE==='k')&&stkDown(p)) return;   /* 12-23 · 점검 · 펜으로는 스티커 메뉴를 열지 않음(옆 글씨 안 끊김) */   /* 12-21 · 채점·질문 스티커 붙이기·떼기 */
   if(QMODE){ cur={q:1,p:[p]}; return; }   /* 12-03 · 질문 동그라미 */
   if(LASER){ cur={laser:1}; MYL=p; trailAdd('me',p[0],p[1]); drawOv(); liveSet({x:p[0],y:p[1],l:1,cur:null,force:1}); return; }
@@ -2042,8 +2044,17 @@ var ERH=0; document.addEventListener('pointerdown',function(e){ clearTimeout(ERH
 ['pointerup','pointercancel'].forEach(function(n){ document.addEventListener(n,function(){ clearTimeout(ERH); },true); });
 var KCT=0; document.addEventListener('pointerdown',function(e){ if(KM&&e.target&&e.target.closest&&e.target.closest('#kcg')) KCT=Date.now(); },true);   /* 12-26 · 색 칸을 누르면 칸이 바로 닫혀, 뒤따르는 click 이 그 밑의 「이 페이지 채점」을 눌러 스티커가 켜지던 것 막음 */
 var ACTT=0; document.addEventListener('click',function(e){ if(KM&&Date.now()-KCT<700){ e.stopPropagation(); e.preventDefault(); return; } if(Date.now()-ACTT<500&&!(e.target&&e.target.closest&&e.target.closest('#bar,#tstrip'))){ e.stopPropagation(); e.preventDefault(); } },true);
+/* 12-30 · 원장님 「스티커도 펜으로 고르고 찍을 수 있으면」 · 고르기: 위 줄 스티커 단추도 다른 단추처럼 떼는 순간 받음(click 만 기다리지 않음) · 찍기: 손이 닿으면 바로 찍지 않고 뗄 때 찍음 → 먼저 닿은 손바닥 자리에 붙지 않고 펜 끝 자리에 붙음 · 찍은 뒤 0.35초 같은 자리에 튄 펜은 점으로 안 남김 · STKPEN=false 로 모두 끔 */
+var STKPEN=true, SPRE=/시범/;
+function spOn(){ return STKPEN&&!AFOL&&SPRE.test(String(NAME||'')); }
+function stkPick(k){ STK2.mode=STK2.mode===k?'':k; if(STK2.mode) msg('스티커를 붙일 문제 자리를 눌러 주세요',2200); stkDraw(); }
+document.addEventListener('pointerdown',function(e){ if(STK2&&STK2.tc&&e.pointerId!==STK2.tc.id) STK2.tc=null; },true);
+document.addEventListener('pointercancel',function(e){ if(STK2&&STK2.tc&&e.pointerId===STK2.tc.id) STK2.tc=null; },true);
+document.addEventListener('pointerup',function(e){ var d=STK2&&STK2.tc; if(!d||e.pointerId!==d.id) return; STK2.tc=null; if(!STK2.mode||Date.now()-d.t>900||Math.hypot(e.clientX-d.x,e.clientY-d.y)>24||RPEN>=d.t) return; stkDown(d.p); },true);
+cv.addEventListener('touchstart',function(e){ if(ROLE!=='t'||!STK2.mode||!spOn()) return; for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(t.touchType!=='stylus') continue; STK2.tc=null; var t0=Date.now(), p=pos({clientX:t.clientX,clientY:t.clientY}); setTimeout(function(){ if(RPEN>=t0-5||!STK2.mode) return; stkDown(p); },40); return; } },{passive:true});   /* 손바닥이 닿아 있으면 아이패드가 펜 포인터를 막음 → 터치로 온 펜도 받음(아이 화면은 원래 있음) */
 function act(b){
   ACTT=Date.now();
+  if(b&&b.getAttribute&&spOn()){ var sk0=b.getAttribute('data-sk'), sg0=b.getAttribute('data-sgo'); if(sk0||sg0){ if(Date.now()-STK2.pk<300) return; STK2.pk=Date.now(); if(sg0){ try{ goPid(sg0); }catch(x){} } else stkPick(sk0); return; } }
   if(b&&b.id==='stkMn'){ stkNext(); return; }
   if(b&&(b.id==='stkMf'||b.id==='stkMr'||b.id==='stkMh')){ var mk=(b.id==='stkMf')?'f':(b.id==='stkMh'?'h':'r'); if(STK2.mode===mk){ STK2.mode=null; msg('스티커 붙이기를 껐어요',1200); try{ stkDraw(); }catch(e){} } else stkAct(mk); try{ stkMDraw(); }catch(e){} return; }   /* 12-24 · 옆 메뉴 스티커 · 한 번 더 누르면 끔 */
   if((NBIN&&ROLE==='t')||KM){ try{ pcolPop('close'); }catch(e){} }   /* 12-25 · 색 칸은 색 점을 누를 때만 열림(pcTap) · 색을 고르거나 다른 단추면 닫힘 */
@@ -3083,7 +3094,7 @@ function alimStrict(){ return ALIM_KIDS.test(String(NAME||'')); }   /* 12-23 · 
 function alimOn(){ return ALIM_ON&&(ALIM_ALL||ALIM_KIDS.test(String(NAME||''))); }
 /* 12-21 · 원장님 「채점해 주세요 질문해 주세요는 아이가 공책을 열었을 때 · 스티커를 찍어 두고 · 선생님이 판을 열어서 채점함 질문 해결 누르면 스티커가 없어지게」
    r/방/stk/쪽id = {g:때, q:때} · 관리패드 아이 이름 빨간 표(grq·ask)도 같이 · 알림판 켜진 아이(시범학생)만 · 펜 입력은 건드리지 않음(단추 칸만) */
-var STK2={room:'',ref:null,v:{},pid:'',mode:''};   /* 12-21 · 원장님 「스티커를 문제에 붙이게 · 설명으로 가면 안 보이게 · 선생님이 해결 누르면 없어지게」 · r/방/stk/쪽id/스티커id = {k:'g'|'q', x, y, t} */
+var STK2={room:'',ref:null,v:{},pid:'',mode:'',pk:0,tc:null,pt:null};   /* 12-21 · 원장님 「스티커를 문제에 붙이게 · 설명으로 가면 안 보이게 · 선생님이 해결 누르면 없어지게」 · r/방/stk/쪽id/스티커id = {k:'g'|'q', x, y, t} */
 var STKF=/시범/;   /* nnRe 로 서버 목록이 덮음 */   /* 12-23 · 원장님 「틀린 문제 고쳐 주세요 스티커 · 아이가 고쳤으면 고쳤어요」 · 이 이름 아이만(시범 먼저) · 끄려면 /$^/ */
 function stkFOn(){ return !!STKF&&STKF.test(String(NAME||'')); }
 /* 12-26 · 원장님 「고치기 누르면 고쳤어요 채점해 주세요 / 아직 잘 모르겠어요 · 힌트가 필요한가요? 스티커 · 선생님이 해결하면 없어짐 · 편집을 누르면 스티커 이력」 · 시범학생 먼저(끄려면 /$^/)
@@ -3160,7 +3171,7 @@ function stkMenu(a,pid){ var d=$('stkM'); if(!d){ d=document.createElement('div'
   clearTimeout(stkMenu.t); stkMenu.t=setTimeout(function(){ d.style.display='none'; },stqOn()?15000:8000); }
 function stkTopT(){ try{ var a=$('areq'); if(a&&a.style.display==='block'){ var r=a.getBoundingClientRect(); if(r.bottom>0) return Math.max(118,Math.round(r.bottom+6))+'px'; } }catch(e){} return '118px'; }   /* 12-23 · 요청 상자가 떠 있으면 스티커 단추는 그 아래(서로 안 덮게) */
 function stkDraw(){ var b=$('stkB'); if(!b){ b=document.createElement('div'); b.id='stkB'; b.style.cssText='position:fixed;right:10px;z-index:31;display:flex;gap:6px;flex-direction:column;align-items:flex-end;pointer-events:none';
-    b.addEventListener('click',function(e){ var sg=e.target.closest('[data-sgo]'); if(sg){ try{ goPid(sg.getAttribute('data-sgo')); }catch(x){} return; } var t=e.target.closest('[data-sk]'); if(!t) return; var k=t.getAttribute('data-sk'); STK2.mode=STK2.mode===k?'':k; if(STK2.mode) msg('스티커를 붙일 문제 자리를 눌러 주세요',2200); stkDraw(); }); document.body.appendChild(b); }
+    b.addEventListener('click',function(e){ if(Date.now()-STK2.pk<700) return; var sg=e.target.closest('[data-sgo]'); if(sg){ try{ goPid(sg.getAttribute('data-sgo')); }catch(x){} return; } var t=e.target.closest('[data-sk]'); if(!t) return; var k=t.getAttribute('data-sk'); STK2.mode=STK2.mode===k?'':k; if(STK2.mode) msg('스티커를 붙일 문제 자리를 눌러 주세요',2200); stkDraw(); }); document.body.appendChild(b); }
   if(!stkOn()||(ROLE!=='k'&&!(ROLE==='t'&&stkFOn()))){ b.style.display='none'; return; }
   if(ROLE==='t'&&(NBIN||t2On())){ b.style.display='none'; return; }   /* 12-24 17:49 원장님 「네 맞아요 그쯤」 · 관리패드는 옆 메뉴 「○○ 공책」 아래(stkMDraw) · 12-26 얹음 */   /* 새 알림판 아이만 · 나머지는 예전처럼 떠 있는 단추 · 12-24 · 원장님 「메뉴판 속으로」 · 선생님 화면 위에 떠 있던 단추는 없앰(알림판 「승인할 것」 아래로) */
   var bar=$('bar'), cb=$('clsb'); if(bar&&cb&&cb.parentNode===bar&&cb.nextSibling!==b) bar.insertBefore(b,cb.nextSibling);   /* 12-21 · 위 줄 안 · 알림 옆 */
@@ -3384,7 +3395,7 @@ function clsDraw(){ try{ hwmDraw(); }catch(e){}
 var B2KIDS=/시범/, KORE=/시범/, NO_OUT=true;   /* 12-28 11:24 원장님 「하원은 무조건 바깥 키오스크 · 공책에서는 등하원 안 되는 거로 · 하원 가능한 시간만 떠 있게」 → 단추 대신 안내 글 */   /* 12-26 · KORE = 공책 「하원하기」로 실제 하원이 찍히는 아이(ko 스위치) · 나머지는 예전처럼 현관에서 */
 function koOn(){ return ROLE==='k'&&GM==='k'&&!!KT&&KORE.test(String(NAME||'')); }
 /* 12-29 15:39 · 원장님 「스티커는 안 붙었어요」 · 지난번 받아 둔 것으로 먼저 열면 새 스위치가 다음 번에야 보이던 것 → 서버 답이 오면 이 화면에도 바로 */
-function nnSet(r){ if(!r||!r.ok) return; if(r.nnew){ try{ B2KIDS=nnRe(r.nnew.b2); STKF=nnRe(r.nnew.stk,1); KMRE=nnRe(r.nnew.km); KORE=nnRe(r.nnew.ko); STQ=nnRe(r.nnew.sq,1); SAYRE=nnRe(r.nnew.sy); window.SHRE=nnRe(r.nnew.sh); UPRE=nnRe(r.nnew.up); TSRE=nnRe(r.nnew.ts); ZKRE=nnRe(r.nnew.zk); SRCRE=nnRe(r.nnew.sm); window.NNONE=!!r.nnew.one; }catch(e){} } }
+function nnSet(r){ if(!r||!r.ok) return; if(r.nnew){ try{ B2KIDS=nnRe(r.nnew.b2); STKF=nnRe(r.nnew.stk,1); KMRE=nnRe(r.nnew.km); KORE=nnRe(r.nnew.ko); STQ=nnRe(r.nnew.sq,1); SAYRE=nnRe(r.nnew.sy); window.SHRE=nnRe(r.nnew.sh); UPRE=nnRe(r.nnew.up); TSRE=nnRe(r.nnew.ts); ZKRE=nnRe(r.nnew.zk); SRCRE=nnRe(r.nnew.sm); SPRE=nnRe(r.nnew.sp); window.NNONE=!!r.nnew.one; }catch(e){} } }
 function nnRe(t,tr){ t=String(t||'').trim(); if(t==='*') return /./; var L=t.split(/[,\s]+/).filter(Boolean).map(function(x){ return x.replace(/[^가-힣A-Za-z0-9]/g,''); }).filter(Boolean); L.push('시범학생'); return new RegExp('^'+(tr?'(?:시험·)?':'')+'('+L.join('|')+')$'); }   /* 12-23 · 서버가 정한 이름만 · 시범학생은 늘 */
 function b2On(){ return ROLE==='k'&&alimOn()&&B2KIDS.test(String(NAME||'')); }
 var B2={fake:null,pt:0};
