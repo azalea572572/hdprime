@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-30T12:46"><script src="gs.js?202612301246"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-30T12:55"><script src="gs.js?202612301255"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1047,7 +1047,16 @@ function pcWhole(c,s){ var p=s.p, n=p.length, w=0; for(var i=0;i<n;i++) w+=penPW
   c.beginPath(); c.moveTo(p[0][0],p[0][1]); for(var j=1;j<n-1;j++){ var m=mid(p[j],p[j+1]); c.quadraticCurveTo(p[j][0],p[j][1],m[0],m[1]); } c.lineTo(p[n-1][0],p[n-1][1]); pcStroke(c,s,p[n-1]); }
 var DRAWA=0;
 function drawAll(){ DRAWA=1; try{ drawAll0(); }finally{ DRAWA=0; } if(!IK.drawing&&IK.on) ikSched(); }
-function drawAll0(){ bgDraw(); var ks=Object.keys(STK); ks.forEach(function(k){ if(STK[k]&&STK[k].k==='hl') strokeDraw(STK[k]); }); ks.forEach(function(k){ if(!STK[k]||STK[k].k!=='hl') strokeDraw(STK[k]); }); if(cur&&cur.p&&!cur.q&&!cur.lso) strokeDraw(cur); Object.keys(STKR).forEach(function(k){ stickerDraw(cx,STKR[k],k); }); dqCover(); qDraw(); try{ stkCanvas(); }catch(e){} tsDraw(); try{ wrgMarks(); }catch(e){} try{ selDraw(); }catch(e){} }
+/* 12-30 · 원장님 「오려 뒷장에 붙이면 그 자리에 뒷장에 풀이 있음」 · 따로 적어 두는 것 없이 쪽 목록(src·cr)만 보고 그림 → 붙인 쪽을 지우면 사라지고 되살리면 다시 뜸 · 필기·스티커 개수로 안 셈 · 18:06 원장님 「뒷장에 풀이 있어요라고 색깔 스티커면」 → 청록(빨강 채점·주황 고치기·보라 질문·파랑 다시보기·선생님 색과 다름) · 바탕은 multiply 라 밑의 문제 글이 비쳐 보임 · 글씨보다 밑에 그림 · 끄기 = SRCM=false */
+var SRCM=true, SRCRE=/시범/;
+function srcMark(){ var pg=curPage(); if(!SRCM||AFOL||!pg||!pg.f||pg.cr||!SRCRE.test(String(NAME||''))) return; var im=BG[pg.f+'|'+pg.n]; if(!im||!im.naturalWidth) return; var L=[];
+  PAGES.forEach(function(q,i){ if(q&&q.src===pg.id&&q.lp&&q.cr&&q.cr.length===4) L.push([q.cr,i-P]); }); if(!L.length) return;
+  cx.save(); cx.font='bold 24px sans-serif'; cx.textAlign='left'; cx.textBaseline='middle'; var U=[];
+  L.forEach(function(o){ var c=o[0], d=o[1], t=(d===1?'뒷장':d>1?'뒤 '+d+'번째 장':'앞 '+(-d)+'번째 장')+'에 풀이 있어요', w=cx.measureText(t).width+34, h=46, x=Math.max(6,Math.min(W-w-6,c[0]+c[2]-w-6)), y=Math.max(6,Math.min(H-h-6,c[1]+c[3]-h-6)), n=0;
+    while(n++<12&&U.some(function(u){ return x<u[0]+u[2]&&u[0]<x+w&&y<u[1]+h&&u[1]<y+h; })) y=Math.max(6,y-h-4); U.push([x,y,w]);
+    var R=14; cx.beginPath(); cx.moveTo(x+R,y); cx.arcTo(x+w,y,x+w,y+h,R); cx.arcTo(x+w,y+h,x,y+h,R); cx.arcTo(x,y+h,x,y,R); cx.arcTo(x,y,x+w,y,R); cx.closePath(); cx.globalCompositeOperation='multiply'; cx.fillStyle='#A9ECEF'; cx.fill(); cx.globalCompositeOperation='source-over'; cx.lineWidth=3; cx.strokeStyle='#00838F'; cx.stroke(); cx.fillStyle='#00545C'; cx.fillText(t,x+17,y+h/2+1); });
+  cx.restore(); }
+function drawAll0(){ bgDraw(); try{ srcMark(); }catch(e){} var ks=Object.keys(STK); ks.forEach(function(k){ if(STK[k]&&STK[k].k==='hl') strokeDraw(STK[k]); }); ks.forEach(function(k){ if(!STK[k]||STK[k].k!=='hl') strokeDraw(STK[k]); }); if(cur&&cur.p&&!cur.q&&!cur.lso) strokeDraw(cur); Object.keys(STKR).forEach(function(k){ stickerDraw(cx,STKR[k],k); }); dqCover(); qDraw(); try{ stkCanvas(); }catch(e){} tsDraw(); try{ wrgMarks(); }catch(e){} try{ selDraw(); }catch(e){} }
 /* 12-08 · 테스트 본 쪽 · 점수 (원장님 「테스트자료는 아이들이 테스트 본쪽은 봤고 몇 점 나왔다고도 써주는」)
    선생님: 그 쪽에서 「테스트 점수」 → 점수 적고 저장 (r/방/tst/<쪽 id>) · 같은 창에 이 아이가 본 테스트 목록 · 누르면 그 쪽으로
    두 화면 모두: 본 쪽 오른쪽 위에 파란 도장 「테스트 ✓ 점수 · 날짜」 */
@@ -3375,7 +3384,7 @@ function clsDraw(){ try{ hwmDraw(); }catch(e){}
 var B2KIDS=/시범/, KORE=/시범/, NO_OUT=true;   /* 12-28 11:24 원장님 「하원은 무조건 바깥 키오스크 · 공책에서는 등하원 안 되는 거로 · 하원 가능한 시간만 떠 있게」 → 단추 대신 안내 글 */   /* 12-26 · KORE = 공책 「하원하기」로 실제 하원이 찍히는 아이(ko 스위치) · 나머지는 예전처럼 현관에서 */
 function koOn(){ return ROLE==='k'&&GM==='k'&&!!KT&&KORE.test(String(NAME||'')); }
 /* 12-29 15:39 · 원장님 「스티커는 안 붙었어요」 · 지난번 받아 둔 것으로 먼저 열면 새 스위치가 다음 번에야 보이던 것 → 서버 답이 오면 이 화면에도 바로 */
-function nnSet(r){ if(!r||!r.ok) return; if(r.nnew){ try{ B2KIDS=nnRe(r.nnew.b2); STKF=nnRe(r.nnew.stk,1); KMRE=nnRe(r.nnew.km); KORE=nnRe(r.nnew.ko); STQ=nnRe(r.nnew.sq,1); SAYRE=nnRe(r.nnew.sy); window.SHRE=nnRe(r.nnew.sh); UPRE=nnRe(r.nnew.up); TSRE=nnRe(r.nnew.ts); ZKRE=nnRe(r.nnew.zk); window.NNONE=!!r.nnew.one; }catch(e){} } }
+function nnSet(r){ if(!r||!r.ok) return; if(r.nnew){ try{ B2KIDS=nnRe(r.nnew.b2); STKF=nnRe(r.nnew.stk,1); KMRE=nnRe(r.nnew.km); KORE=nnRe(r.nnew.ko); STQ=nnRe(r.nnew.sq,1); SAYRE=nnRe(r.nnew.sy); window.SHRE=nnRe(r.nnew.sh); UPRE=nnRe(r.nnew.up); TSRE=nnRe(r.nnew.ts); ZKRE=nnRe(r.nnew.zk); SRCRE=nnRe(r.nnew.sm); window.NNONE=!!r.nnew.one; }catch(e){} } }
 function nnRe(t,tr){ t=String(t||'').trim(); if(t==='*') return /./; var L=t.split(/[,\s]+/).filter(Boolean).map(function(x){ return x.replace(/[^가-힣A-Za-z0-9]/g,''); }).filter(Boolean); L.push('시범학생'); return new RegExp('^'+(tr?'(?:시험·)?':'')+'('+L.join('|')+')$'); }   /* 12-23 · 서버가 정한 이름만 · 시범학생은 늘 */
 function b2On(){ return ROLE==='k'&&alimOn()&&B2KIDS.test(String(NAME||'')); }
 var B2={fake:null,pt:0};
