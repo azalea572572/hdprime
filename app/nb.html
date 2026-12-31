@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T13:12"><script src="gs.js?202612311312"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T13:18"><script src="gs.js?202612311318"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -3564,7 +3564,14 @@ function b2Open(){ var d=$('b2P'); if(!d){ d=document.createElement('div'); d.id
     d.addEventListener('click',function(e){ if(e.target===d) return; b2Click(e); }); }   /* 바탕을 눌러도 안 닫힘(칸을 누르면 판이 올라가 그 손이 바탕에 떨어짐) · 닫기 단추로만 */
   d.style.display='flex'; B2.msg=''; b2Draw();
   if(!B2.fake&&GM==='k'&&KT){ B2.ld=1; b2Draw(); call('apiKgClass',[KT],function(r){ B2.ld=0; if(r&&r.ok){ CLS.info=r; try{ clsSet({info:{tin:r.tin||'',from:r.from||'',late:r.late||0,add:r.add||0,erl:r.erl||0,why:r.lateWhy||'',tout:r.tout||''}}); }catch(e){} } b2Draw(); }); }
-  clearInterval(B2.tm); B2.tm=setInterval(function(){ if($('b2P')&&$('b2P').style.display!=='none'){ if(kbdCls()) return; b2Draw(); } else clearInterval(B2.tm); },20000); }
+  clearInterval(B2.tm); B2.tm=setInterval(function(){ if($('b2P')&&$('b2P').style.display!=='none'){ if(kbdCls()) return; b2Draw(); } else clearInterval(B2.tm); },20000); try{ b2Auto(); }catch(e){} }
+/* 12-31 · 원장님 「시온이 버튼을 눌렀는데 키보드가 바로 안 나와 또 찾아서 눌러야」 · 까닭: 「수정하기·＋추가」「덜함·못함」을 누르거나 하원 무렵 알림을 열면 적는 칸만 나오고 커서가 안 들어감 → 누른 그 손에서 커서까지
+   아이패드는 손을 뗄 때(touchend)·클릭에서만 자판을 올려 줌 · 끄기 KBNOW=false */
+var KBNOW=true;
+function kbAt(id){ if(!KBNOW) return; var go=function(){ var q=$(id), a=document.activeElement; if(!q||a===q||$('b2P').style.display==='none') return; try{ q.focus(); var n=q.value.length; q.setSelectionRange(n,n); }catch(x){} }, ev=window.event;
+  if(ev&&/^pointer/.test(ev.type)&&ev.pointerType!=='mouse'){ var t=0, f=function(e){ clearTimeout(t); document.removeEventListener('touchend',f,true); if(e.cancelable) e.preventDefault(); go(); }; document.addEventListener('touchend',f,{capture:true,passive:false}); t=setTimeout(function(){ document.removeEventListener('touchend',f,true); },700); } else go(); }
+/* 알림을 열 때 바로 커서: 오늘 숙제만 남았고 하원 20분 앞부터일 때만(시각만 보려고 연 때에는 자판이 안 가림) */
+function b2Auto(){ var v=CLS.v||{}, I=b2I()||{}, f=clsMin(I.from); if(ROLE!=='k'||v.next||v.nextOk||!v.prev||(pvN(v.prev)!=='완성'&&!v.prevWhy)||(+I.late>0&&!v.lateWhy)||f==null||clsNowMin()<f-20) return; kbAt('b2N0'); }
 function b2Close(){ var d=$('b2P'); if(d) d.style.display='none'; clearInterval(B2.tm); try{ alimBadge(); }catch(e){} }
 function b2Draw(){ var d=$('b2P'); if(!d||d.style.display==='none') return; if(kbdCls()){ CLS.pend=1; return; }
   var v=CLS.v||{}, I=b2I(), S=b2Steps(v,I), h='', E=B2.ed||(B2.ed={});
@@ -3639,10 +3646,10 @@ function b2Click(e){ var t=e.target.closest('[data-b2]'); if(!t||t.disabled) ret
   if(k==='pz'){ B2.fake=null; CLS.info=null; B2.nd=null; B2.ed={}; RR.child('cls/'+clsYmd()).remove(); b2Say('연습을 끝냈어요'); if(KT) call('apiKgClass',[KT],function(r){ if(r&&r.ok) CLS.info=r; b2Draw(); }); return; }
   if(k==='st'||k==='pg'){ var o={}; o[k+'Ok']=v[k+'Ok']?null:Date.now(); clsSet(o); return; }
   if(k==='pv'){ if(v.prevOk){ b2Say('선생님이 승인해서 확정됐어요 · 고치려면 선생님께'); return; } var a=t.getAttribute('data-v'); if(a===pvN(v.prev)) return;
-    B2.ed.why=(a!=='완성'); clsSet(b2Um({prev:a,prevWhy:a==='완성'?null:(v.prevWhy||null),prevAt:Date.now(),prevOk:null})); return; }   /* 승인 전에는 언제든 바꿈 */
+    B2.ed.why=(a!=='완성'); clsSet(b2Um({prev:a,prevWhy:a==='완성'?null:(v.prevWhy||null),prevAt:Date.now(),prevOk:null})); if(a!=='완성'){ b2Draw(); if(!v.prevWhy) kbAt('b2W'); } return; }   /* 승인 전에는 언제든 바꿈 */
   if(k==='el'){ B2.ed.late=1; b2Draw(); try{ $('b2L').focus(); }catch(x){} return; }
   if(k==='ew'){ B2.ed.why=1; b2Draw(); try{ $('b2W').focus(); }catch(x){} return; }
-  if(k==='en'){ clsSet({kEd:Date.now()}); B2.ed.next=1; B2.nd=b2NL(v); if(!B2.nd.length) B2.nd=['']; b2Draw(); return; }
+  if(k==='en'){ clsSet({kEd:Date.now()}); B2.ed.next=1; B2.nd=b2NL(v); if(!B2.nd.length) B2.nd=['']; b2Draw(); kbAt('b2N'+(B2.nd.length-1)); return; }
   if(k==='na'){ b2NSync(); (B2.nd=B2.nd||[]).push(''); var n=B2.nd.length-1; if(document.activeElement) try{ document.activeElement.blur(); }catch(x){} b2Draw(); try{ $('b2N'+n).focus(); }catch(x){} return;   /* 12-25 · 늦게 커서를 넣으면 자판이 안 뜸 → 누른 그 자리에서 */ }
   if(k==='nx'){ b2NSync(); var j=+t.getAttribute('data-j'); B2.nd.splice(j,1); if(!B2.nd.length) B2.nd=['']; try{ document.activeElement.blur(); }catch(x){} setTimeout(b2Draw,30); return; }
   if(k==='sl'){ if(v.lwOk){ b2Draw(); return; } var x=($('b2L')||{}).value||''; x=x.trim(); if(!x){ b2Say('늦은 까닭을 적어 주세요'); return; } B2.ed.late=0; $('b2L').blur(); clsSet(b2Um({lateWhy:x.slice(0,80),lateAt:Date.now(),lwOk:null})); return; }
