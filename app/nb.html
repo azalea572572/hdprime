@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T07:53"><script src="gs.js?202612310753"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T12:59"><script src="gs.js?202612311259"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -651,7 +651,8 @@ function openRoom(room,key,name){
   try{ var ov0=$('ovW'); if(ov0) ov0.remove(); OVL=null; }catch(e){}   /* 12-26 · 전체보기를 연 채 아이가 바뀌면 닫음(앞 아이 쪽 번호로 새 아이 방을 읽지 않게) */
   if(typeof kfolSet==='function'){ kfolSet(true); KFPID=''; }   /* 12-08 · 아이 공책을 새로 열면 「학생화면」 다시 켜짐 */
   if(RR){ RR.child('pages').off(); RR.child('live').off(); RR.child('books').off(); RR.child('ansok').off(); RR.child('q').off(); RR.child('dq').off(); if(ROLE==='k'){ RR.child('hwreq').off(); RR.child('treq').off(); RR.child('hwok').off(); }   /* 12-26 · 선생님 화면에서 끄면 승인 목록이 그 아이 새 소식을 못 받아 계속 떠 있었음 */ RR.child('tst').off(); RR.child('qx').off(); RR.child('fbst').off(); if(ROLE==='t'&&!AFOL) RR.child('live/t').remove(); }
-  if(window.ANS&&ANS.on){ if(ROLE==='t'&&!ANS.kid&&!AFOL&&!ANS.full){ ANS.kp=''; try{ $('ansC').style.opacity='0.35'; $('ansT').textContent='다음 아이 답지를 불러오는 중'; try{ BB.log('ans_keep',{}); }catch(x){} }catch(e){} } else { ANS.kid=null; ansClose(); } }   /* 12-22 · 원장님 「답지가 갑자기 없어져서 다른 쪽 갔다 와야 함」 · 선생님이 아이를 바꿔도 답지는 켜 둔 채(새 아이 쪽이 오면 그 답지로) · 아이 답지 허락(ANS.kid)·따라가기 칸은 예전처럼 닫음 · 11-27 다른 공책으로 가면 닫던 것 */
+  if(window.ANS){ ANS.tk=(ANS.tk||0)+1; ANS.im=null; ANS.t0=0; }   /* 12-31 · 앞 아이 답지 그림이 늦게 와도 그리지 않음 */
+  if(window.ANS&&ANS.on){ if(ROLE==='t'&&!ANS.kid&&!AFOL&&!ANS.full){ ANS.kp=''; ANS.sh=0; try{ $('ansC').width=$('ansC').height=0; $('ansT').textContent='다음 아이 답지를 불러오는 중'; try{ BB.log('ans_keep',{}); }catch(x){} }catch(e){} } else { ANS.kid=null; ansClose(); } }   /* 12-22 · 원장님 「답지가 갑자기 없어져서 다른 쪽 갔다 와야 함」 · 선생님이 아이를 바꿔도 답지는 켜 둔 채(새 아이 쪽이 오면 그 답지로) · 아이 답지 허락(ANS.kid)·따라가기 칸은 예전처럼 닫음 · 11-27 다른 공책으로 가면 닫던 것 */
   if(SREF) SREF.off(); if(KREF) KREF.off(); SREF=null; KREF=null;
   if(RR){ RR.child('wrong').off(); if(ROLE==='t'&&!AFOL&&WARMON){ try{ var wp=PAGES[P]&&PAGES[P].id; warmKeep([RR.child('pages')].concat(wp?[RR.child('s/'+wp),RR.child('k/'+wp)]:[])); }catch(e){} } }   /* 12-20 · 원장님 「관리패드가 좀 더 쾌적해야」 · 다시 풀 문제 듣기가 아이 바꿀 때마다 쌓였음 → 끔 · 방금 본 아이 4명은 받아 둔 채로 두어 다시 누르면 바로 */
   SWT=Date.now();
@@ -677,7 +678,7 @@ function openRoom(room,key,name){
   try{ clsBtn(); }catch(e){}   /* 12-08 · 수업관리 */
   try{ bkpListen(); bkpOpen(); }catch(e){}
   if(ROLE==='t'&&!AFOL) drawAreq();
-  presentHere(); if(ROLE==='k') bvChips();
+  NOWU=Date.now(); presentHere(); if(ROLE==='k') bvChips();
 }
 function showHome(){ $('home').style.display='flex'; PIN=''; $('pin').textContent=''; }
 var PIN='';
@@ -2882,11 +2883,11 @@ window.addEventListener('resize',function(){ clearTimeout(ansRender.rz); ansRend
 function ansDraw(n){
   n=Math.max(1,Math.min(ANS.N||9999,n)); ANS.n=n; $('ansN').textContent=n+'쪽';   /* 12-03 · 전체 쪽 수는 숨김 (원장님 「전체 쪽수가 보이는 게 거슬림」) */
   if(ANS.m) $('ansT').textContent=ANS.m.t+' · '+n+'쪽 여는 중'; else if(ANS.sol) $('ansT').textContent=ANS.sol.t+' · '+n+'쪽';
-  var shown=0, newPage=(ansDraw.last!==ANS.a+'|'+n); ansDraw.last=ANS.a+'|'+n;
+  var shown=0, atk=ANS.tk, aa=ANS.a, newPage=(ansDraw.last!==ANS.a+'|'+n); ansDraw.last=ANS.a+'|'+n;
   if(newPage){ ahdOff(); clearTimeout(ahdPaint.t); AV.z=1; AV.x=0; AV.y=0; $('ansC').style.opacity='0.12'; ansMore(false); }   /* 12-03 · 새 쪽 그림이 오기 전엔 앞 쪽 답을 흐리게 (원장님 「답지도 맞지 않아요」 · 늦게 올 때 앞 쪽 답이 그대로 보여 어긋나 보였음) */
   function pdf(zf){ return ansPdf(n,zf).catch(function(e){ if(ANS.n===n&&!shown) $('ansT').textContent='답지 '+n+'쪽을 열지 못했습니다 · '+((e&&e.message)||''); }); }
   ansImg(ANS.a,n).then(function(im){
-    if(ANS.n!==n) return;
+    if(ANS.n!==n||ANS.tk!==atk||ANS.a!==aa) return;
     if(!im){ if(ANS.sol){ $('ansT').textContent=ANS.sol.t+' '+n+'쪽 그림을 받지 못했습니다 · 잠시 뒤 다시'; return; } pdf(AV.z); return; }
     if(!ANSR){ var box=$('ansB'), w=Math.max(200,box.clientWidth), c=$('ansC');
       ANS.im=im; c.style.width=w+'px'; c.width=0; ansRender(); c.style.opacity=''; ANS.big=im.naturalWidth>=2000?ANS.a+'|'+n:''; shown=1; avClamp(); avApply();
@@ -4020,14 +4021,18 @@ function bvClose(keep){
 }
 $('bvz').addEventListener('click',function(){ bvClose(); });
 /* 원장·선생님 · 내가 지금 보는 공책을 내 설명 자리에 알려 둡니다 */
-function presentHere(){ if(ROLE==='t'&&!AFOL&&!AFQ&&!window.HPTEST&&MYBOARD&&DB&&ROOM){ presentHere.t=Date.now(); var pp=curPage(), o={room:ROOM,t:Date.now()}; if(pp&&pp.id){ o.pid=pp.id; nowPid.v=ROOM+'|'+pp.id; } else nowPid.v=''; DB.ref('r/'+MYBOARD+'/now').set(o); } }
+/* 12-31 · 창이 둘이면 마지막으로 손댄 창(u)만 답지 칸을 움직임 · 끄기 NOWT=false */
+var NOWT=true, NOWU=0, NOWV=null;
+function nowMine(){ return !NOWT||!NOWV||NOWV.room===ROOM; }
+document.addEventListener('pointerdown',function(){ if(!NOWT||ROLE!=='t'||AFOL||AFQ) return; NOWU=Date.now(); if(ROOM&&NOWV&&NOWV.room&&NOWV.room!==ROOM) presentHere(); },true);
+function presentHere(){ if(ROLE==='t'&&!AFOL&&!AFQ&&!window.HPTEST&&MYBOARD&&DB&&ROOM){ presentHere.t=Date.now(); var pp=curPage(), o={room:ROOM,t:Date.now()}; if(NOWT) o.u=NOWU; if(pp&&pp.id){ o.pid=pp.id; nowPid.v=ROOM+'|'+pp.id; } else nowPid.v=''; DB.ref('r/'+MYBOARD+'/now').set(o); } }
 /* 12-28 · 원장님 「가온이를 보고 있으니 베타선생님 답지도 연결이 되었다」 · 두 선생님이 같은 아이를 열면 live/t 한 칸을 같이 써서 답지가 마지막에 넘긴 분의 쪽으로 감 → 내가 편 쪽을 내 자리(now/pid)에도 적고, 답지 칸은 내 자리의 쪽을 먼저 따라감 */
 function nowPid(){ try{ if(ROLE!=='t'||AFOL||AFQ||window.HPTEST||!MYBOARD||!DB||!RR||!ROOM) return; var p=curPage(); if(!p||!p.id) return;
-  if(!nowPid.c){ nowPid.c=1; DB.ref('.info/connected').on('value',function(s){ if(!s.val()) return; nowPid.v=''; DB.ref('r/'+MYBOARD+'/now/pid').onDisconnect().remove(); setTimeout(nowPid,300); }); }
-  var v=ROOM+'|'+p.id; if(nowPid.v===v) return; nowPid.v=v; DB.ref('r/'+MYBOARD+'/now/pid').set(p.id); }catch(e){} }
+  if(!nowPid.c){ nowPid.c=1; DB.ref('.info/connected').on('value',function(s){ if(!s.val()) return; nowPid.v=''; if(!nowMine()) return; DB.ref('r/'+MYBOARD+'/now/pid').onDisconnect().remove(); setTimeout(nowPid,300); }); }
+  var v=ROOM+'|'+p.id; if(nowPid.v===v||!nowMine()) return; nowPid.v=v; DB.ref('r/'+MYBOARD+'/now/pid').set(p.id); }catch(e){} }
 /* 12-16 19:2x · 원장님 「답지가 지맘대로 움직임」 · 까닭: 맥 자동 시험이 원장 보드로 시범학생을 열며 「선생님이 지금 여는 아이(now)」를 시범학생으로 덮음 → 답지 칸이 시범학생을 따라감 · 원장님 공책 칸은 진영이 그대로라 다시 안 알림
    고침: 시험(HPTEST)·답지 칸은 now를 안 씀 · 선생님 공책 칸은 now가 다른 아이로 바뀌면 3초 뒤 내 아이로 다시 알림(손으로 연 칸이 이김) · 다른 기기와 서로 덮으면 1분에 두 번까지만 */
-setTimeout(function nowGuard(){ try{ if(ROLE==='t'&&NBIN&&!AFOL&&!AFQ&&!window.HPTEST&&MYBOARD&&DB&&!nowGuard.r){ nowGuard.r=DB.ref('r/'+MYBOARD+'/now'); nowGuard.r.on('value',function(s){ var v=s.val()||{}; clearTimeout(nowGuard.t); if(!ROOM||v.room===ROOM) return; nowGuard.t=setTimeout(function(){ var nw=Date.now(); nowGuard.h=(nowGuard.h||[]).filter(function(x){ return nw-x<60000; }); if(nowGuard.h.length>=2) return; if(ROOM&&nw-(presentHere.t||0)>2500){ nowGuard.h.push(nw); try{ BB.log('now_fix',{was:String(v.room||'').slice(0,8)}); }catch(x){} presentHere(); } },3000); }); } }catch(e){} if(!nowGuard.r) setTimeout(nowGuard,3000); },3000);
+setTimeout(function nowGuard(){ try{ if(ROLE==='t'&&NBIN&&!AFOL&&!AFQ&&!window.HPTEST&&MYBOARD&&DB&&!nowGuard.r){ nowGuard.r=DB.ref('r/'+MYBOARD+'/now'); nowGuard.r.on('value',function(s){ var v=s.val()||{}; NOWV=v; clearTimeout(nowGuard.t); if(!ROOM||v.room===ROOM) return; if(NOWT&&v.u&&+v.u>=NOWU) return; nowGuard.t=setTimeout(function(){ var nw=Date.now(); nowGuard.h=(nowGuard.h||[]).filter(function(x){ return nw-x<60000; }); if(nowGuard.h.length>=2) return; if(ROOM&&nw-(presentHere.t||0)>2500){ nowGuard.h.push(nw); try{ BB.log('now_fix',{was:String(v.room||'').slice(0,8)}); }catch(x){} presentHere(); } },3000); }); } }catch(e){} if(!nowGuard.r) setTimeout(nowGuard,3000); },3000);
 
 function goBack(closeAll){
   if(RR) liveSet({cur:null,x:null,y:null,l:null,force:1});
