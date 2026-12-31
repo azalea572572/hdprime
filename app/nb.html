@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T06:35"><script src="gs.js?202612310635"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T07:53"><script src="gs.js?202612310753"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -2147,16 +2147,22 @@ function kfolAuto(force){ if(ROLE!=='t'||AFOL||!KFOL||!RR) return; var L=LIVE.k;
   if(!force&&L.pid===KFPID&&PAGES[P]&&PAGES[P].id===L.pid) return; if(kfolTo(L.pid)) KFPID=L.pid; }
 /* 12-31 · 원장님 「아이는 세로, 나는 가로라 너무 확대되어 잘림 · 아이가 풀고 있는 부분이 좀 더 작게 다 들어오게」 · 배율을 그대로 베끼지 않고 아이가 보는 네모(vr)가 이 칸에 다 들어오게 · 아이보다 크게는 안 함 · 끄기 FOLFIT=false */
 var FOLFIT=true, FOLV=null;
-function folFit(){ var o=FOLV; if(!o||!fit.k||!curPage()||curPage().id!==o.pid) return; var w=$('wrap').getBoundingClientRect(), f=fit.k, v=o.vr, rw=Math.max(60,v[2]-v[0]), rh=Math.max(60,v[3]-v[1]);
+/* 12-31 · 원장님 「스티커를 붙이면 바로 그 스티커 자리로 · 찾고 있습니다」 · 까닭: 위 줄 표시가 쪽까지만 가고, 넓게 보기·확대 중이면 아래쪽 스티커가 화면 밖 · 배율은 그대로 두고 그 자리만 가운데로 + 금색 테두리 잠깐 · 끄기 STKSEE=false */
+/* 12-31 · 원장님 「아이 누르면 사이즈 작게 해서 바로 보이게」 · 위 줄 이름 = 그 쪽 전체가 한눈에(넓게 보기여도) · 「학생화면」 단추는 아이가 보는 부분 그대로 · 끄기 NMALL=false */
+var STKSEE=true, NMALL=true;
+function stkSee(pid,id){ if(!STKSEE||!id||!RR) return; var R1=ROOM, t0=Date.now(); RR.child('stk/'+pid+'/'+id).once('value',function(q){ var v=q.val(); if(!v||v.d||v.x==null||v.y==null) return;
+    (function go(){ if(ROOM!==R1||Date.now()-t0>5000) return; if(!curPage()||curPage().id!==pid||!fit.k){ setTimeout(go,120); return; } if(cur||PINCH||PAN) return; FOLV={t:Date.now(),n:0,pid:pid,st:[+v.x,+v.y]}; folFit(); sendView(); setTimeout(function(){ stkRing(R1,pid,+v.x,+v.y); },260); })(); }); }
+function stkRing(R1,pid,x,y){ if(ROOM!==R1||!curPage()||curPage().id!==pid) return; var o=$('stkRg'); if(o) o.remove(); o=document.createElement('div'); o.id='stkRg'; var n=0; (function mv(){ if(!o.isConnected&&n) return; if(n++>16||ROOM!==R1||!curPage()||curPage().id!==pid){ o.remove(); return; } var c=cv.getBoundingClientRect(), q=c.width/W, d=Math.max(70,190*q); o.style.cssText='position:fixed;pointer-events:none;z-index:12;border-radius:999px;border:5px solid #C8A84B;box-shadow:0 0 0 3px rgba(27,42,107,.55);width:'+d+'px;height:'+d*0.62+'px;left:'+(c.left+x*q-d/2)+'px;top:'+(c.top+y*q-d*0.31)+'px;opacity:'+(n%4<2?1:0.35); if(!o.isConnected) document.body.appendChild(o); setTimeout(mv,120); })(); }
+function folFit(){ var o=FOLV; if(!o||!fit.k||!curPage()||curPage().id!==o.pid) return; if(o.st){ zoomSet(Z.k,W*fit.k/2-o.st[0]*fit.k*Z.k,H*fit.k/2-o.st[1]*fit.k*Z.k); return; } var w=$('wrap').getBoundingClientRect(), f=fit.k, v=o.vr; if(o.all){ zoomSet(Math.min(1,(w.width-20)/W/f,(w.height-20)/H/f),0,0); return; } var rw=Math.max(60,v[2]-v[0]), rh=Math.max(60,v[3]-v[1]);
   var mn=Math.min(1,(w.width-20)/W/f,(w.height-20)/H/f), k=Math.max(mn,Math.min(o.vk,w.width*0.92/(rw*f),w.height*0.92/(rh*f)));
   zoomSet(k,W*f/2-(v[0]+v[2])/2*f*k,H*f/2-(v[1]+v[3])/2*f*k); }
 /* 배율이 바뀌면 답지·공책 칸 너비도 따라 바뀜 → 바뀐 칸에 다시 맞춤(누른 뒤 2.5초 · 세 번까지 · 손을 대면 그만) */
 function folRe(){ var o=FOLV; if(!o) return; if(Date.now()-o.t>2500||o.n>=3||PINCH||PAN||cur){ FOLV=null; return; } o.n++; folFit(); }
-function follow(){
+function follow(all){
   var L=LIVE.k; if(!L||!L.pid){ msg('아이가 아직 공책을 열지 않았습니다'); return; }
   if(!kfolTo(L.pid)){ msg('아이가 보는 쪽을 찾지 못했습니다'); return; }
   KFPID=L.pid;
-  var w=$('wrap').getBoundingClientRect(); FOLV=null; if(FOLFIT&&(L.vk||1)>1.02&&L.vr&&L.vr.length===4){ FOLV={t:Date.now(),n:0,pid:L.pid,vr:L.vr.slice(),vk:L.vk}; folFit(); } else zoomSet(L.vk||1,(L.vx||0)*w.width,(L.vy||0)*w.height);
+  var w=$('wrap').getBoundingClientRect(); FOLV=null; if(all===1&&NMALL){ FOLV={t:Date.now(),n:0,pid:L.pid,all:1}; folFit(); sendView(); } else if(FOLFIT&&(L.vk||1)>1.02&&L.vr&&L.vr.length===4){ FOLV={t:Date.now(),n:0,pid:L.pid,vr:L.vr.slice(),vk:L.vk}; folFit(); } else zoomSet(L.vk||1,(L.vx||0)*w.width,(L.vy||0)*w.height);
   msg('아이가 보고 있는 장면으로 이동합니다',1600);   /* 12-21 · 원장님 글 */
 }
 function orderAfter(n){
@@ -3070,8 +3076,8 @@ window.addEventListener('message',function(e){ var d=e.data||{}; if(d.note!=='hp
   var k=KIDS.filter(function(x){ return x.key===d.key; })[0]; if(!k) return;
   if(d.id){ if(window.HPGOID===d.id) return; window.HPGOID=d.id; }   /* 판정 · 같은 누름을 두 번 받지 않음 */
   if(k.key!==KEY) openKid(k.key); else { try{ if($('lib').style.display==='block'){ $('lib').style.display='none'; drawKids(); } }catch(x){} }   /* 12-23 · 원장님 「홈화면에서 위 아이 이름 눌러도 이동」 · 홈(목록)이 같은 아이 위에 떠 있으면 닫음 */
-  if(d.kind==='al'){ var ax=alNext(k), go=function(n){ if(ax.pid&&KEY===k.key&&(!Object.keys(ALLP).length||BKWAIT)&&n<15){ setTimeout(function(){ go(n+1); },300); return; } if(KEY!==k.key) return; if(ax.pid&&ALLP[ax.pid]&&!ALLP[ax.pid].x){ try{ if(!LIVE.k||LIVE.k.pid!==ax.pid) kfolSet(false); }catch(e){} goPid(ax.pid); } alSeen(k,ax); }; if(ax){ setTimeout(function(){ go(0); },300); return; } setTimeout(function(){ try{ clsOpen(); }catch(e){} },k.key!==KEY?1200:50); return; }   /* 12-28 · 원장님 「지금처럼 체크되면 순서대로 가면 됩니다」 */
-  if(d.kind==='lv'){ var fl=function(n){ if(KEY===k.key&&LIVE.k&&LIVE.k.pid&&PAGES.length){ follow(); rqSend(); } else if(n<12) setTimeout(function(){ fl(n+1); },400); }; setTimeout(function(){ fl(0); },300); return; }
+  if(d.kind==='al'){ var ax=alNext(k), go=function(n){ if(ax.pid&&KEY===k.key&&(!Object.keys(ALLP).length||BKWAIT)&&n<15){ setTimeout(function(){ go(n+1); },300); return; } if(KEY!==k.key) return; if(ax.pid&&ALLP[ax.pid]&&!ALLP[ax.pid].x){ try{ if(!LIVE.k||LIVE.k.pid!==ax.pid) kfolSet(false); }catch(e){} goPid(ax.pid); stkSee(ax.pid,ax.id); } alSeen(k,ax); }; if(ax){ setTimeout(function(){ go(0); },300); return; } setTimeout(function(){ try{ clsOpen(); }catch(e){} },k.key!==KEY?1200:50); return; }   /* 12-28 · 원장님 「지금처럼 체크되면 순서대로 가면 됩니다」 */
+  if(d.kind==='lv'){ var fl=function(n){ if(KEY===k.key&&LIVE.k&&LIVE.k.pid&&PAGES.length){ follow(1); rqSend(); } else if(n<12) setTimeout(function(){ fl(n+1); },400); }; setTimeout(function(){ fl(0); },300); return; }
   if(d.kind==='ck'||d.kind==='ap'){ setTimeout(function(){ try{ clsOpen(); }catch(e){} },k.key!==KEY?1200:50); return; }   /* 12-20 · 깜박이를 누르면 그 아이 알림판 */
   if(d.kind==='gr'||d.kind==='ak'){ var g=(d.kind==='gr'?GRQ:AKQ)[k.room], so=stkoN(k.room,[d.kind==='gr'?'g':'q']); if(so.length) g={v:{pid:so[0].pid}}; DB.ref('r/'+k.room+'/'+(d.kind==='gr'?'grq':'ask')).remove(); setTimeout(function(){ if(g&&g.v&&g.v.pid) goPid(g.v.pid); },k.key!==KEY?900:50); return; }   /* 채점·질문 · 누르면 그 아이 그 쪽 스티커로 · 표는 「해결」 때 지움 (12-21) */
   setTimeout(function(){ var v=(d.kind==='hw'?HWQ:d.kind==='ts'?TRQ:d.kind==='an'?AREQ:{})[k.room]; if(d.kind==='q'){ var qq=d.qid&&(KQD[k.key]||{})[d.qid]; if(qq&&qq.pid) goPid(qq.pid); else qGo(); } else if(v&&v.v&&v.v.pid) goPid(v.v.pid); drawAreq(); },k.key!==KEY?900:50); });
