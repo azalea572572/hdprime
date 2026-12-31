@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T13:18"><script src="gs.js?202612311318"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T13:25"><script src="gs.js?202612311325"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -715,12 +715,14 @@ function takePages(o){
 var ZKEEP=true, ZKRE=/시범/, ZKF=1;   /* ZKF=1 휙 쓸기도(0.2초 안 · 1px/ms 넘게) · 0 끝에서 한 번 더만 · 기준은 12-28~30 아이 패드의 진짜 쓸기 776번에서 */
 function zkOn(){ return ZKEEP&&ROLE==='t'&&!AFOL&&!MIR&&Z.k>1.02&&ZKRE.test(String(NAME||'')); }
 function zkTop(m){ if(HDON) hdOff(); if(IK.on) ikOff(); zoomSet(Z.k,m==='zr'?-1e7:1e7,1e7); ikSched(60); }
+/* 12-31 · 원장님 「제일 왼쪽에서 왼쪽으로 자꾸 화면을 돌리면 가장 앞페이지입니다 라고」 · 단추(◀)·쓸기 모두 · 아이·선생님 모두 */
+function pvGo(k){ var f=P<=0&&PAGES.length>0; goPage(P-1,k); if(f) msg('가장 앞페이지입니다',1500); }
 function zkSwipe(e){ var p=PAN; if(!p||PINCH||cur||DRAG||e.type!=='pointerup'||p.zx==null||!p.t0||tpL().length||!(p.k>1.02)||Z.k!==p.k||!zkOn()) return;
   var dx=e.clientX-p.sx, dy=e.clientY-p.sy, ax=Math.abs(dx), ms=(p.ts&&e.timeStamp>p.ts)?Math.round(e.timeStamp-p.ts):Date.now()-p.t0,   /* 손이 실제로 닿고 뗀 시각 · 패드가 바빠 늦게 처리해도 빠르기가 안 틀리게 */
        lo=zClamp(Z.k,-1e7,0)[0], hi=zClamp(Z.k,1e7,0)[0], side=ax>Math.abs(dy)*1.8, bad=Math.max(p.w||0,p.wm||0)>63?'w':PENT>p.t0-1000?'p':'', edge=dx<0?p.zx<=lo+4:p.zx>=hi-4;
   var go=!side||bad?'':(edge&&ax>90&&ms<=900)?'e':(ZKF&&ax>=90&&ms<=200&&ax/Math.max(1,ms)>=1)?'f':'';
   if(side&&ax>60&&(zkSwipe.n||0)<80){ zkSwipe.n=(zkSwipe.n||0)+1; try{ BB.log('zks',{dx:Math.round(dx),ms:ms,z:+Z.k.toFixed(2),e:edge?1:0,g:go,b:bad}); }catch(x){} }   /* 쓸기 빠르기 기록 · 기준을 맞추려고(글씨는 안 읽음) */
-  if(!go) return; if(dx<0){ PAN=null; if(P>=PAGES.length-1) askNext(); else goPage(P+1,'zl'); } else if(P>0){ PAN=null; goPage(P-1,'zr'); } }
+  if(!go) return; if(dx<0){ PAN=null; if(P>=PAGES.length-1) askNext(); else goPage(P+1,'zl'); } else { PAN=null; if(P>0) goPage(P-1,'zr'); else msg('가장 앞페이지입니다',1500); } }
 function goPage(i, keep){
   if(!PAGES.length) return;
   i=Math.max(0,Math.min(PAGES.length-1,i));
@@ -1983,13 +1985,13 @@ function tpEnd(e){
   if(ROLE==='k'&&TP[e.pointerId]&&tcLog.n<300){ var to=TP[e.pointerId]; tcLog.n++; bbG('tc',{w0:to.w0||0,wx:to.w||0,ms:Date.now()-to.t0,mv:Math.round(Math.hypot(to.x-to.x0,to.y-to.y0)),c:'f',sp:Math.min(99999,Date.now()-PENT),z:Math.round(Z.k*100)/100}); }
   delete TP[e.pointerId];
   zkSwipe(e);
-  if(ROLE!=='k'&&PAN&&!PINCH&&PAN.k<=1.02&&Z.k<=1.02){   /* 12-15 오후 · 원장님 「정품 아닌 펜으로 쓰면 쪽이 날아가요」 · 아이 공책은 한 손가락 끌기로 쪽을 넘기지 않음(단추·두 손가락만) */ var dx=e.clientX-PAN.sx, dy=e.clientY-PAN.sy, big=Math.abs(dx)>Math.abs(dy)?dx:(wfOn()?0:dy); if(Math.abs(big)>70){ if(big<0&&P>=PAGES.length-1) askNext(); else goPage(P+(big<0?1:-1)); } }
+  if(ROLE!=='k'&&PAN&&!PINCH&&PAN.k<=1.02&&Z.k<=1.02){   /* 12-15 오후 · 원장님 「정품 아닌 펜으로 쓰면 쪽이 날아가요」 · 아이 공책은 한 손가락 끌기로 쪽을 넘기지 않음(단추·두 손가락만) */ var dx=e.clientX-PAN.sx, dy=e.clientY-PAN.sy, big=Math.abs(dx)>Math.abs(dy)?dx:(wfOn()?0:dy); if(Math.abs(big)>70){ if(big<0&&P>=PAGES.length-1) askNext(); else if(big<0) goPage(P+1); else pvGo(); } }
   /* 12-16 · 원장님 「확대·손 대고 쓰기가 복불복 · 검증해서」 · 블랙박스에 아이 손동작(옆으로 60px 넘게 끈 것)과 그때 판단 재료를 남김 · 기기마다 하루 250줄까지 */
   if(ROLE==='k'&&PAN&&PAN.t0){ var gdx=e.clientX-PAN.sx, gdy=e.clientY-PAN.sy; if(Math.abs(gdx)>60) bbG('swipe',{dx:Math.round(gdx),dy:Math.round(gdy),ms:Date.now()-PAN.t0,z:Math.round(Z.k*100)/100,pk:Math.round(PAN.k*100)/100,pen:Date.now()-PENT<600?1:0,sp:Math.min(99999,Date.now()-PENT),w:Math.round(PAN.w||0),cur:cur?1:0,pinch:PINCH?1:0,P:P}); }
   /* 12-16 · 원장님 「쓸어 넘기기 몇 번 하다 보면 안 돼서 화살표를 눌러야」 · 까닭: 손바닥·두 손가락이 살짝 닿아 1.02배만 넘게 커져도 쓸기가 꺼지고 쪽 옮기기가 됨(맥 재현: 1.05배에서 안 넘어감) → 아이는 1.15배까지는 쓸어 넘김 · 넘기면 맞춤으로 */
-  if(ROLE==='k'&&PAN&&!PINCH&&!cur&&PAN.k<=1.06&&Z.k<=1.06&&PAN.t0&&Date.now()-PAN.t0<700&&(PAN.w||0)<=63&&Date.now()-PENT>600){ var kdx=e.clientX-PAN.sx, kdy=e.clientY-PAN.sy; if(Math.abs(kdx)>110&&Math.abs(kdx)>Math.abs(kdy)*1.8){ PAN=null; if(Z.k!==1&&Z.k>1) zoomSet(1,0,0); if(kdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(kdx<0?1:-1)); return; } }   /* 12-16 · 아이도 손가락으로 빠르게 옆으로 쓸면 쪽 넘김 (굿노트처럼) · 펜을 막 뗀 때(0.6초)·손바닥(넓게 닿음)·천천히 끈 것은 넘기지 않음 */
+  if(ROLE==='k'&&PAN&&!PINCH&&!cur&&PAN.k<=1.06&&Z.k<=1.06&&PAN.t0&&Date.now()-PAN.t0<700&&(PAN.w||0)<=63&&Date.now()-PENT>600){ var kdx=e.clientX-PAN.sx, kdy=e.clientY-PAN.sy; if(Math.abs(kdx)>110&&Math.abs(kdx)>Math.abs(kdy)*1.8){ PAN=null; if(Z.k!==1&&Z.k>1) zoomSet(1,0,0); if(kdx<0&&P>=PAGES.length-1) askNext(); else if(kdx<0) goPage(P+1); else pvGo(); return; } }   /* 12-16 · 아이도 손가락으로 빠르게 옆으로 쓸면 쪽 넘김 (굿노트처럼) · 펜을 막 뗀 때(0.6초)·손바닥(넓게 닿음)·천천히 끈 것은 넘기지 않음 */
   /* 11-27 · 두 손가락으로 옆으로 쓸면 쪽 넘김(손가락으로 쓰기가 켜져 있어도) · 마지막 쪽이면 「다음 단원」 묻기 */
-  if(ROLE!=='k'&&tpL().length<2&&PINCH&&PINCH.k<=1.02){   /* 12-15 · 아이 공책은 손바닥+펜이 두 손가락으로 읽혀 쪽이 넘어가던 것 · 아이는 단추로만 */ var tdx=PINCH.mx-PINCH.mx0, tdy=PINCH.my-PINCH.my0, rk=Z.k/PINCH.k; if(rk<1.15&&Math.abs(tdx)>90&&Math.abs(tdx)>Math.abs(tdy)*1.5){ zoomSet(PINCH.k,PINCH.zx,PINCH.zy); PINCH=null; if(tdx<0&&P>=PAGES.length-1) askNext(); else goPage(P+(tdx<0?1:-1)); } }
+  if(ROLE!=='k'&&tpL().length<2&&PINCH&&PINCH.k<=1.02){   /* 12-15 · 아이 공책은 손바닥+펜이 두 손가락으로 읽혀 쪽이 넘어가던 것 · 아이는 단추로만 */ var tdx=PINCH.mx-PINCH.mx0, tdy=PINCH.my-PINCH.my0, rk=Z.k/PINCH.k; if(rk<1.15&&Math.abs(tdx)>90&&Math.abs(tdx)>Math.abs(tdy)*1.5){ zoomSet(PINCH.k,PINCH.zx,PINCH.zy); PINCH=null; if(tdx<0&&P>=PAGES.length-1) askNext(); else if(tdx<0) goPage(P+1); else pvGo(); } }
   if(tpL().length<2){ if(PINCH){ if(ROLE==='k') bbG('pinch',{sp:Math.min(99999,Date.now()-PENT),k0:Math.round(PINCH.k*100)/100,z:Math.round(Z.k*100)/100,dm:Math.round(Math.hypot(PINCH.mx-PINCH.mx0,PINCH.my-PINCH.my0)),md:PINCH.md||''}); if(ROLE==='k'&&Z.k>1&&Z.k<1.04) zoomSet(1,0,0);   /* 12-16 · 아이 · 살짝만 커지면 맞춤으로 되돌림(쓸어 넘기기가 꺼지지 않게) */ sendView(); var rest=tpL()[0]; if(rest&&Z.k>1.02) PAN={x:rest.x,y:rest.y,sx:rest.x,sy:rest.y,k:Z.k}; }   /* 12-03 · 두 손가락 중 하나를 떼도 남은 손가락으로 계속 옮기기 */ if(PINCH){ if(PINCH.raf) cancelAnimationFrame(PINCH.raf); var nz=PINCH.nz; if(INP2&&ROLE==='k'&&nz&&PINCH.hs){ var tq=Date.now()-150, hb=null; for(var hi=PINCH.hs.length-1;hi>=0;hi--){ if(PINCH.hs[hi][0]<=tq){ hb=PINCH.hs[hi][1]; break; } } if(hb&&nz[0]<hb[0]&&hb[0]>PINCH.k+0.05) nz=hb; }   /* 12-17 · 벌리던 손만(오므리던 손은 그대로) · 손 뗄 때 손가락이 모이며 줄어든 것은 버림(떼기 0.15초 전 값) */ PINCH=null; if(nz&&!(ROLE==='k'&&nz[0]>1&&nz[0]<1.04)) zoomSet(nz[0],nz[1],nz[2]); clearTimeout(CSQ); CSQ=setTimeout(cvFit,60); } PINCH=null; }
   if(!tpL().length){ PAN=null; RBL=false; }
 }
@@ -2085,7 +2087,7 @@ function act(b){
     case 'barf': if(KM){ brOpen(!$('bar').classList.contains('fop')); break; } barFold(1); break;
     case 'un': actUndo(); break;   /* 12-16 · 옛 MINE 하나씩 되돌리기는 끔(백업 500_되돌리기한일단위전) */
     case 'rd': actRedo(); break;
-    case 'pv': case 'pgrP': goPage(P-1,zkOn()?'zl':undefined); break;
+    case 'pv': case 'pgrP': pvGo(zkOn()?'zl':undefined); break;
     case 'nx': case 'pgrN': if(P<PAGES.length-1) goPage(P+1,zkOn()?'zl':undefined); else askNext(); break;
     case 'zm': if(wfCan()&&fit.wc) wfTog(); else { zoomSet(1,0,zTop()); sendView(); } break;
     case 'fg': fgSet(!FINGER); try{ localStorage.setItem('nb_fg_'+ROLE,(FINGER?'1':'0')+'@'+fgDay()); }catch(e){} break;
