@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T13:31"><script src="gs.js?202612311331"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T13:43"><script src="gs.js?202612311343"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -598,7 +598,13 @@ function start(r){
 var RPEN=0, PUP0=null, BBH={}, HIDS=0, HID0=0; try{ document.addEventListener('visibilitychange',function(){ if(document.hidden) HID0=Date.now(); else if(HID0){ HIDS+=Date.now()-HID0; HID0=0; } }); }catch(e){}
 function hidSum(){ return HIDS+(HID0?Date.now()-HID0:0); }
 function pen0(){} function tcLog(){} tcLog.n=0;
-function bbG(k,o){ try{ bbG.n=(bbG.n||0)+1; if(bbG.n<=600&&typeof BB!=='undefined') BB.log(k,o); }catch(e){} }   /* 12-16 · 손동작 기록(하루 250줄) */
+/* 12-31 · 멈춘 듯한 순간 · frz=화면이 멈춤 · lag=손댄 것이 늦게 먹음 · erslow=지운 것이 늦게 저장 · 1초에 한 번 셈만 하고, 있을 때만 적음 · 한 번 열어 60줄까지 */
+var FRZON=true, FRZ={n:0,t:0,v:0};
+function frzLog(k,ms,o){ if(!FRZON||FRZ.n>=60) return; FRZ.n++; o=o||{}; o.ms=Math.round(ms); try{ o.p=(curPage()||{}).n||0; }catch(e){} try{ BB.log(k,o); }catch(e){} }
+document.addEventListener('visibilitychange',function(){ FRZ.t=0; });
+setInterval(function(){ var n=Date.now(); if(document.visibilityState!=='visible'){ FRZ.t=0; return; } if(FRZ.t&&n-FRZ.t>3000&&n-FRZ.t<300000) frzLog('frz',n-FRZ.t-1000); FRZ.t=n; },1000);
+document.addEventListener('pointerdown',function(e){ var d=performance.now()-e.timeStamp; if(d>700&&d<300000&&Date.now()-FRZ.v>2000){ FRZ.v=Date.now(); frzLog('lag',d,{h:e.pointerType,er:(typeof ER!=='undefined'&&ER)?1:0}); } },true);
+function bbG(k,o){ try{ bbG.n=(bbG.n||0)+1; if((bbG.n<=600||k==='era')&&typeof BB!=='undefined') BB.log(k,o); }catch(e){} }   /* 12-16 · 손동작 기록(하루 250줄) */
 var BB=(function(){
   var Q=[], REF=null, DEV='', last={}, FT=0, N=0;
   try{ DEV=localStorage.getItem('bb_dev')||''; if(!DEV){ DEV=Math.random().toString(36).slice(2,8); localStorage.setItem('bb_dev',DEV); } }catch(e){ DEV='x'; }
@@ -606,7 +612,7 @@ var BB=(function(){
   function build(){ try{ var m=document.querySelector('meta[name="hp-build"]'); return m?m.content:('gas '+(typeof VER0!=='undefined'?VER0:'')); }catch(e){ return ''; } }
   function flush(){ if(!REF||FT) return; FT=setTimeout(function(){ FT=0; try{ var q=Q.splice(0,Q.length); q.forEach(function(r){ try{ REF.push(r); }catch(e){} }); }catch(e){} },2000); }
   function log(k,o){ try{
-    if(N>(/^(btn|era|err|open)$/.test(k)?700:400)) return; var r={t:Date.now(),k:k}; if(o) for(var x in o) if(o[x]!=null) r[x]=(typeof o[x]==='string')?o[x].slice(0,160):o[x];
+    if(N>(/^(frz|lag|erslow|net_on|net_off)$/.test(k)?1000:/^(btn|era|err|open)$/.test(k)?800:400)) return; var r={t:Date.now(),k:k}; if(o) for(var x in o) if(o[x]!=null) r[x]=(typeof o[x]==='string')?o[x].slice(0,160):o[x];
     var sig=k+JSON.stringify(o||{}); if(last[sig]&&r.t-last[sig]<1000) return; last[sig]=r.t;
     N++; Q.push(r); if(Q.length>300) Q.shift(); flush(); }catch(e){} }
   function ms(k,s,o){ o=o||{}; o.ms=Date.now()-s; log(k,o); }
@@ -1692,7 +1698,7 @@ function eraseAt(p){ var t0=Date.now(), q=(cur&&cur.erase&&cur.ep)||p, L=Math.hy
     if(!s.bb){ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(var i=0;i<s.p.length;i++){ var a=s.p[i]; if(a[0]<x0)x0=a[0]; if(a[0]>x1)x1=a[0]; if(a[1]<y0)y0=a[1]; if(a[1]>y1)y1=a[1]; } s.bb=[x0,y0,x1,y1]; }
     for(var u=0;u<ps.length;u++){ var c=ps[u]; if(c[0]<s.bb[0]-er||c[0]>s.bb[2]+er||c[1]<s.bb[1]-er||c[1]>s.bb[3]+er) continue;
       for(var i=0;i<s.p.length;i++){ var A=s.p[i], B=s.p[i+1]||A, dx=B[0]-A[0], dy=B[1]-A[1], ll=dx*dx+dy*dy, tt=ll?Math.max(0,Math.min(1,((c[0]-A[0])*dx+(c[1]-A[1])*dy)/ll)):0;
-        if(Math.hypot(A[0]+dx*tt-c[0],A[1]+dy*tt-c[1])<er){ if(cur&&cur.erase){ cur.d=cur.d||{}; if(!cur.d[k]) cur.d[k]=enc(s); cur.en=(cur.en||0)+1; } if(IK.on) ikOff(); SREF.child(k).remove(); return; } } } });
+        if(Math.hypot(A[0]+dx*tt-c[0],A[1]+dy*tt-c[1])<er){ if(cur&&cur.erase){ cur.d=cur.d||{}; if(!cur.d[k]) cur.d[k]=enc(s); cur.en=(cur.en||0)+1; } if(IK.on) ikOff(); (function(t){ SREF.child(k).remove(function(){ var d=Date.now()-t; if(d>2000&&Date.now()-(FRZ.e||0)>2000){ FRZ.e=Date.now(); frzLog('erslow',d); } }); })(Date.now()); return; } } } });
   if(cur&&cur.erase) cur.ems=(cur.ems||0)+Date.now()-t0; }
 /* 12-09 · 원장님 「두 화면을 동시에 짚고 벌리거나 오므리면 전체 화면이 커지고 · 이동도」 · 관리패드 칸 안에서는 손가락을 바깥(관리패드)에 알려 줌
    두 칸에 손가락이 하나씩 닿으면 관리패드가 전체를 키우고(tzg) → 이 칸은 그 손가락의 끌기·쓰기를 멈춤 · 다 떼면(tzend) 다시 */
