@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-30T15:42"><script src="gs.js?202612301542"></script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>수학 공책</title><meta name="theme-color" content="#1B2A6B"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="hp-build" content="2026-12-31T06:35"><script src="gs.js?202612310635"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}   /* 12-01 · 길게 눌러 주소 복사·끌어 가기 막기 */
 html,body{margin:0;height:100%;overflow:hidden;background:#2B3350;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;touch-action:none}
@@ -1495,7 +1495,8 @@ function wfLab(){ return wfOn()?'한 쪽':((WFM&&wfCan()&&fit.wc)?'크게':'맞�
 function wfTog(){ if(Z.k<=1.02){ WFM=WFM?0:1; try{ localStorage.setItem('nb_wf',WFM?'0':'1'); }catch(e){} fit.k=0; fit(); } else zoomSet(1,0,zTop()); sendView(); }
 function wfBtn(){ var b=$('wfB'), on=wfCan()&&!!fit.wc; if(!b){ if(!on) return; b=document.createElement('button'); b.id='wfB'; b.style.cssText='position:absolute;right:8px;bottom:8px;z-index:20;min-width:58px;height:36px;padding:0 10px;border-radius:18px;border:2px solid #C8A84B;background:rgba(27,42,107,.82);color:#fff;font-size:14px;font-weight:900'; ['pointerdown','pointermove','pointerup'].forEach(function(t){ b.addEventListener(t,function(e){ e.stopPropagation(); }); }); b.addEventListener('click',function(e){ e.stopPropagation(); wfTog(); }); $('wrap').appendChild(b); } var d=on?'':'none', t=Z.k>1.02?'맞춤':(WFM?'크게':'한 쪽'); if(b.style.display!==d) b.style.display=d; if(b.textContent!==t) b.textContent=t; }
 function wfPan(e){ return wfOn()&&!cur&&!!PAN&&PENT<(PAN.t0||0)-600&&Math.max(e.width||0,e.height||0)<=63; }   /* 펜을 쓰는 동안의 손바닥은 밀지 않음 */
-function fit(){
+function fit(){ fit0(); if(FOLV) folRe(); }
+function fit0(){
   if(NBIN){ try{ wlSet(); }catch(e){} }
   if(NBIN){ var tsh=($('tstrip')&&$('tstrip').offsetHeight)||0; $('wrap').style.top=tsh+'px'; $('wrap').style.left=$('bar').offsetWidth+'px'; } else
   $('wrap').style.top=$('bar').offsetHeight+'px';
@@ -2144,11 +2145,18 @@ function kfolTo(pid){ if(!pid) return false; var i=PAGES.map(function(p){ return
   if(i<0) return false; if(i!==P){ KFGO++; goPage(i,true); KFGO--; } return true; }
 function kfolAuto(force){ if(ROLE!=='t'||AFOL||!KFOL||!RR) return; var L=LIVE.k; if(!L||!L.pid) return;
   if(!force&&L.pid===KFPID&&PAGES[P]&&PAGES[P].id===L.pid) return; if(kfolTo(L.pid)) KFPID=L.pid; }
+/* 12-31 · 원장님 「아이는 세로, 나는 가로라 너무 확대되어 잘림 · 아이가 풀고 있는 부분이 좀 더 작게 다 들어오게」 · 배율을 그대로 베끼지 않고 아이가 보는 네모(vr)가 이 칸에 다 들어오게 · 아이보다 크게는 안 함 · 끄기 FOLFIT=false */
+var FOLFIT=true, FOLV=null;
+function folFit(){ var o=FOLV; if(!o||!fit.k||!curPage()||curPage().id!==o.pid) return; var w=$('wrap').getBoundingClientRect(), f=fit.k, v=o.vr, rw=Math.max(60,v[2]-v[0]), rh=Math.max(60,v[3]-v[1]);
+  var mn=Math.min(1,(w.width-20)/W/f,(w.height-20)/H/f), k=Math.max(mn,Math.min(o.vk,w.width*0.92/(rw*f),w.height*0.92/(rh*f)));
+  zoomSet(k,W*f/2-(v[0]+v[2])/2*f*k,H*f/2-(v[1]+v[3])/2*f*k); }
+/* 배율이 바뀌면 답지·공책 칸 너비도 따라 바뀜 → 바뀐 칸에 다시 맞춤(누른 뒤 2.5초 · 세 번까지 · 손을 대면 그만) */
+function folRe(){ var o=FOLV; if(!o) return; if(Date.now()-o.t>2500||o.n>=3||PINCH||PAN||cur){ FOLV=null; return; } o.n++; folFit(); }
 function follow(){
   var L=LIVE.k; if(!L||!L.pid){ msg('아이가 아직 공책을 열지 않았습니다'); return; }
   if(!kfolTo(L.pid)){ msg('아이가 보는 쪽을 찾지 못했습니다'); return; }
   KFPID=L.pid;
-  var w=$('wrap').getBoundingClientRect(); zoomSet(L.vk||1,(L.vx||0)*w.width,(L.vy||0)*w.height);
+  var w=$('wrap').getBoundingClientRect(); FOLV=null; if(FOLFIT&&(L.vk||1)>1.02&&L.vr&&L.vr.length===4){ FOLV={t:Date.now(),n:0,pid:L.pid,vr:L.vr.slice(),vk:L.vk}; folFit(); } else zoomSet(L.vk||1,(L.vx||0)*w.width,(L.vy||0)*w.height);
   msg('아이가 보고 있는 장면으로 이동합니다',1600);   /* 12-21 · 원장님 글 */
 }
 function orderAfter(n){
